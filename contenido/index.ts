@@ -2,12 +2,14 @@ import {CCNN, CCNN_DISCIPLINARES} from './ccnn-egb-superior/estructura';
 import {EGB, EGB_DISCIPLINARES} from './egb-elemental-media/estructura';
 import {DIAGNOSTICO_EGB} from './egb-elemental-media/diagnostico';
 import {PREGUNTAS_MATEMATICA} from './egb-elemental-media/matematica';
+import {PREGUNTAS_LENGUA} from './egb-elemental-media/lengua';
 import {PREGUNTAS_CCNN} from './ccnn-egb-superior/preguntas';
 import {GENERALES} from './generales/estructura';
 import {PREGUNTAS_GENERALES} from './generales/preguntas';
 import {PREGUNTAS_DIGITALES} from './generales/digitales';
 import {PREGUNTAS_PEDAGOGICAS} from './generales/pedagogicos';
 import {DIAGNOSTICO_CCNN, DIAGNOSTICO_GENERALES} from './diagnostico-ampliado';
+import {ordenarOpciones} from './ordenar-opciones';
 import type {Contenido, Especialidad} from './tipos';
 
 // Todo el contenido de la plataforma. Para agregar una especialidad: su carpeta + una línea aquí.
@@ -31,5 +33,6 @@ const PROXIMAMENTE: Especialidad[] = [
 export const CONTENIDO: Contenido = {
   especialidades: [CCNN, EGB, ...PROXIMAMENTE],
   bloques: [GENERALES, CCNN_DISCIPLINARES, EGB_DISCIPLINARES],
-  preguntas: [...PREGUNTAS_GENERALES, ...PREGUNTAS_DIGITALES, ...PREGUNTAS_PEDAGOGICAS, ...DIAGNOSTICO_GENERALES, ...PREGUNTAS_CCNN, ...DIAGNOSTICO_CCNN, ...DIAGNOSTICO_EGB, ...PREGUNTAS_MATEMATICA],
+  // La correcta repartida entre A, B, C y D (ver ordenar-opciones.ts).
+  preguntas: [...PREGUNTAS_GENERALES, ...PREGUNTAS_DIGITALES, ...PREGUNTAS_PEDAGOGICAS, ...DIAGNOSTICO_GENERALES, ...PREGUNTAS_CCNN, ...DIAGNOSTICO_CCNN, ...DIAGNOSTICO_EGB, ...PREGUNTAS_MATEMATICA, ...PREGUNTAS_LENGUA].map(ordenarOpciones),
 };

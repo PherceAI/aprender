@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {and, eq, inArray} from 'drizzle-orm';
 import {crearDbPrueba, type Db} from '../lib/db/index.ts';
 import {sembrar} from '../lib/db/sembrar.ts';
-import {dominio, intentos, preguntas} from '../lib/db/schema.ts';
+import {dominio, intentos, preguntas, temas} from '../lib/db/schema.ts';
 import {crearUsuario, elegirEspecialidad} from '../lib/usuarios.ts';
 import {iniciarIntento, responder, terminarIntento, vistaIntento, ErrorAcademia} from '../lib/intentos.ts';
 import {preparacion, saltarTema} from '../lib/dominio.ts';
@@ -129,6 +129,8 @@ test('respuesta interactiva: ordenar se califica contra la solución', async () 
 
 test('un tema cerrado no se puede estudiar', async () => {
   const {db, uid} = await preparar();
+  // Se cierra a mano: el contenido ya tiene abiertos todos los temas de Ciencias Naturales.
+  await db.update(temas).set({abierto: false}).where(eq(temas.id, 'fisiologia-celular'));
   await assert.rejects(iniciarIntento(db, uid, 'prueba-tema', 'fisiologia-celular', AHORA), (e: ErrorAcademia) => e.codigo === 'tema-cerrado');
   await assert.rejects(iniciarIntento(db, uid, 'practica', 'fisiologia-celular-1', AHORA), (e: ErrorAcademia) => e.codigo === 'tema-cerrado');
 });

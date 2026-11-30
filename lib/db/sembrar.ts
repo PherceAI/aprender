@@ -1,9 +1,9 @@
-import {count} from 'drizzle-orm';
+import {count, eq, inArray, isNotNull, and, sql} from 'drizzle-orm';
 import {CONTENIDO} from '../../contenido';
 import type {Contenido} from '../../contenido/tipos';
 import {validarContenido} from '../../contenido/validar';
 import type {Db} from './index';
-import {bloques, especialidadBloques, especialidades, lecciones, preguntas, temas, unidades} from './schema';
+import {bloques, especialidadBloques, especialidades, lecciones, preguntas, respuestas, temas, unidades} from './schema';
 
 /**
  * Carga (o actualiza) el contenido en la base. Valida primero: si hay un solo error, no toca nada.
@@ -48,6 +48,21 @@ export async function sembrar(db: Db, c: Contenido = CONTENIDO) {
           .values({especialidadId: e.id, bloqueId, orden: i + 1})
           .onConflictDoUpdate({target: [especialidadBloques.especialidadId, especialidadBloques.bloqueId], set: {orden: i + 1}});
       }
+    }
+    // Si una pregunta cambió el orden de sus opciones (mismos textos), las respuestas ya dadas se reacomodan
+    // para seguir apuntando a la opción que el docente eligió: su historial y su revisión no cambian.
+    const antes = new Map(
+      (await tx.select({id: preguntas.id, opciones: preguntas.opciones}).from(preguntas).where(inArray(preguntas.id, c.preguntas.map((p) => p.id)))).map((f) => [f.id, f.opciones])
+    );
+    for (const p of c.preguntas) {
+      const viejas = antes.get(p.id);
+      if (!viejas || viejas.length !== 4 || viejas.every((o, i) => o === p.opciones[i])) continue;
+      const nuevo = viejas.map((o) => p.opciones.indexOf(o));
+      if (nuevo.some((i) => i < 0)) continue; // cambió el texto: no hay cómo saber a cuál corresponde
+      await tx
+        .update(respuestas)
+        .set({elegida: sql`(${sql.raw(`ARRAY[${nuevo.join(',')}]`)})[${respuestas.elegida} + 1]`})
+        .where(and(eq(respuestas.preguntaId, p.id), isNotNull(respuestas.elegida)));
     }
     for (const p of c.preguntas) {
       const fila = {

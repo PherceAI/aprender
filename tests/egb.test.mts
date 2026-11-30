@@ -67,11 +67,14 @@ test('el bloque disciplinar de EGB es la ficha: 4 asignaturas, 15 unidades, 34 t
   assert.equal(temas.flatMap((t) => t.lecciones).length, 63);
 });
 
-test('cada lección de EGB dice su objetivo; Matemática está abierta completa y lo demás «pronto»', () => {
+// Asignaturas de EGB ya escritas completas; las demás siguen «se abre pronto».
+const ASIGNATURAS_ABIERTAS = ['Matemática', 'Lengua y Literatura'];
+
+test('cada lección de EGB dice su objetivo; las asignaturas escritas están abiertas completas y lo demás «pronto»', () => {
   for (const u of disciplinar.unidades) {
     for (const t of u.temas) {
       assert.ok(t.id.startsWith('egb-'), `${t.id}: los temas de EGB empiezan con egb-`);
-      assert.equal(Boolean(t.abierto), u.asignatura === 'Matemática', `${t.id}: abierto solo si es de Matemática`);
+      assert.equal(Boolean(t.abierto), ASIGNATURAS_ABIERTAS.includes(u.asignatura!), `${t.id}: abierto solo si su asignatura está escrita`);
       for (const l of t.lecciones) {
         assert.match(l.objetivo, /^[A-ZÁÉÍÓÚ].+\.$/, `${l.id}: objetivo como frase completa`);
         if (t.abierto) assert.ok((l.contenido?.length ?? 0) >= 4, `${l.id}: lección con al menos 4 piezas`);

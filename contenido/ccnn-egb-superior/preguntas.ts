@@ -1,5 +1,8 @@
 import type {Pregunta} from '../tipos';
 import {PREGUNTAS_ANATOMIA_CELULAR} from './anatomia-celular';
+import {PREGUNTAS_SERES_VIVOS} from './seres-vivos';
+import {PREGUNTAS_CUERPO_HUMANO} from './cuerpo-humano';
+import {PREGUNTAS_MATERIA_TIERRA} from './materia-tierra';
 
 // Ciencias Naturales: diagnóstico de entrada (2 por unidad), tema abierto y simulacro corto.
 // Contenido de demo: lo revisa el docente experto antes de vender.
@@ -255,4 +258,4 @@ const DIAGNOSTICO_Y_SIMULACRO: Pregunta[] = [
   },
 ];
 
-export const PREGUNTAS_CCNN: Pregunta[] = [...DIAGNOSTICO_Y_SIMULACRO, ...PREGUNTAS_ANATOMIA_CELULAR];
+export const PREGUNTAS_CCNN: Pregunta[] = [...DIAGNOSTICO_Y_SIMULACRO, ...PREGUNTAS_ANATOMIA_CELULAR, ...PREGUNTAS_SERES_VIVOS, ...PREGUNTAS_CUERPO_HUMANO, ...PREGUNTAS_MATERIA_TIERRA];

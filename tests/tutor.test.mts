@@ -1,5 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {CONTENIDO} from '../contenido/index.ts';
+import {eq} from 'drizzle-orm';
+import {temas} from '../lib/db/schema.ts';
 import {crearDbPrueba} from '../lib/db/index.ts';
 import {sembrar} from '../lib/db/sembrar.ts';
 import {crearUsuario, elegirEspecialidad} from '../lib/usuarios.ts';
@@ -41,6 +44,8 @@ test('el tutor recibe el contenido de la lección y guarda la conversación', as
 test('el tutor no abre temas cerrados y tiene límite diario', async () => {
   const {db, uid} = await preparar();
   const llamar: Llamador = async () => 'ok';
+  // Un tema cerrado (aquí se cierra a mano: el contenido ya los va abriendo todos).
+  await db.update(temas).set({abierto: false}).where(eq(temas.id, 'fisiologia-celular'));
   await assert.rejects(preguntarTutor(db, uid, 'fisiologia-celular-1', 'hola', {ahora: AHORA, llamar}), /próximamente/);
   for (let i = 0; i < MAX_MENSAJES_DIA; i++) await preguntarTutor(db, uid, 'anatomia-celular-2', `duda ${i}`, {ahora: AHORA, llamar});
   await assert.rejects(preguntarTutor(db, uid, 'anatomia-celular-2', 'una más', {ahora: AHORA, llamar}), /Mañana/);
@@ -56,7 +61,10 @@ test('«¿Por qué me equivoqué?» explica desde la opción elegida', async () 
     consulta = m[0].texto;
     return 'Confundiste la membrana con la pared.';
   };
-  const r = await porQueMeEquivoque(db, uid, 'ac-13', 0, {ahora: AHORA, llamar});
+  // Las opciones se reparten al cargar el contenido: la letra de la correcta sale del contenido, no se fija aquí.
+  const p = CONTENIDO.preguntas.find((x) => x.id === 'ac-13')!;
+  const mala = p.correcta === 0 ? 1 : 0;
+  const r = await porQueMeEquivoque(db, uid, 'ac-13', mala, {ahora: AHORA, llamar});
   assert.ok(r.disponible && r.respuesta.includes('pared'));
-  assert.match(consulta, /Elegí: A\. La correcta es C/);
+  assert.match(consulta, new RegExp(`Elegí: ${'ABCD'[mala]}\. La correcta es ${'ABCD'[p.correcta]}`));
 });

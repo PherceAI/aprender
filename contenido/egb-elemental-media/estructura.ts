@@ -1,9 +1,12 @@
 import {tema as temaBase} from '../estructura-helpers';
 import type {Bloque, Especialidad, Tema} from '../tipos';
 import {LECCIONES_MATEMATICA} from './matematica';
+import {LECCIONES_LENGUA} from './lengua';
 
-/** Un tema de la ficha; si ya tiene lecciones escritas (hoy, Matemática), se abre con su contenido. */
-const tema = (id: string, nombre: string, lecciones: [titulo: string, objetivo: string][]): Tema => temaBase(id, nombre, lecciones, LECCIONES_MATEMATICA[id]);
+const ABIERTOS = {...LECCIONES_MATEMATICA, ...LECCIONES_LENGUA};
+
+/** Un tema de la ficha; si ya tiene lecciones escritas, se abre con su contenido. */
+const tema = (id: string, nombre: string, lecciones: [titulo: string, objetivo: string][]): Tema => temaBase(id, nombre, lecciones, ABIERTOS[id]);
 
 // Ficha técnica Ineval 2026, especialidad Educación General Básica (2.º a 7.º año), sección 4.2:
 // Conocimientos disciplinares. Una sola prueba de 60 preguntas que mezcla cuatro asignaturas

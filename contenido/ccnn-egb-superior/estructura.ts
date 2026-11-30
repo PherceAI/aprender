@@ -1,6 +1,15 @@
-import {tema} from '../estructura-helpers';
-import type {Bloque, Especialidad} from '../tipos';
+import {tema as temaBase} from '../estructura-helpers';
+import type {TemaAbierto} from '../preguntas-helpers';
+import type {Bloque, Especialidad, Tema} from '../tipos';
 import {ANATOMIA_CELULAR} from './anatomia-celular';
+import {LECCIONES_SERES_VIVOS} from './seres-vivos';
+import {LECCIONES_CUERPO_HUMANO} from './cuerpo-humano';
+import {LECCIONES_MATERIA_TIERRA} from './materia-tierra';
+
+const ABIERTOS: Record<string, TemaAbierto> = {...LECCIONES_SERES_VIVOS, ...LECCIONES_CUERPO_HUMANO, ...LECCIONES_MATERIA_TIERRA};
+
+/** Un tema de la ficha; si ya tiene lecciones escritas, se abre con su contenido. */
+const tema = (id: string, nombre: string, lecciones: [titulo: string, objetivo: string][]): Tema => temaBase(id, nombre, lecciones, ABIERTOS[id]);
 
 // Ficha técnica Ineval 2026, sección 4.2: Conocimientos disciplinares de Ciencias Naturales (EGB Superior).
 

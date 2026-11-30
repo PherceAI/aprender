@@ -81,9 +81,14 @@ test('Conocimientos generales está abierto completo: los 10 temas, para todas l
 });
 
 test('los temas abiertos tienen lecciones escritas y preguntas para su prueba', () => {
-  const abiertos = CONTENIDO.bloques.flatMap((b) => b.unidades.flatMap((u) => u.temas)).filter((t) => t.abierto);
-  const matematicaEgb = CONTENIDO.bloques.find((x) => x.id === 'egb-disciplinares')!.unidades.filter((u) => u.asignatura === 'Matemática').flatMap((u) => u.temas.map((t) => t.id));
-  assert.deepEqual(abiertos.map((t) => t.id).sort(), ['anatomia-celular', 'herramientas-digitales', 'medios-digitales', 'rea', 'riesgos-digitales', ...PEDAGOGICOS, ...matematicaEgb].sort());
+  const todos = CONTENIDO.bloques.flatMap((b) => b.unidades.flatMap((u) => u.temas));
+  const abiertos = todos.filter((t) => t.abierto);
+  // Lo que falta escribir: las asignaturas de EGB que todavía no tienen lecciones. Generales y CCNN están completos.
+  const PENDIENTES = ['Ciencias Naturales', 'Ciencias Sociales'];
+  const egb = CONTENIDO.bloques.find((x) => x.id === 'egb-disciplinares')!;
+  const cerrados = egb.unidades.filter((u) => PENDIENTES.includes(u.asignatura!)).flatMap((u) => u.temas.map((t) => t.id));
+  assert.deepEqual(todos.filter((t) => !t.abierto).map((t) => t.id).sort(), cerrados.sort());
+  assert.ok(PEDAGOGICOS.every((id) => abiertos.some((t) => t.id === id)));
   for (const t of abiertos) {
     assert.ok(t.lecciones.every((l) => l.contenido?.length), `${t.id}: todas sus lecciones tienen contenido`);
     const prueba = CONTENIDO.preguntas.filter((p) => p.temaId === t.id && p.usos.includes('prueba'));

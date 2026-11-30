@@ -41,3 +41,23 @@ test('un contenido inválido no siembra nada', async () => {
   const [{n}] = await db.select({n: count()}).from(temas);
   assert.equal(n, 0);
 });
+
+test('la correcta queda repartida entre A, B, C y D, y las respuestas viejas siguen en la opción elegida', async () => {
+  // Reparto: ninguna posición se lleva más del 35 % de las preguntas de opción múltiple.
+  const simples = CONTENIDO.preguntas.filter((p) => !p.dibujo);
+  const porPosicion = [0, 1, 2, 3].map((k) => simples.filter((p) => p.correcta === k).length / simples.length);
+  for (const f of porPosicion) assert.ok(f > 0.15 && f < 0.35, `reparto ${porPosicion.map((x) => x.toFixed(2)).join(' ')}`);
+
+  // Un docente respondió con el orden viejo; al sembrar el nuevo, su respuesta apunta al mismo texto.
+  const db = await crearDbPrueba();
+  const p = CONTENIDO.preguntas.find((x) => !x.dibujo && x.correcta !== 0)!;
+  const viejo = {...p, opciones: [p.opciones[p.correcta], ...p.opciones.filter((_, i) => i !== p.correcta)] as typeof p.opciones, correcta: 0 as const};
+  await sembrar(db, {...CONTENIDO, preguntas: CONTENIDO.preguntas.map((x) => (x.id === p.id ? viejo : x))});
+  const {usuarios, intentos, respuestas} = await import('../lib/db/schema.ts');
+  await db.insert(usuarios).values({id: 'u_1', nombre: 'Ana', correo: 'ana@x.ec', claveHash: 'x', rol: 'docente', plan: 'gratis'});
+  await db.insert(intentos).values({id: 'i_1', usuarioId: 'u_1', tipo: 'practica', referencia: null, preguntaIds: [p.id]});
+  await db.insert(respuestas).values({intentoId: 'i_1', usuarioId: 'u_1', preguntaId: p.id, elegida: 0, correcta: true});
+  await sembrar(db);
+  const [r] = await db.select().from(respuestas).where(eq(respuestas.preguntaId, p.id));
+  assert.equal(r.elegida, p.correcta, 'eligió la correcta y sigue apuntando a ella');
+});

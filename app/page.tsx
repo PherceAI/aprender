@@ -153,6 +153,10 @@ const FAQ: {p: string; r: string}[] = [
   {p: '¿Es del Ineval?', r: 'No. Somos una plataforma independiente que prepara con el temario público de su ficha técnica oficial.'},
   {p: '¿Qué parte de la evaluación prepara?', r: 'La Dimensión 1, la que falta rendir en 2027: Conocimientos generales (pedagógicos y digitales) y Conocimientos de tu especialidad.'},
   {p: '¿Qué curso me toca?', r: 'El de tu nombramiento: el Ineval te evalúa solo en esa especialidad. Si das clases de 2.º a 7.º, es Educación General Básica.'},
+  {
+    p: '¿Los conocimientos pedagógicos y digitales son otro curso?',
+    r: 'No. Vienen dentro de cada curso: si eliges Educación General Básica o Ciencias Naturales, ya incluye los Conocimientos generales (pedagógicos y digitales), las 39 preguntas que todos rinden. No se paga nada aparte.',
+  },
   {p: '¿Cuándo se abren los temas que faltan?', r: 'Antes del examen de 2027, una asignatura a la vez. Con el pago único los recibes sin pagar más.'},
   {p: '¿Necesito instalar algo?', r: 'No. Entras desde el navegador y, si quieres, la agregas a tu celular como una app.'},
 ];

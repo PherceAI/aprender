@@ -23,7 +23,7 @@ export function listaParejas(derechaPorFila: number[]): string {
 }
 
 const MIN_DIAGNOSTICO_TEMA = 3;
-const MIN_PRUEBA_TEMA = 8;
+const MIN_PRUEBA_TEMA = 10;
 
 export function validarContenido(c: Contenido): string[] {
   const errores: string[] = [];
