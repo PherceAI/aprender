@@ -16,6 +16,8 @@ from PIL import Image
 RAIZ = Path(__file__).resolve().parent.parent
 NARANJA = (240, 54, 10, 255)  # #f0360a, el acento de la marca
 PROPORCION_MASCARA = 0.52
+# Si cambian los íconos, sube la versión del nombre (y en app/manifest.ts): así ningún caché sirve los viejos.
+VERSION = 'v5'
 PROPORCION_NORMAL = PROPORCION_MASCARA * 1.5
 
 simbolo = Image.open(RAIZ / 'public/marca/pragma-simbolo.png').convert('RGBA')
@@ -30,9 +32,9 @@ def icono(lado: int, proporcion: float) -> Image.Image:
 
 
 for nombre, lado, proporcion in [
-    ('public/icons/icon-192.png', 192, PROPORCION_NORMAL),
-    ('public/icons/icon-512.png', 512, PROPORCION_NORMAL),
-    ('public/icons/maskable-512.png', 512, PROPORCION_MASCARA),
+    (f'public/icons/icon-192-{VERSION}.png', 192, PROPORCION_NORMAL),
+    (f'public/icons/icon-512-{VERSION}.png', 512, PROPORCION_NORMAL),
+    (f'public/icons/maskable-512-{VERSION}.png', 512, PROPORCION_MASCARA),
 ]:
     icono(lado, proporcion).save(RAIZ / nombre, optimize=True)
 print('íconos listos')

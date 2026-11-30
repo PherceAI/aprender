@@ -1,7 +1,7 @@
 // Service worker de Pragma: guarda lo básico para abrir la app instalada y muestra un aviso si no hay conexión.
 // Las páginas siempre se piden a la red (los datos del docente cambian); solo sin conexión se usa lo guardado.
-const CACHE = 'pragma-v4'; // v4: ícono normal con el símbolo más grande (el teléfono borra los guardados)
-const BASICO = ['/sin-conexion', '/marca/pragma-simbolo.png', '/icons/icon-192.png', '/icons/icon-512.png'];
+const CACHE = 'pragma-v5'; // v5: los íconos de la app ya no se guardan aquí
+const BASICO = ['/sin-conexion', '/marca/pragma-simbolo.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(BASICO)).then(() => self.skipWaiting()));
@@ -23,6 +23,8 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== location.origin) return;
   // La API (comprobantes, QR, videos) siempre va a la red: no se guarda en el teléfono.
   if (url.pathname.startsWith('/api/')) return;
+  // Los íconos de la app instalada van siempre a la red: si quedara uno viejo guardado, Android lo usaría al instalar.
+  if (url.pathname.startsWith('/icons/') || url.pathname.includes('manifest')) return;
   if (r.mode === 'navigate') {
     e.respondWith(fetch(r).catch(() => caches.match('/sin-conexion')));
     return;
