@@ -1,6 +1,6 @@
 import type {Metadata} from 'next';
 import Link from 'next/link';
-import {MessageSquareText, Wallet} from 'lucide-react';
+import {Gift, MessageSquareText, Wallet} from 'lucide-react';
 import {accionCambiarPlan} from '@/app/acciones';
 import {requerirAdmin} from '@/lib/auth/cookies';
 import {getDb} from '@/lib/db';
@@ -55,6 +55,16 @@ export default async function Admin() {
           <span className="text-[13.5px] text-ink-2">
             <span className="num">{pagosPendientes}</span> por revisar · tus cuentas y el QR de Deuna
           </span>
+        </span>
+      </Link>
+
+      <Link href="/admin/referidos" className="card flex items-center gap-4 p-4 hover:bg-surface-2 sm:p-5">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
+          <Gift size={20} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[16px] font-semibold text-ink">Referidos</span>
+          <span className="text-[13.5px] text-ink-2">Vendedoras, enlaces con QR y comisiones por pagar</span>
         </span>
       </Link>
 

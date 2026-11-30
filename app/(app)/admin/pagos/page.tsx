@@ -56,6 +56,7 @@ export default async function Pagos() {
                   </>
                 )}
               </p>
+              {p.recomendo && <p className="mt-1 text-[13.5px] text-ink-3">Recomendado por {p.recomendo}: al aprobar se le anota su comisión.</p>}
               {p.archivo && (
                 <a href={`/api/pagos/${p.archivo}`} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-[14px] font-semibold text-accent-ink hover:underline">
                   <FileImage size={16} /> Ver foto del comprobante

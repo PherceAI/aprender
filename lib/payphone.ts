@@ -3,6 +3,7 @@ import {and, eq} from 'drizzle-orm';
 import type {Db} from './db';
 import {pagos} from './db/schema';
 import {cambiarPlan, planDe} from './acceso';
+import {registrarComision} from './referidos';
 import {ACCESO_HASTA, IVA_PORCENTAJE, PRECIO_CENTAVOS} from './pagos';
 
 // Pago con tarjeta por la Cajita de Pagos de Payphone (docs.payphone.app/cajita-de-pagos).
@@ -103,13 +104,19 @@ export async function confirmarPagoTarjeta(
   if (r.amount !== PRECIO_CENTAVOS) return {estado: 'error', mensaje: 'El monto del pago no coincide. Escríbenos por WhatsApp.'};
   if (r.clientTransactionId && r.clientTransactionId !== clientTxId) return {estado: 'error', mensaje: 'Este pago no corresponde a tu cuenta.'};
 
+  let pagoId: number;
   try {
-    await db.insert(pagos).values({usuarioId, metodo: 'tarjeta', monto: PRECIO_CENTAVOS, estado: 'aprobado', referencia, creado: ahora, revisado: ahora});
+    const [nuevo] = await db
+      .insert(pagos)
+      .values({usuarioId, metodo: 'tarjeta', monto: PRECIO_CENTAVOS, estado: 'aprobado', referencia, creado: ahora, revisado: ahora})
+      .returning({id: pagos.id});
+    pagoId = nuevo!.id;
   } catch {
     // Otra pestaña lo registró al mismo tiempo (índice único): el acceso ya quedó abierto.
     return {estado: 'aprobado', yaEstaba: true};
   }
   if ((await planDe(db, usuarioId)) !== 'completo') await cambiarPlan(db, usuarioId, 'completo');
+  await registrarComision(db, pagoId, ahora);
   // Si tenía un aviso de Deuna o transferencia en revisión, se cierra: ya pagó con tarjeta.
   await db
     .update(pagos)

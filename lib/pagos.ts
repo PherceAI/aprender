@@ -3,8 +3,9 @@ import {promises as fs} from 'node:fs';
 import path from 'node:path';
 import {and, desc, eq} from 'drizzle-orm';
 import type {Db} from './db';
-import {ajustes, pagos, usuarios, type METODOS_PAGO} from './db/schema';
+import {ajustes, pagos, referidores, referidos, usuarios, type METODOS_PAGO} from './db/schema';
 import {cambiarPlan, planDe} from './acceso';
+import {registrarComision} from './referidos';
 
 // Pago único: $45 con IVA incluido, acceso completo hasta el examen de 2027.
 // Deuna y transferencia: el docente avisa con su comprobante y el administrador aprueba desde el panel.
@@ -109,21 +110,23 @@ export async function avisarPago(db: Db, usuarioId: string, d: {metodo: string; 
   }
 }
 
-export type PagoConDocente = Pago & {nombre: string; correo: string};
+export type PagoConDocente = Pago & {nombre: string; correo: string; recomendo: string | null};
 
 /** Para el panel: los pendientes primero, luego los más recientes. */
 export async function pagosParaRevisar(db: Db): Promise<PagoConDocente[]> {
   const filas = await db
-    .select({p: pagos, nombre: usuarios.nombre, correo: usuarios.correo})
+    .select({p: pagos, nombre: usuarios.nombre, correo: usuarios.correo, recomendo: referidores.nombre})
     .from(pagos)
     .innerJoin(usuarios, eq(usuarios.id, pagos.usuarioId))
+    .leftJoin(referidos, eq(referidos.usuarioId, pagos.usuarioId))
+    .leftJoin(referidores, eq(referidores.id, referidos.referidorId))
     .orderBy(desc(pagos.id))
     .limit(200);
-  const lista = filas.map((f) => ({...f.p, nombre: f.nombre, correo: f.correo}));
+  const lista = filas.map((f) => ({...f.p, nombre: f.nombre, correo: f.correo, recomendo: f.recomendo}));
   return [...lista.filter((p) => p.estado === 'pendiente'), ...lista.filter((p) => p.estado !== 'pendiente')];
 }
 
-/** Aprueba el pago y abre todo para el docente. */
+/** Aprueba el pago y abre todo para el docente. Si llegó recomendado, se anota la comisión. */
 export async function aprobarPago(db: Db, id: number, ahora: Date = new Date()) {
   const [p] = await db
     .update(pagos)
@@ -132,6 +135,7 @@ export async function aprobarPago(db: Db, id: number, ahora: Date = new Date()) 
     .returning();
   if (!p) throw new ErrorPago('Ese pago ya fue revisado');
   await cambiarPlan(db, p.usuarioId, 'completo');
+  await registrarComision(db, p.id, ahora);
 }
 
 export async function rechazarPago(db: Db, id: number, nota: string, ahora: Date = new Date()) {

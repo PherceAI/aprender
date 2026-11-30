@@ -71,6 +71,13 @@
       "when": 1795729510606,
       "tag": "0009_pago-tarjeta-unico",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796003717277,
+      "tag": "0010_referidos",
+      "breakpoints": true
     }
   ]
 }

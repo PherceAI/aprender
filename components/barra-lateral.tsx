@@ -12,6 +12,7 @@ import {
   ClipboardList,
   Crown,
   FileText,
+  Gift,
   House,
   LogOut,
   Repeat,
@@ -25,7 +26,7 @@ import {BotonInstalar} from './instalar';
 
 // Barra lateral de computadora: se pliega a solo íconos y recuerda la elección (cookie, sin parpadeo al cargar).
 
-export type ItemBarra = {href: string; texto: string; icono: 'inicio' | 'ruta' | 'repaso' | 'simulacro' | 'progreso' | 'evaluacion' | 'admin'; grupo: 'Aprender' | 'Seguimiento'};
+export type ItemBarra = {href: string; texto: string; icono: 'inicio' | 'ruta' | 'repaso' | 'simulacro' | 'progreso' | 'evaluacion' | 'recomienda' | 'admin'; grupo: 'Aprender' | 'Seguimiento'};
 
 const ICONOS: Record<ItemBarra['icono'], LucideIcon> = {
   inicio: House,
@@ -34,6 +35,7 @@ const ICONOS: Record<ItemBarra['icono'], LucideIcon> = {
   simulacro: Timer,
   progreso: ChartNoAxesColumnIncreasing,
   evaluacion: ClipboardList,
+  recomienda: Gift,
   admin: ChartLine,
 };
 

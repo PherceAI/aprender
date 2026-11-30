@@ -5,9 +5,9 @@ import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 import {BotonInstalar} from './instalar';
 import {TemaToggle} from './tema-toggle';
-import {ArrowLeftRight, CreditCard, FileText, LogOut, Menu, X, ChartLine, ChartNoAxesColumnIncreasing, ClipboardList, House, Repeat, Route, Timer, type LucideIcon} from 'lucide-react';
+import {ArrowLeftRight, CreditCard, FileText, Gift, LogOut, Menu, X, ChartLine, ChartNoAxesColumnIncreasing, ClipboardList, House, Repeat, Route, Timer, type LucideIcon} from 'lucide-react';
 
-export type ItemNav = {href: string; texto: string; corto?: string; icono: 'inicio' | 'ruta' | 'repaso' | 'simulacro' | 'progreso' | 'evaluacion' | 'admin'};
+export type ItemNav = {href: string; texto: string; corto?: string; icono: 'inicio' | 'ruta' | 'repaso' | 'simulacro' | 'progreso' | 'evaluacion' | 'recomienda' | 'admin'};
 
 const ICONOS: Record<ItemNav['icono'], LucideIcon> = {
   inicio: House,
@@ -16,6 +16,7 @@ const ICONOS: Record<ItemNav['icono'], LucideIcon> = {
   simulacro: Timer,
   progreso: ChartNoAxesColumnIncreasing,
   evaluacion: ClipboardList,
+  recomienda: Gift,
   admin: ChartLine,
 };
 
@@ -122,6 +123,9 @@ function HojaMas({mas}: {mas: MenuMas}) {
       <div className="flex flex-col">
         <Link href="/evaluacion" className={fila}>
           <ClipboardList size={20} className="text-ink-2" /> Tu evaluación
+        </Link>
+        <Link href="/recomienda" className={fila}>
+          <Gift size={20} className="text-ink-2" /> Recomienda y gana
         </Link>
         {mas.fichaUrl && (
           <a href={mas.fichaUrl} target="_blank" rel="noopener noreferrer" className={fila}>

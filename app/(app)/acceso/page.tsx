@@ -1,5 +1,6 @@
 import type {Metadata} from 'next';
-import {Building2, Check, Clock, CreditCard, ExternalLink, MessageCircle, QrCode, XCircle} from 'lucide-react';
+import Link from 'next/link';
+import {Building2, Check, Clock, CreditCard, ExternalLink, Gift, MessageCircle, QrCode, UserCheck, XCircle} from 'lucide-react';
 import {requerirDocente} from '@/lib/auth/cookies';
 import {getDb} from '@/lib/db';
 import {LECCIONES_GRATIS, planDe} from '@/lib/acceso';
@@ -8,6 +9,8 @@ import {ACCESO_HASTA, datosCobro, precioTexto, ultimoPago} from '@/lib/pagos';
 import {CAJITA_CSS, CAJITA_JS, configPayphone, datosCajita} from '@/lib/payphone';
 import {AvisoPago} from './aviso-pago';
 import {CajitaPayphone} from './cajita-payphone';
+import {CodigoReferido} from './codigo-referido';
+import {COMISION_DOCENTE, dolares, nombreCorto, referidoDe} from '@/lib/referidos';
 
 export const metadata: Metadata = {title: 'Acceso completo'};
 
@@ -23,7 +26,7 @@ const INCLUYE = [
 export default async function Acceso() {
   const u = await requerirDocente();
   const db = await getDb();
-  const [plan, pago, cobro] = await Promise.all([planDe(db, u.id), ultimoPago(db, u.id), datosCobro(db)]);
+  const [plan, pago, cobro, recomendo] = await Promise.all([planDe(db, u.id), ultimoPago(db, u.id), datosCobro(db), referidoDe(db, u.id)]);
   const whatsapp = enlaceAcceso();
 
   if (plan === 'completo') {
@@ -31,6 +34,15 @@ export default async function Acceso() {
       <div className="rise mx-auto max-w-[640px]">
         <h1 className="text-[30px] font-semibold tracking-[-0.04em] text-ink sm:text-[36px]">Tienes el acceso completo</h1>
         <p className="mt-1.5 text-[16px] text-ink-2">Todo Pragma está abierto para ti hasta {ACCESO_HASTA}.</p>
+        <Link href="/recomienda" className="card mt-5 flex items-center gap-4 p-4 hover:bg-surface-2 sm:p-5">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
+            <Gift size={20} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[16px] font-semibold text-ink">Recomienda y gana</span>
+            <span className="text-[14px] text-ink-2">{dolares(COMISION_DOCENTE)} por cada colega que pague con tu enlace.</span>
+          </span>
+        </Link>
       </div>
     );
   }
@@ -143,6 +155,18 @@ export default async function Acceso() {
             </>
           )}
         </>
+      )}
+
+      {recomendo ? (
+        <p className="flex items-center gap-2 px-1 text-[14.5px] text-ink-2">
+          <UserCheck size={17} className="shrink-0 text-ok" /> Te recomendó {recomendo.tipo === 'docente' ? nombreCorto(recomendo.nombre) : recomendo.nombre}.
+        </p>
+      ) : (
+        <section className="card p-5 sm:p-6">
+          <h2 className="text-[16px] font-semibold text-ink">¿Te recomendó alguien?</h2>
+          <p className="mt-1 text-[14.5px] text-ink-2">Escribe su código para que reciba el reconocimiento. Tu precio no cambia.</p>
+          <CodigoReferido />
+        </section>
       )}
     </div>
   );

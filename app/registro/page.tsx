@@ -7,11 +7,16 @@ import {Aviso, Marca} from '@/components/ui';
 import {FormRegistro} from './form';
 import {BotonGoogle} from '@/components/boton-google';
 import {BotonWhatsApp} from '@/components/whatsapp';
+import {UserCheck} from 'lucide-react';
+import {getDb} from '@/lib/db';
+import {nombreCorto} from '@/lib/referidos';
+import {referidorDeCookie} from '@/lib/referido-web';
 
 export const metadata: Metadata = {title: 'Empieza gratis'};
 
 export default async function Registro() {
   if (await sesionActual()) redirect('/inicio');
+  const invito = await referidorDeCookie(await getDb());
   return (
     <div className="grid min-h-dvh place-items-center px-4 py-10">
       <BotonWhatsApp />
@@ -20,6 +25,12 @@ export default async function Registro() {
           <Marca grande />
         </Link>
         <div className="card mt-7 p-6 sm:p-7">
+          {invito && (
+            <p className="mb-4 inline-flex max-w-full items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1.5 text-[13.5px] font-semibold text-accent-ink">
+              <UserCheck size={15} className="shrink-0" />
+              <span className="truncate">Te invitó {invito.tipo === 'docente' ? nombreCorto(invito.nombre) : invito.nombre}</span>
+            </p>
+          )}
           <h1 className="text-[24px] font-semibold tracking-[-0.035em] text-ink">Empieza gratis</h1>
           <p className="mt-1 text-[15px] text-ink-2">Haz tu diagnóstico, elige {LECCIONES_GRATIS} lecciones de cualquier tema y prueba un simulacro, sin pagar.</p>
           <BotonGoogle />

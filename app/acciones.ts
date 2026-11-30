@@ -14,6 +14,8 @@ import {elegirEspecialidad, ingresar, registrar} from '@/lib/usuarios';
 import {cambiarPlan, elegirLeccion, type Plan} from '@/lib/acceso';
 import {aprobarPago, avisarPago, ErrorPago, guardarArchivo, guardarDatosCobro, rechazarPago} from '@/lib/pagos';
 import {crearDocente} from '@/lib/admin';
+import {activarReferidor, asignarReferido, crearVendedora, ErrorReferido, guardarCobro, marcarPagadas, referidorDeDocente} from '@/lib/referidos';
+import {aplicarReferidoGuardado} from '@/lib/referido-web';
 import {quitarVideo} from '@/lib/videos';
 import {borrarComentario, puedeComentar, comentariosDeRuta, COOKIE_REVISION, crearComentario, ErrorRevision, marcarResuelto, type Comentario, type NuevoComentario} from '@/lib/revision';
 
@@ -28,13 +30,15 @@ export async function accionIngresar(_: Estado, form: FormData): Promise<Estado>
   const ip = (await headers()).get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
   const llave = `${correo.toLowerCase()}|${ip}`;
   if (bloqueado(llave)) return {error: 'Demasiados intentos. Espera 15 minutos y vuelve a probar.'};
-  const u = await ingresar(await getDb(), correo, clave);
+  const db = await getDb();
+  const u = await ingresar(db, correo, clave);
   if (!u) {
     registrarFallo(llave);
     return {error: 'El correo o la contraseña no coinciden'};
   }
   limpiarFallos(llave);
   await iniciarSesion({uid: u.id, rol: u.rol});
+  if (u.rol === 'docente') await aplicarReferidoGuardado(db, u.id);
   redirect(u.rol === 'admin' ? '/admin' : '/inicio');
 }
 
@@ -48,13 +52,15 @@ export async function accionRegistrar(_: Estado, form: FormData): Promise<Estado
   const llave = `registro|${ip}`;
   if (bloqueado(llave)) return {error: 'Se crearon muchas cuentas desde esta conexión. Espera 15 minutos.'};
   let u;
+  const db = await getDb();
   try {
-    u = await registrar(await getDb(), {nombre, correo, clave});
+    u = await registrar(db, {nombre, correo, clave});
   } catch (e) {
     return {error: e instanceof Error ? e.message : 'No pudimos crear tu cuenta'};
   }
   registrarFallo(llave);
   await iniciarSesion({uid: u.id, rol: u.rol});
+  await aplicarReferidoGuardado(db, u.id);
   redirect('/bienvenida');
 }
 
@@ -269,4 +275,71 @@ export async function accionGuardarCobro(_: Estado, form: FormData): Promise<Est
   }
   revalidatePath('/', 'layout');
   return {ok: 'Datos de cobro guardados.'};
+}
+
+// ── Referidos ──
+
+/** El docente escribe el código de quien lo recomendó (si no llegó por el enlace). */
+export async function accionCodigoReferido(_: Estado, form: FormData): Promise<Estado> {
+  const u = await requerirUsuario();
+  const codigo = String(form.get('codigo') ?? '').trim();
+  if (!codigo) return {error: 'Escribe el código'};
+  const r = await asignarReferido(await getDb(), u.id, codigo);
+  if (r === 'invalido') return {error: 'Ese código no existe. Revísalo con quien te recomendó.'};
+  if (r === 'ya-tiene') return {error: 'Ya tienes registrada otra recomendación.'};
+  if (r === 'ya-pago') return {error: 'Ya tienes el acceso completo.'};
+  revalidatePath('/acceso');
+  return {ok: 'Listo, anotamos quién te recomendó.'};
+}
+
+/** El docente dice dónde le pagamos lo que gana por recomendar. */
+export async function accionMiCobro(_: Estado, form: FormData): Promise<Estado> {
+  const u = await requerirUsuario();
+  const db = await getDb();
+  const r = await referidorDeDocente(db, u.id);
+  if (!r) return {error: 'Tu enlace se abre cuando tienes el acceso completo.'};
+  await guardarCobro(db, r.id, String(form.get('cobro') ?? ''));
+  revalidatePath('/recomienda');
+  return {ok: 'Guardado.'};
+}
+
+export async function accionCrearVendedora(_: Estado, form: FormData): Promise<Estado> {
+  await requerirAdmin();
+  const dolaresTexto = String(form.get('comision') ?? '').replace(',', '.').trim();
+  const comision = dolaresTexto ? Math.round(Number(dolaresTexto) * 100) : undefined;
+  if (comision !== undefined && !Number.isFinite(comision)) return {error: 'Escribe la comisión en dólares, por ejemplo 10'};
+  try {
+    const db = await getDb();
+    const v = await crearVendedora(db, {
+      nombre: String(form.get('nombre') ?? ''),
+      contacto: String(form.get('contacto') ?? ''),
+      codigo: String(form.get('codigo') ?? ''),
+      comision,
+    });
+    const cobro = String(form.get('cobro') ?? '');
+    if (cobro.trim()) await guardarCobro(db, v.id, cobro);
+    revalidatePath('/admin/referidos');
+    return {ok: `Listo. Su código es ${v.codigo}.`};
+  } catch (e) {
+    if (e instanceof ErrorReferido) return {error: e.message};
+    throw e;
+  }
+}
+
+export async function accionMarcarPagadas(referidorId: number) {
+  await requerirAdmin();
+  await marcarPagadas(await getDb(), referidorId);
+  revalidatePath('/admin/referidos');
+}
+
+export async function accionActivarReferidor(referidorId: number, activo: boolean) {
+  await requerirAdmin();
+  await activarReferidor(await getDb(), referidorId, activo);
+  revalidatePath('/admin/referidos');
+}
+
+export async function accionCobroReferidor(referidorId: number, form: FormData) {
+  await requerirAdmin();
+  await guardarCobro(await getDb(), referidorId, String(form.get('cobro') ?? ''));
+  revalidatePath('/admin/referidos');
 }
