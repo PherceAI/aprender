@@ -1,5 +1,7 @@
 # Parte 2 · Lógica de negocio — Plan de implementación
 
+> **Plan histórico, ya ejecutado.** Algunas decisiones cambiaron después (3 lecciones gratis y $45, videos en pausa, dos cursos completos, Google, vendedoras). El estado actual está en `CLAUDE.md` y `docs/CONTEXTO.md`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Que toda la plataforma funcione en el servidor, probada, sin interfaz. Incluye: cuentas, elección de especialidad, diagnóstico y ubicación, ruta, lecciones, práctica, prueba del tema, repaso espaciado, simulacro con tiempo, perfil, panel de administración y videos.

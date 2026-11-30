@@ -1,5 +1,7 @@
 # Parte 1 · Base de datos — Plan de implementación
 
+> **Plan histórico, ya ejecutado.** Algunas decisiones cambiaron después (3 lecciones gratis y $45, videos en pausa, dos cursos completos, Google, vendedoras). El estado actual está en `CLAUDE.md` y `docs/CONTEXTO.md`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Dejar la base de datos de la academia lista y probada. Incluye las tablas, el temario completo de la Dimensión 1 cargado desde el PDF y el banco inicial de preguntas, de modo que las partes 2 y 3 solo lean y escriban.

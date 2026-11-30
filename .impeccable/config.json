@@ -8,6 +8,15 @@
         "value": "instrument sans",
         "createdAt": "2026-11-16T04:28:23.258Z",
         "reason": "PRODUCT.md brand commitment: el dueño fijó una sola familia, Instrument Sans"
+      },
+      {
+        "rule": "hero-eyebrow-chip",
+        "value": "*",
+        "files": [
+          "public/bocetos/portada-2027-v2.html"
+        ],
+        "createdAt": "2026-11-26T23:20:42.642Z",
+        "reason": "La referencia que mandó el dueño (plantilla Eduma, 26 nov) tiene esta misma línea sobre el titular de la portada"
       }
     ]
   }

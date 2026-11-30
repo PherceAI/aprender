@@ -7,7 +7,7 @@ import {registrar, usuarioPorCorreo, usuarioPorId, type UsuarioPublico} from '..
 // «Entrar con Google» directo con Google (OAuth 2.0, flujo de código), sin Supabase:
 //   GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET de un cliente OAuth «Aplicación web» en Google Cloud,
 //   con la URI de redirección <URL_PUBLICA>/api/auth/google/callback.
-// Sin esas variables, el botón no aparece. Solo para docentes: el administrador entra con su contraseña.
+// Sin esas variables, el botón no aparece. Para docentes y vendedoras (estas, desde su invitación); el administrador entra solo con su contraseña.
 
 export const COOKIE_ESTADO = 'rd_google';
 

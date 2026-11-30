@@ -4,7 +4,7 @@ import type {Db} from './db';
 import {comisiones, pagos, referidores, referidos, usuarios} from './db/schema';
 
 // Referidos (decisión del 29 nov):
-// - La vendedora la crea el administrador y gana $10 por cada docente que paga con su enlace.
+// - La vendedora entra con la invitación del administrador (lib/vendedoras.ts) y gana $10 por cada docente que paga con su enlace.
 // - Cada docente que ya tiene el acceso completo recibe su enlace y gana $5 por cada colega que paga.
 // - Un solo nivel: cada pago genera una sola comisión, para el dueño del enlace que se usó.
 // - Vale la primera recomendación y queda fija. Se gana solo cuando el recomendado paga.

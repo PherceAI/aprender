@@ -1,5 +1,7 @@
 # Progreso visible y pestañas pulidas — plan de implementación
 
+> **Plan histórico, ya ejecutado.** Algunas decisiones cambiaron después (3 lecciones gratis y $45, videos en pausa, dos cursos completos, Google, vendedoras). El estado actual está en `CLAUDE.md` y `docs/CONTEXTO.md`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Objetivo:** que el docente vea en cada resultado cuánto subió, que tenga una pestaña «Mi progreso» con su evolución, que las demás pestañas sigan el estilo nuevo y que las lecciones traigan ejemplos.

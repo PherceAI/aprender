@@ -373,7 +373,7 @@ export const TIPOS_REFERIDOR = ['vendedora', 'docente'] as const;
 export const ESTADOS_COMISION = ['por-pagar', 'pagada'] as const;
 
 /**
- * Quien recomienda Pragma con su enlace (/r/CODIGO). La vendedora la crea el administrador
+ * Quien recomienda Pragma con su enlace (/r/CODIGO). La vendedora entra por la invitación del administrador (lib/vendedoras.ts)
  * y gana más; cada docente que pagó tiene el suyo. Se gana solo cuando el recomendado paga.
  */
 export const referidores = pgTable(
