@@ -66,6 +66,7 @@ const asignaturasEgb = [...new Set(EGB.unidades.map((u) => u.asignatura).filter(
 
 const TOTAL_PREGUNTAS = CONTENIDO.preguntas.length;
 const TOTAL_LECCIONES = CONTENIDO.bloques.reduce((n, b) => n + leccionesListas(b), 0);
+const MINUTOS = CONTENIDO.bloques.flatMap((b) => temasDe(b).flatMap((t) => t.lecciones)).map((l) => l.minutos ?? 6);
 
 // ---------- Contenido de las secciones ----------
 // Datos de la portada: en computadora flotan a los lados de la docente; en teléfono van en una franja debajo.
@@ -130,7 +131,7 @@ const ESPECIALIDADES = [...CONTENIDO.especialidades]
 
 const POR_QUE: {icono: LucideIcon; titulo: string; texto: string}[] = [
   {icono: ClipboardCheck, titulo: 'Diagnóstico personal', texto: 'Una pregunta por tema: sabes qué reforzar desde el primer día.'},
-  {icono: Timer, titulo: 'Lecciones de 5 a 8 min', texto: 'Una idea por pantalla, con ejemplos del aula.'},
+  {icono: Timer, titulo: `Lecciones de ${Math.min(...MINUTOS)} a ${Math.max(...MINUTOS)} min`, texto: 'Una idea por pantalla, con ejemplos del aula.'},
   {icono: Repeat, titulo: 'Repaso inteligente', texto: 'Lo que fallas vuelve a los 1, 3, 7, 14 y 30 días.'},
   {icono: Sparkles, titulo: 'Tutor con IA', texto: 'Resuelve tus dudas con el contenido de tu lección.'},
 ];

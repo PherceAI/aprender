@@ -9,6 +9,7 @@ import {claveRevision, todosLosComentarios} from '@/lib/revision';
 import {pagosParaRevisar} from '@/lib/pagos';
 import {CrearDocente} from './crear-docente';
 import {Videos} from './videos';
+import {VIDEOS_ACTIVOS} from '@/lib/videos';
 
 export const metadata: Metadata = {title: 'Panel'};
 
@@ -34,7 +35,7 @@ export default async function Admin() {
     <div className="rise flex flex-col gap-6">
       <div>
         <h1 className="text-[30px] font-medium tracking-[-0.04em] text-ink sm:text-[36px]">Panel</h1>
-        <p className="mt-1.5 text-[15.5px] text-ink-2">Cómo van los docentes, qué temas cuestan más, cuentas y videos.</p>
+        <p className="mt-1.5 text-[15.5px] text-ink-2">Cómo van los docentes, qué temas cuestan más y las cuentas.</p>
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -135,11 +136,13 @@ export default async function Admin() {
         </div>
       </div>
 
+      {VIDEOS_ACTIVOS && (
       <section className="card p-5 sm:p-6">
         <h2 className="text-[17px] font-semibold text-ink">Videos de los temas</h2>
         <p className="mt-1 text-[14px] text-ink-3">Sube el video de cada tema (MP4 de NotebookLM, hasta 600 MB). Los docentes lo ven al abrir el tema.</p>
         <Videos temas={temas.map((t) => ({...t, videoUrl: t.videoUrl ?? null, videoTitulo: t.videoTitulo ?? null}))} />
       </section>
+      )}
     </div>
   );
 }

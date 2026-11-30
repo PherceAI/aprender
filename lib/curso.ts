@@ -1,4 +1,5 @@
 import {and, asc, eq, inArray} from 'drizzle-orm';
+import {VIDEOS_ACTIVOS} from './videos';
 import type {Seccion} from '../contenido/tipos';
 import type {Db} from './db';
 import {especialidades, intentos, lecciones, notas, progresoLecciones, temas, unidades, usuarios} from './db/schema';
@@ -97,7 +98,7 @@ export async function temaDetalle(db: Db, usuarioId: string, temaId: string) {
     nombre: t.tema.nombre,
     unidadNombre: t.unidadNombre,
     abierto: t.tema.abierto,
-    video: t.tema.abierto && t.tema.videoUrl ? {url: t.tema.videoUrl, titulo: t.tema.videoTitulo ?? t.tema.nombre} : null,
+    video: VIDEOS_ACTIVOS && t.tema.abierto && t.tema.videoUrl ? {url: t.tema.videoUrl, titulo: t.tema.videoTitulo ?? t.tema.nombre} : null,
     nivel: niv?.nivel ?? 0,
     estado: niv?.estado ?? ('sin-empezar' as EstadoDominio),
     /** Último diagnóstico del tema (si lo hizo). */
@@ -144,7 +145,7 @@ export async function leccion(db: Db, usuarioId: string, leccionId: string): Pro
     objetivo: l.objetivo,
     minutos: l.minutos,
     contenido: (l.contenido as Seccion[] | null) ?? [],
-    tema: {id: t.id, nombre: t.nombre, video: t.videoUrl ? {url: t.videoUrl, titulo: t.videoTitulo ?? t.nombre} : null},
+    tema: {id: t.id, nombre: t.nombre, video: VIDEOS_ACTIVOS && t.videoUrl ? {url: t.videoUrl, titulo: t.videoTitulo ?? t.nombre} : null},
     anterior: corto(hermanas[i - 1]),
     siguiente: corto(hermanas[i + 1]),
     completada: Boolean(p),

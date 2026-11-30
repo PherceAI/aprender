@@ -9,6 +9,13 @@ import {temas} from './db/schema';
 
 // Videos de cada tema (los hace el dueño con NotebookLM). Se guardan en el volumen persistente.
 
+/**
+ * Los videos están apagados (30 nov, decisión del dueño): la app funciona como Duolingo, sin videos.
+ * Con false no se muestran a los docentes, el panel no ofrece subirlos y las rutas de videos responden 404.
+ * Las columnas de la base (temas.video_url, video_titulo) se conservan: para volver a encenderlos basta poner true.
+ */
+export const VIDEOS_ACTIVOS = false;
+
 export const MAX_VIDEO_BYTES = 600 * 1024 * 1024;
 const TIPOS: Record<string, string> = {'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov'};
 const NOMBRE_VALIDO = /^[a-z0-9-]+\.(mp4|webm|mov)$/;

@@ -1,13 +1,14 @@
 import {NextResponse, type NextRequest} from 'next/server';
 import {sesionDeRequest} from '@/lib/auth/cookies';
 import {getDb} from '@/lib/db';
-import {ErrorVideo, guardarVideo} from '@/lib/videos';
+import {ErrorVideo, guardarVideo, VIDEOS_ACTIVOS} from '@/lib/videos';
 
 export const dynamic = 'force-dynamic';
 
 // Subida de un video al tema: el cuerpo es el archivo tal cual (se guarda en streaming, sin cargarlo en memoria).
 // PUT /api/admin/videos?tema=<id>&titulo=<texto>   Content-Type: video/mp4
 export async function PUT(req: NextRequest) {
+  if (!VIDEOS_ACTIVOS) return NextResponse.json({error: 'Los videos están desactivados'}, {status: 404});
   const s = sesionDeRequest(req);
   if (!s) return NextResponse.json({error: 'Inicia sesión'}, {status: 401});
   if (s.rol !== 'admin') return NextResponse.json({error: 'Solo el administrador sube videos'}, {status: 403});

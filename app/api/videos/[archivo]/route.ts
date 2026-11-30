@@ -2,13 +2,14 @@ import {createReadStream} from 'node:fs';
 import {Readable} from 'node:stream';
 import {NextResponse, type NextRequest} from 'next/server';
 import {sesionDeRequest} from '@/lib/auth/cookies';
-import {archivoVideo, rango} from '@/lib/videos';
+import {archivoVideo, rango, VIDEOS_ACTIVOS} from '@/lib/videos';
 
 export const dynamic = 'force-dynamic';
 
 // Sirve los videos de las lecciones solo a usuarios con sesión, con soporte de Range
 // (el teléfono pide trozos para poder adelantar sin descargar todo).
 export async function GET(req: NextRequest, {params}: {params: Promise<{archivo: string}>}) {
+  if (!VIDEOS_ACTIVOS) return NextResponse.json({error: 'No encontrado'}, {status: 404});
   if (!sesionDeRequest(req)) return NextResponse.json({error: 'Inicia sesión'}, {status: 401});
   const v = await archivoVideo((await params).archivo);
   if (!v) return NextResponse.json({error: 'No encontrado'}, {status: 404});

@@ -52,6 +52,14 @@ test('solo el administrador sube videos, y se ven solo con sesión y por partes'
         duplex: 'half',
       } as RequestInit)
     );
+  // Los videos están apagados (lib/videos.ts): subir y ver responde 404 para todos, también para el admin.
+  const {VIDEOS_ACTIVOS} = await import('../lib/videos.ts');
+  if (!VIDEOS_ACTIVOS) {
+    assert.equal((await put(cookie(admin.id, 'admin'))).status, 404);
+    const r = await ver.GET(new NextRequest('http://local/api/videos/x.mp4', {headers: {cookie: cookie(docente.id, 'docente')}}), {params: Promise.resolve({archivo: 'x.mp4'})});
+    assert.equal(r.status, 404);
+    return;
+  }
   assert.equal((await put('')).status, 401);
   assert.equal((await put(cookie(docente.id, 'docente'))).status, 403);
   assert.equal((await put(cookie(admin.id, 'admin'), 'application/pdf')).status, 415);
