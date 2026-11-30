@@ -79,6 +79,8 @@ El docente no estudia una enciclopedia: estudia lo que la ficha pregunta, y solo
 
 ## Estado
 
+- **30 nov: EGB 2.º a 7.º completa.** Lengua y Literatura (8 temas), Ciencias Naturales (7) y Ciencias Sociales (10) escritas y abiertas, con el mismo estándar que Matemática. Ese día también se completó Ciencias Naturales EGB Superior (21 de 21 temas). Falta la revisión del cuñado.
+
 - **26 nov (noche): EGB activa y a la venta.**
   - Diagnóstico de 47 preguntas (34 de EGB y 13 generales).
   - **Matemática abierta completa:** 9 temas, 16 lecciones y 92 preguntas, con las cuentas comprobadas con código.

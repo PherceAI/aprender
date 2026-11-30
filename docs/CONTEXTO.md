@@ -9,7 +9,7 @@ Lee esto antes de trabajar. Después lee `CLAUDE.md`, `VISION.md`, `PRODUCT.md`,
 
 **El examen es en 2027 y solo se trabaja la Dimensión 1**: las dimensiones 2, 3 y 4 ya se aplicaron (dato del dueño, 16 nov). El PDF de la ficha se titula «2026 - Fase 1»; en la plataforma se dice «ficha técnica oficial» sin año y «examen 2027». Hoy tiene Ciencias Naturales de EGB Superior.
 
-**Cómo funciona la evaluación y por qué un curso = una especialidad:** `docs/investigacion-ineval.md` (26 nov). Cada docente rinde solo la especialidad de su nombramiento. **Cursos activos (26 nov):** Ciencias Naturales EGB Superior y **EGB 2.º a 7.º** (Matemática abierta completa; las otras 3 asignaturas «se abren pronto»). Plan y estado en `docs/plan-egb.md`; las fichas de la Fase 1 están en `fuentes/`. El puntaje se muestra como el del Ineval (0 a 1000, `lib/puntaje.ts`). Es un negocio del dueño con su cuñado, docente de Ciencias Naturales en Riobamba. Compite con cursos de unos $200 que son solo videos. Es independiente: no es del Ineval.
+**Cómo funciona la evaluación y por qué un curso = una especialidad:** `docs/investigacion-ineval.md` (26 nov). Cada docente rinde solo la especialidad de su nombramiento. **Cursos activos (30 nov): Ciencias Naturales EGB Superior y EGB 2.º a 7.º, los dos completos** (65 temas, 133 lecciones, 782 preguntas; `npx tsx scripts/estado-contenido.mts` muestra el estado). Los Conocimientos generales (pedagógicos y digitales) van dentro de cada curso, no como cursos aparte. Plan y estado en `docs/plan-egb.md`; las fichas de la Fase 1 están en `fuentes/`. El puntaje se muestra como el del Ineval (0 a 1000, `lib/puntaje.ts`). Es un negocio del dueño con su cuñado, docente de Ciencias Naturales en Riobamba. Compite con cursos de unos $200 que son solo videos. Es independiente: no es del Ineval.
 
 ## Dónde está
 - **Carpeta:** `C:\Users\Keybe\Videos\academia-docente`. Es aparte de PherceStudio y no se mezclan.
@@ -18,7 +18,7 @@ Lee esto antes de trabajar. Después lee `CLAUDE.md`, `VISION.md`, `PRODUCT.md`,
 - **Coolify:** panel.automationpherce.cloud, proyecto «Ruta Docente», app `awqesizwrfjoonek78fkjgwo`.
   - Para desplegar: push a `main` y luego `source ~/.coolify-api.sh; api POST /deploy -d '{"uuid":"awqesizwrfjoonek78fkjgwo"}'`.
 - **Secretos:** la clave de Gemini y las contraseñas viven solo en las variables de Coolify y en `data-local/` (ignorado por git). Nunca van al chat ni al repo.
-- **Local:** `npm run dev` en el puerto 3200. Pruebas: `npx tsx --test tests/*.test.mts`; hoy pasan 68.
+- **Local:** `npm run dev` en el puerto 3200. Pruebas: `npm test`; hoy pasan 111. Prueba de carga: `npm run carga` (ver `docs/prueba-de-carga.md`).
 - **Stack:** Next.js 15, Drizzle, Postgres (PGlite en local), Tailwind v4 y Gemini (`gemini-3.8-flash`) para el tutor.
 
 ## Cómo funciona la plataforma
@@ -71,7 +71,8 @@ Lee esto antes de trabajar. Después lee `CLAUDE.md`, `VISION.md`, `PRODUCT.md`,
 - El **precio** del pago único: todavía no decidido; no se muestra.
 - **Revisión del docente experto:** las 22 preguntas nuevas del diagnóstico y los 4 ejemplos de las lecciones.
 - **Entrar con Google:** es la última parte del checklist.
-- **Abrir más temas:** hoy solo Anatomía celular tiene lecciones; los demás dicen «Se abre pronto».
+- **Revisión del docente experto** de todo el contenido escrito el 30 nov (Ciencias Naturales EGB Superior, Lengua, Ciencias Naturales y Ciencias Sociales de EGB).
+- **Reglas del contenido:** cada tema tiene 3 o más de «¿Ya lo sabes?» y 10 o más de prueba; cada lección, 4 pantallas y 3 preguntas de práctica (lo exige el validador y `scripts/estado-contenido.mts`). La correcta se reparte sola entre A, B, C y D (`contenido/ordenar-opciones.ts`).
 - **Detalles menores que quedaron anotados:**
   - dos pestañas terminando la misma prueba;
   - una cuenta sin especialidad;
