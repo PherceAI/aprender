@@ -3,12 +3,12 @@ import {googleListo} from '@/lib/auth/google';
 // «Continuar con Google»: solo aparece cuando GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET están configurados.
 // La «G» es la marca oficial de Google, que sus normas piden en el botón.
 
-export function BotonGoogle({error}: {error?: string}) {
+export function BotonGoogle({error, href = '/api/auth/google'}: {error?: string; href?: string}) {
   if (!googleListo()) return null;
   return (
     <div className="mt-5">
       <a
-        href="/api/auth/google"
+        href={href}
         className="flex h-12 w-full items-center justify-center gap-3 rounded-full border border-line bg-surface text-[15px] font-semibold text-ink transition-colors hover:bg-surface-2 active:translate-y-px"
       >
         <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden>

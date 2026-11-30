@@ -57,12 +57,12 @@ export async function perfilDeCodigo(codigo: string, redirectUri: string): Promi
   return {correo: p.email, nombre: p.name?.trim() || p.email.split('@')[0], verificado: p.email_verified === true};
 }
 
-/** Encuentra o crea la cuenta del docente con ese correo de Google. Las cuentas de administrador no entran por aquí. */
+/** Encuentra la cuenta (docente o vendedora) o crea la del docente con ese correo de Google. El administrador no entra por aquí. */
 export async function ingresarConGoogle(db: Db, perfil: PerfilGoogle): Promise<UsuarioPublico> {
   if (!perfil.verificado) throw new Error('Tu correo de Google no está verificado');
   const existente = await usuarioPorCorreo(db, perfil.correo);
   if (existente) {
-    if (existente.rol !== 'docente') throw new Error('Esta cuenta entra con correo y contraseña');
+    if (existente.rol === 'admin') throw new Error('Esta cuenta entra con correo y contraseña');
     await db.update(usuarios).set({ultimoIngreso: new Date()}).where(eq(usuarios.id, existente.id));
     return (await usuarioPorId(db, existente.id))!;
   }

@@ -4,7 +4,7 @@ import {redirect} from 'next/navigation';
 import type {NextRequest} from 'next/server';
 import {getDb} from '../db';
 import {usuarioPorId, type UsuarioPublico} from '../usuarios';
-import {COOKIE_SESION, DURACION_SEG, firmarToken, leerToken, type Sesion} from './sesion';
+import {COOKIE_SESION, DURACION_SEG, firmarToken, INICIO_DE, leerToken, type Sesion} from './sesion';
 
 // La sesión en la cookie, para server components, server actions y rutas de la API.
 
@@ -45,13 +45,20 @@ export async function requerirUsuario(): Promise<UsuarioPublico> {
 /** Un docente con su especialidad elegida (si no la eligió, a la bienvenida; el admin, a su panel). */
 export async function requerirDocente(): Promise<UsuarioPublico & {especialidadId: string}> {
   const u = await requerirUsuario();
-  if (u.rol === 'admin') redirect('/admin');
+  if (u.rol !== 'docente') redirect(INICIO_DE[u.rol]);
   if (!u.especialidadId) redirect('/bienvenida');
   return u as UsuarioPublico & {especialidadId: string};
 }
 
 export async function requerirAdmin(): Promise<UsuarioPublico> {
   const u = await requerirUsuario();
-  if (u.rol !== 'admin') redirect('/inicio');
+  if (u.rol !== 'admin') redirect(INICIO_DE[u.rol]);
+  return u;
+}
+
+/** Una vendedora con cuenta: los demás van a su propia pantalla. */
+export async function requerirVendedora(): Promise<UsuarioPublico> {
+  const u = await requerirUsuario();
+  if (u.rol !== 'vendedora') redirect(INICIO_DE[u.rol]);
   return u;
 }

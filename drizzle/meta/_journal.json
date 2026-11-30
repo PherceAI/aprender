@@ -85,6 +85,13 @@
       "when": 1796052126465,
       "tag": "0011_respuestas_usuario",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796059275902,
+      "tag": "0012_invitaciones_vendedora",
+      "breakpoints": true
     }
   ]
 }

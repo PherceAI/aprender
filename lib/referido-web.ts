@@ -15,6 +15,11 @@ export function textoCompartir(r: Pick<Referidor, 'codigo' | 'tipo'>) {
     : `Prepara la Evaluación Docente del Ineval con Pragma: diagnóstico, lecciones cortas y simulacros como el examen. Entra gratis con este enlace: ${enlace}`;
 }
 
+/** La invitación para que una vendedora cree su cuenta, y el mensaje listo para mandarle por WhatsApp. */
+export const enlaceInvitacion = (token: string) => `${URL_PUBLICA}/vendedora/${token}`;
+export const whatsAppInvitacion = (token: string) =>
+  `https://wa.me/?text=${encodeURIComponent(`Hola, te invito a ser vendedora de Pragma. Crea tu cuenta aquí (puedes entrar con Google): ${enlaceInvitacion(token)}`)}`;
+
 export const enlaceWhatsAppCompartir = (r: Pick<Referidor, 'codigo' | 'tipo'>) => `https://wa.me/?text=${encodeURIComponent(textoCompartir(r))}`;
 
 /** El QR del enlace, en SVG, para que lo escaneen en el colegio. */

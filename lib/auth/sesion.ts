@@ -3,14 +3,17 @@ import {iguales} from './clave';
 
 // Sesión firmada (HMAC) en una cookie HttpOnly. Sin estado en el servidor.
 
-export type Rol = 'docente' | 'admin';
+export type Rol = 'docente' | 'admin' | 'vendedora';
 export interface Sesion {
   uid: string;
   rol: Rol;
 }
 
 export const COOKIE_SESION = 'rd_sesion';
-export const DURACION_SEG: Record<Rol, number> = {docente: 30 * 86400, admin: 12 * 3600};
+
+/** La pantalla de entrada de cada rol: el docente estudia, el administrador ve su panel, la vendedora sus ventas. */
+export const INICIO_DE: Record<Rol, string> = {docente: '/inicio', admin: '/admin', vendedora: '/ventas'};
+export const DURACION_SEG: Record<Rol, number> = {docente: 30 * 86400, vendedora: 30 * 86400, admin: 12 * 3600};
 
 let secretoLocal: string | null = null;
 function secreto(): string {
@@ -33,7 +36,7 @@ export function leerToken(token: string | undefined, ahora: Date = new Date()): 
   if (!cuerpo || !firma || !iguales(firma, firmar(cuerpo))) return null;
   try {
     const p = JSON.parse(Buffer.from(cuerpo, 'base64url').toString('utf8')) as Sesion & {iat: number};
-    if (p.rol !== 'docente' && p.rol !== 'admin') return null;
+    if (!(p.rol in DURACION_SEG)) return null;
     if (ahora.getTime() / 1000 - p.iat > DURACION_SEG[p.rol]) return null;
     return {uid: p.uid, rol: p.rol};
   } catch {

@@ -39,6 +39,7 @@ function iniciales(nombre: string) {
 
 export default async function LayoutApp({children}: {children: React.ReactNode}) {
   const u = await requerirUsuario();
+  if (u.rol === 'vendedora') redirect('/ventas');
   if (u.rol === 'docente' && !u.especialidadId) redirect('/bienvenida');
   const esDocente = u.rol === 'docente';
   const items = esDocente ? DOCENTE : ADMIN;

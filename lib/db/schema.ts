@@ -127,7 +127,8 @@ export const usuarios = pgTable(
     nombre: text().notNull(),
     correo: text().notNull(),
     claveHash: text().notNull(),
-    rol: text({enum: ['docente', 'admin']}).notNull().default('docente'),
+    /** vendedora: entra solo a su panel de ventas (/ventas). */
+    rol: text({enum: ['docente', 'admin', 'vendedora']}).notNull().default('docente'),
     /** «gratis»: se registró solo y elige 3 lecciones de cualquier tema. «completo»: pagó o la cuenta la creó el administrador. */
     plan: text({enum: ['gratis', 'completo']}).notNull().default('completo'),
     especialidadId: text().references(() => especialidades.id),
@@ -383,7 +384,7 @@ export const referidores = pgTable(
     codigo: text().notNull(),
     tipo: text({enum: TIPOS_REFERIDOR}).notNull(),
     nombre: text().notNull(),
-    /** Solo si es docente: su cuenta. */
+    /** Su cuenta: la del docente, o la de la vendedora que aceptó su invitación. */
     usuarioId: text().references(() => usuarios.id, {onDelete: 'cascade'}),
     /** Lo que gana por cada recomendado que paga, en centavos. */
     comision: integer().notNull(),
@@ -418,6 +419,21 @@ export const referidos = pgTable(
   },
   (t) => [index('referidos_referidor').on(t.referidorId)]
 );
+
+/**
+ * Invitación del administrador para que una vendedora cree su cuenta (con Google o con correo).
+ * Sirve una sola vez y vence. Si trae referidorId, es para una vendedora creada antes: se le une la cuenta.
+ */
+export const invitacionesVendedora = pgTable('invitaciones_vendedora', {
+  token: text().primaryKey(),
+  referidorId: integer().references(() => referidores.id, {onDelete: 'cascade'}),
+  /** Comisión por venta, en centavos (solo para una vendedora nueva). */
+  comision: integer().notNull(),
+  creada: timestamp({withTimezone: true}).notNull().defaultNow(),
+  vence: timestamp({withTimezone: true}).notNull(),
+  usada: timestamp({withTimezone: true}),
+  usuarioId: text().references(() => usuarios.id, {onDelete: 'set null'}),
+});
 
 /** Lo que se le debe a quien recomendó: una comisión por cada docente que pagó, y una sola vez. */
 export const comisiones = pgTable(

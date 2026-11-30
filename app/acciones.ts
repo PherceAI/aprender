@@ -3,8 +3,9 @@
 import {revalidatePath} from 'next/cache';
 import {redirect} from 'next/navigation';
 import {cookies, headers} from 'next/headers';
-import {cerrarSesion, iniciarSesion, requerirAdmin, requerirUsuario} from '@/lib/auth/cookies';
+import {cerrarSesion, iniciarSesion, requerirAdmin, requerirUsuario, requerirVendedora} from '@/lib/auth/cookies';
 import {bloqueado, limpiarFallos, registrarFallo} from '@/lib/auth/clave';
+import {INICIO_DE} from '@/lib/auth/sesion';
 import {getDb} from '@/lib/db';
 import {completarLeccion, guardarNota} from '@/lib/curso';
 import {saltarTema} from '@/lib/dominio';
@@ -14,8 +15,9 @@ import {elegirEspecialidad, ingresar, registrar} from '@/lib/usuarios';
 import {cambiarPlan, elegirLeccion, type Plan} from '@/lib/acceso';
 import {aprobarPago, avisarPago, ErrorPago, guardarArchivo, guardarDatosCobro, rechazarPago} from '@/lib/pagos';
 import {crearDocente} from '@/lib/admin';
-import {activarReferidor, asignarReferido, crearVendedora, ErrorReferido, guardarCobro, marcarPagadas, referidorDeDocente} from '@/lib/referidos';
-import {aplicarReferidoGuardado} from '@/lib/referido-web';
+import {activarReferidor, asignarReferido, ErrorReferido, guardarCobro, marcarPagadas, referidorDeDocente} from '@/lib/referidos';
+import {aplicarReferidoGuardado, enlaceInvitacion} from '@/lib/referido-web';
+import {aceptarInvitacion, anularInvitacion, crearInvitacion, guardarDatosVendedora, vendedoraDeUsuario} from '@/lib/vendedoras';
 import {quitarVideo} from '@/lib/videos';
 import {borrarComentario, puedeComentar, comentariosDeRuta, COOKIE_REVISION, crearComentario, ErrorRevision, marcarResuelto, type Comentario, type NuevoComentario} from '@/lib/revision';
 
@@ -41,7 +43,7 @@ export async function accionIngresar(_: Estado, form: FormData): Promise<Estado>
   limpiarFallos(llave);
   await iniciarSesion({uid: u.id, rol: u.rol});
   if (u.rol === 'docente') await aplicarReferidoGuardado(db, u.id);
-  redirect(u.rol === 'admin' ? '/admin' : '/inicio');
+  redirect(INICIO_DE[u.rol]);
 }
 
 /** Registro abierto desde la portada: cuenta gratis y directo a elegir la especialidad. */
@@ -307,29 +309,6 @@ export async function accionMiCobro(_: Estado, form: FormData): Promise<Estado> 
   return {ok: 'Guardado.'};
 }
 
-export async function accionCrearVendedora(_: Estado, form: FormData): Promise<Estado> {
-  await requerirAdmin();
-  const dolaresTexto = String(form.get('comision') ?? '').replace(',', '.').trim();
-  const comision = dolaresTexto ? Math.round(Number(dolaresTexto) * 100) : undefined;
-  if (comision !== undefined && !Number.isFinite(comision)) return {error: 'Escribe la comisión en dólares, por ejemplo 10'};
-  try {
-    const db = await getDb();
-    const v = await crearVendedora(db, {
-      nombre: String(form.get('nombre') ?? ''),
-      contacto: String(form.get('contacto') ?? ''),
-      codigo: String(form.get('codigo') ?? ''),
-      comision,
-    });
-    const cobro = String(form.get('cobro') ?? '');
-    if (cobro.trim()) await guardarCobro(db, v.id, cobro);
-    revalidatePath('/admin/referidos');
-    return {ok: `Listo. Su código es ${v.codigo}.`};
-  } catch (e) {
-    if (e instanceof ErrorReferido) return {error: e.message};
-    throw e;
-  }
-}
-
 export async function accionMarcarPagadas(referidorId: number) {
   await requerirAdmin();
   await marcarPagadas(await getDb(), referidorId);
@@ -345,5 +324,70 @@ export async function accionActivarReferidor(referidorId: number, activo: boolea
 export async function accionCobroReferidor(referidorId: number, form: FormData) {
   await requerirAdmin();
   await guardarCobro(await getDb(), referidorId, String(form.get('cobro') ?? ''));
+  revalidatePath('/admin/referidos');
+}
+
+// ── Vendedoras con cuenta ──
+
+/** La vendedora acepta su invitación con correo y contraseña (con Google va por /api/auth/google?invitacion=…). */
+export async function accionAceptarInvitacion(token: string, _: Estado, form: FormData): Promise<Estado> {
+  let u;
+  try {
+    u = await aceptarInvitacion(await getDb(), token, {
+      nombre: String(form.get('nombre') ?? '').trim().slice(0, 80),
+      correo: String(form.get('correo') ?? '').trim(),
+      clave: String(form.get('clave') ?? ''),
+    });
+  } catch (e) {
+    if (e instanceof ErrorReferido) return {error: e.message};
+    throw e;
+  }
+  await iniciarSesion({uid: u.id, rol: u.rol});
+  redirect('/ventas');
+}
+
+/** La vendedora guarda su WhatsApp y dónde se le paga. */
+export async function accionDatosVendedora(_: Estado, form: FormData): Promise<Estado> {
+  const u = await requerirVendedora();
+  const db = await getDb();
+  const v = await vendedoraDeUsuario(db, u.id);
+  if (!v) return {error: 'Tu enlace no está listo. Escríbenos por WhatsApp.'};
+  await guardarDatosVendedora(db, v.id, {contacto: String(form.get('contacto') ?? ''), cobro: String(form.get('cobro') ?? '')});
+  revalidatePath('/ventas');
+  return {ok: 'Guardado.'};
+}
+
+/** El administrador crea una invitación para una vendedora nueva; devuelve el enlace para mandárselo. */
+export type EstadoInvitacion = {error?: string; ok?: string; enlace?: string} | undefined;
+
+export async function accionCrearInvitacion(_: EstadoInvitacion, form: FormData): Promise<EstadoInvitacion> {
+  await requerirAdmin();
+  const texto = String(form.get('comision') ?? '').replace(',', '.').trim();
+  const comision = texto ? Math.round(Number(texto) * 100) : undefined;
+  if (comision !== undefined && !Number.isFinite(comision)) return {error: 'Escribe la comisión en dólares, por ejemplo 10'};
+  try {
+    const inv = await crearInvitacion(await getDb(), {comision});
+    revalidatePath('/admin/referidos');
+    return {ok: 'Invitación lista. Mándasela por WhatsApp.', enlace: enlaceInvitacion(inv.token)};
+  } catch (e) {
+    if (e instanceof ErrorReferido) return {error: e.message};
+    throw e;
+  }
+}
+
+/** Invitación para que una vendedora creada antes tenga su cuenta. */
+export async function accionInvitarVendedora(referidorId: number) {
+  await requerirAdmin();
+  try {
+    await crearInvitacion(await getDb(), {referidorId});
+  } catch (e) {
+    if (!(e instanceof ErrorReferido)) throw e;
+  }
+  revalidatePath('/admin/referidos');
+}
+
+export async function accionAnularInvitacion(token: string) {
+  await requerirAdmin();
+  await anularInvitacion(await getDb(), token);
   revalidatePath('/admin/referidos');
 }
