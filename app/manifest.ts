@@ -7,7 +7,9 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: 'Pragma',
     description: 'Prepárate para la Evaluación del Desempeño Docente con un método que se adapta a ti.',
     lang: 'es-EC',
-    start_url: '/inicio',
+    // id fijo (el que tenían las apps ya instaladas) y entrada por /entrar, que redirige sin pintar nada.
+    id: '/inicio',
+    start_url: '/entrar',
     scope: '/',
     display: 'standalone',
     orientation: 'portrait',
