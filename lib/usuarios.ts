@@ -29,7 +29,7 @@ export async function crearUsuario(
   try {
     const [u] = await db
       .insert(usuarios)
-      .values({id: newId('u'), nombre, correo, claveHash: hashClave(d.clave), rol: d.rol ?? 'docente', plan: d.plan ?? 'completo'})
+      .values({id: newId('u'), nombre, correo, claveHash: await hashClave(d.clave), rol: d.rol ?? 'docente', plan: d.plan ?? 'completo'})
       .returning();
     return publico(u);
   } catch (e) {
@@ -60,7 +60,7 @@ export async function registrar(db: Db, d: {nombre: string; correo: string; clav
 /** Devuelve el usuario si correo y contraseña coinciden, y anota su último ingreso. */
 export async function ingresar(db: Db, correo: string, clave: string): Promise<UsuarioPublico | null> {
   const u = await usuarioPorCorreo(db, correo);
-  if (!u || !verificarClave(clave, u.claveHash)) return null;
+  if (!u || !(await verificarClave(clave, u.claveHash))) return null;
   const [act] = await db.update(usuarios).set({ultimoIngreso: new Date()}).where(eq(usuarios.id, u.id)).returning();
   return publico(act);
 }
@@ -71,7 +71,7 @@ export async function asegurarUsuario(db: Db, d: {nombre: string; correo: string
   if (!existente) return crearUsuario(db, d);
   const [u] = await db
     .update(usuarios)
-    .set({nombre: d.nombre, rol: d.rol, claveHash: hashClave(d.clave)})
+    .set({nombre: d.nombre, rol: d.rol, claveHash: await hashClave(d.clave)})
     .where(eq(usuarios.id, existente.id))
     .returning();
   return publico(u);
@@ -81,7 +81,7 @@ export async function asegurarUsuario(db: Db, d: {nombre: string; correo: string
 export async function bloquearClave(db: Db, correo: string, claveAlAzar: string) {
   const u = await usuarioPorCorreo(db, correo);
   if (!u) return false;
-  await db.update(usuarios).set({claveHash: hashClave(claveAlAzar)}).where(eq(usuarios.id, u.id));
+  await db.update(usuarios).set({claveHash: await hashClave(claveAlAzar)}).where(eq(usuarios.id, u.id));
   return true;
 }
 

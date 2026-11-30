@@ -17,6 +17,7 @@ import {
 import {
   categoriaDe,
   fijarDominio,
+  fijarNiveles,
   dominioDe,
   marcarAprendiendo,
   nivelesDe,
@@ -26,7 +27,7 @@ import {
   valorDiagnostico,
   type Categoria,
 } from './dominio';
-import {actualizarRepaso, pendientesDeRepaso} from './repaso';
+import {actualizarRepaso, actualizarRepasoLote, pendientesDeRepaso} from './repaso';
 import {anotarPreparacion, type Avance} from './avance';
 import {barajar, newId} from './util';
 
@@ -336,11 +337,7 @@ export async function responder(
     throw new ErrorAcademia('tiempo', 'Se acabó el tiempo del simulacro');
   }
   if (!i.preguntaIds.includes(preguntaId)) throw new ErrorAcademia('invalida', 'Esa pregunta no es de este intento');
-  const [ya] = await db
-    .select({id: respuestas.id})
-    .from(respuestas)
-    .where(and(eq(respuestas.intentoId, intentoId), eq(respuestas.preguntaId, preguntaId)));
-  if (ya) throw new ErrorAcademia('repetida', 'Ya respondiste esta pregunta');
+  // Sin consultar antes si ya respondió: el índice único (intento, pregunta) y onConflictDoNothing lo detectan al guardar.
 
   const [p] = await db.select().from(preguntas).where(eq(preguntas.id, preguntaId));
   let correcta: boolean;
@@ -467,24 +464,28 @@ export async function terminarIntento(db: Db, usuarioId: string, intentoId: stri
       };
       const promedio = (xs: number[]) => xs.reduce((s, v) => s + v, 0) / (xs.length || 1);
       const ubicacion = [];
+      // Todo en pocas consultas: con cientos de docentes cerrando el diagnóstico a la vez, ir tema por tema hacía cola en la base.
+      const temasDeUnidades = primeraVez && porUnidad.length
+        ? await db.select({id: temas.id, unidadId: temas.unidadId}).from(temas).where(inArray(temas.unidadId, porUnidad.map((u) => u.id)))
+        : [];
+      const actuales = await nivelesDe(db, usuarioId, temasDeUnidades.map((t) => t.id));
+      const niveles: {temaId: string; nivel: number}[] = [];
       for (const u of porUnidad) {
         const delaUnidad = ps.filter((p) => infoTema.get(p.temaId)!.unidadId === u.id);
         const promUnidad = promedio(delaUnidad.map(valorDe));
         ubicacion.push({unidadId: u.id, nombre: u.nombre, nivel: Math.round(promUnidad * NIVEL_MAX_DIAGNOSTICO), categoria: categoriaDe(promUnidad)});
-        if (primeraVez) {
-          const temasDeUnidad = await db.select({id: temas.id}).from(temas).where(eq(temas.unidadId, u.id));
-          for (const t of temasDeUnidad) {
-            const delTema = delaUnidad.filter((p) => p.temaId === t.id);
-            const nivel = Math.round((delTema.length ? promedio(delTema.map(valorDe)) : promUnidad) * NIVEL_MAX_DIAGNOSTICO);
-            const d = await dominioDe(db, usuarioId, t.id);
-            if (!d || d.estado === 'sin-empezar') await fijarDominio(db, usuarioId, t.id, {nivel});
-          }
+        for (const t of temasDeUnidades.filter((t) => t.unidadId === u.id)) {
+          const delTema = delaUnidad.filter((p) => p.temaId === t.id);
+          const nivel = Math.round((delTema.length ? promedio(delTema.map(valorDe)) : promUnidad) * NIVEL_MAX_DIAGNOSTICO);
+          const d = actuales.get(t.id);
+          if (!d || d.estado === 'sin-empezar') niveles.push({temaId: t.id, nivel});
         }
       }
       res.ubicacion = ubicacion;
-      // Lo que falló en el diagnóstico vuelve al día siguiente en su repaso, ya con la explicación.
       if (primeraVez) {
-        for (const p of ps) if (!porPregunta.get(p.id)?.correcta) await actualizarRepaso(db, usuarioId, p.id, false, ahora);
+        await fijarNiveles(db, usuarioId, niveles);
+        // Lo que falló en el diagnóstico vuelve al día siguiente en su repaso, ya con la explicación.
+        await actualizarRepasoLote(db, usuarioId, ps.filter((p) => !porPregunta.get(p.id)?.correcta).map((p) => ({preguntaId: p.id, correcta: false})), ahora);
       }
       break;
     }
@@ -512,18 +513,15 @@ export async function terminarIntento(db: Db, usuarioId: string, intentoId: stri
     }
     case 'repaso': {
       if (primeraVez) {
-        for (const p of ps) {
-          const d = await dominioDe(db, usuarioId, p.temaId);
-          if (d?.estado === 'dominado' && porPregunta.get(p.id)?.correcta === false) {
-            await fijarDominio(db, usuarioId, p.temaId, {estado: 'repasar'});
-          }
-        }
+        const estados = await nivelesDe(db, usuarioId, temaIds);
+        const aRepasar = new Set(ps.filter((p) => estados.get(p.temaId)?.estado === 'dominado' && porPregunta.get(p.id)?.correcta === false).map((p) => p.temaId));
+        for (const t of aRepasar) await fijarDominio(db, usuarioId, t, {estado: 'repasar'});
       }
       break;
     }
     case 'simulacro': {
       if (primeraVez) {
-        for (const p of ps) await actualizarRepaso(db, usuarioId, p.id, porPregunta.get(p.id)?.correcta ?? false, ahora);
+        await actualizarRepasoLote(db, usuarioId, ps.map((p) => ({preguntaId: p.id, correcta: porPregunta.get(p.id)?.correcta ?? false})), ahora);
       }
       break;
     }

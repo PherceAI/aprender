@@ -17,7 +17,6 @@ import {
   Gauge,
   Globe,
   Info,
-  Layers,
   Leaf,
   ListChecks,
   MessageCircle,
@@ -43,8 +42,6 @@ import type {StaticImageData} from 'next/image';
 import fotoPortada from '@/public/landing/docente-portada.png';
 import fotoEgb from '@/public/landing/cursos/egb.jpg';
 import fotoCcnn from '@/public/landing/cursos/ccnn.jpg';
-import fotoPedagogicos from '@/public/landing/cursos/pedagogicos.jpg';
-import fotoDigitales from '@/public/landing/cursos/digitales.jpg';
 
 // Portada pública (boceto v2 aprobado por el dueño el 26 nov, sobre su referencia de academia):
 // barra superior y bandas en azul marino, naranja como acento, docente recortada sobre un círculo naranja.
@@ -66,8 +63,6 @@ const PEDAGOGICOS = ['gen-fundamentos', 'gen-curriculo', 'gen-ensenanza'];
 const DIGITALES = ['gen-digitales', 'gen-internet'];
 
 const asignaturasEgb = [...new Set(EGB.unidades.map((u) => u.asignatura).filter(Boolean))] as string[];
-const asignaturasEgbAbiertas = asignaturasEgb.filter((a) => EGB.unidades.filter((u) => u.asignatura === a).every((u) => u.temas.every((t) => t.abierto)));
-const temasCcnnAbiertos = temasDe(CCNN).filter((t) => t.abierto);
 
 const TOTAL_PREGUNTAS = CONTENIDO.preguntas.length;
 const TOTAL_LECCIONES = CONTENIDO.bloques.reduce((n, b) => n + leccionesListas(b), 0);
@@ -81,7 +76,17 @@ const DATOS_PORTADA: {icono: LucideIcon; titulo: string; texto: string}[] = [
 ];
 
 // Fotos reales de Unsplash (licencia libre, ver public/landing/CREDITOS.md).
-type Curso = {nombre: string; nivel: string; foto: StaticImageData; alt: string; etiqueta: string; etiquetaClase: string; meta: [LucideIcon, string][]; pie: string};
+// Cada curso es una especialidad y trae adentro las dos partes del examen: la de su especialidad y los
+// Conocimientos generales (pedagógicos y digitales). Antes iban como 4 tarjetas y los docentes creían que eran cursos aparte.
+type Parte = {nombre: string; detalle: string; listos: number; total: number};
+type Curso = {nombre: string; nivel: string; foto: StaticImageData; alt: string; partes: Parte[]};
+
+const abiertos = (b: Bloque, unidades?: string[]) => temasDe(b, unidades).filter((t) => t.abierto).length;
+const PARTES_GENERALES: Parte[] = [
+  // 21 y 18 de las 39 preguntas de Conocimientos generales (ficha técnica, págs. 4 y 5).
+  {nombre: 'Conocimientos pedagógicos', detalle: '21 preguntas del examen', listos: abiertos(GEN, PEDAGOGICOS), total: temasDe(GEN, PEDAGOGICOS).length},
+  {nombre: 'Conocimientos digitales', detalle: '18 preguntas del examen', listos: abiertos(GEN, DIGITALES), total: temasDe(GEN, DIGITALES).length},
+];
 
 const CURSOS: Curso[] = [
   {
@@ -89,53 +94,20 @@ const CURSOS: Curso[] = [
     nivel: 'De 2.º a 7.º año',
     foto: fotoEgb,
     alt: 'Niños de escuela trabajando en sus pupitres',
-    etiqueta: 'Disponible',
-    etiquetaClase: 'bg-ok',
-    meta: [
-      [Layers, `${temasDe(EGB).length} temas`],
-      [BookOpen, `${asignaturasEgb.length} asignaturas`],
+    partes: [
+      {nombre: `${asignaturasEgb.length} asignaturas de EGB`, detalle: `${EGB.preguntasExamen} preguntas · ${asignaturasEgb.join(', ')}`, listos: abiertos(EGB), total: temasDe(EGB).length},
+      ...PARTES_GENERALES,
     ],
-    pie: asignaturasEgbAbiertas.length === 1 ? `${asignaturasEgbAbiertas[0]} completa` : `${asignaturasEgbAbiertas.length} asignaturas completas`,
   },
   {
     nombre: 'Ciencias Naturales',
     nivel: 'EGB Superior, 8.º a 10.º',
     foto: fotoCcnn,
     alt: 'Estudiante con bata mirando por un microscopio',
-    etiqueta: 'Disponible',
-    etiquetaClase: 'bg-ok',
-    meta: [
-      [Layers, `${temasDe(CCNN).length} temas`],
-      [FlaskConical, 'Laboratorio'],
+    partes: [
+      {nombre: 'Ciencias Naturales', detalle: `${CCNN.preguntasExamen} preguntas · con laboratorio de la célula`, listos: abiertos(CCNN), total: temasDe(CCNN).length},
+      ...PARTES_GENERALES,
     ],
-    pie: temasCcnnAbiertos.length === 1 ? temasCcnnAbiertos[0].nombre : `${temasCcnnAbiertos.length} temas abiertos`,
-  },
-  {
-    nombre: 'Conocimientos pedagógicos',
-    // 21 de las 39 preguntas de Conocimientos generales (ficha técnica, págs. 4 y 5).
-    nivel: 'Generales, 21 preguntas del examen',
-    foto: fotoPedagogicos,
-    alt: 'Docente dando clase frente a su grupo',
-    etiqueta: 'En todos los cursos',
-    etiquetaClase: 'bg-[#d42d06]',
-    meta: [
-      [Layers, `${temasDe(GEN, PEDAGOGICOS).length} temas`],
-      [PlayCircle, `${leccionesListas(GEN, PEDAGOGICOS)} lecciones`],
-    ],
-    pie: 'Curso completo',
-  },
-  {
-    nombre: 'Conocimientos digitales',
-    nivel: 'Generales, 18 preguntas del examen',
-    foto: fotoDigitales,
-    alt: 'Docente trabajando con su laptop en el aula',
-    etiqueta: 'En todos los cursos',
-    etiquetaClase: 'bg-[#d42d06]',
-    meta: [
-      [Layers, `${temasDe(GEN, DIGITALES).length} temas`],
-      [PlayCircle, `${leccionesListas(GEN, DIGITALES)} lecciones`],
-    ],
-    pie: 'Curso completo',
   },
 ];
 
@@ -330,36 +302,43 @@ export default async function Portada() {
           </div>
         </section>
 
-        {/* 4. Cursos: 4 tarjetas con imagen */}
+        {/* 4. Cursos: una tarjeta por especialidad, con las partes del examen que incluye */}
         <section id="cursos" className="scroll-mt-20 py-14 sm:py-20">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
             <div className="mx-auto mb-9 max-w-[620px] text-center">
               <h2 className={tituloSeccion}>Cursos de la academia</h2>
-              <p className="mt-2.5 text-[16px] leading-relaxed text-ink-2">Elige el de tu nombramiento. Con el pago único tienes todos y puedes cambiar cuando quieras.</p>
+              <p className="mt-2.5 text-[16px] leading-relaxed text-ink-2">Elige el de tu nombramiento. Cada curso ya trae los conocimientos pedagógicos y digitales del examen. Con el pago único tienes todos.</p>
             </div>
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-[22px] min-[600px]:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(4,minmax(0,1fr))]">
+            <div className="mx-auto grid max-w-[980px] grid-cols-[minmax(0,1fr)] gap-[22px] md:grid-cols-[repeat(2,minmax(0,1fr))]">
               {CURSOS.map((c) => (
                 <article key={c.nombre} className={`${tarjeta} group flex flex-col overflow-hidden transition-[transform,box-shadow] duration-200 hover:-translate-y-[3px] hover:shadow-[0_18px_36px_-24px_rgba(17,26,46,0.35)]`}>
-                  <div className="relative h-[180px] overflow-hidden bg-bg">
-                    <Image src={c.foto} alt={c.alt} fill placeholder="blur" sizes="(min-width: 1024px) 280px, (min-width: 600px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
-                    <span className={`absolute bottom-3 left-3.5 inline-flex h-[26px] items-center rounded-[6px] px-2.5 text-[12.5px] font-semibold text-white ${c.etiquetaClase}`}>{c.etiqueta}</span>
+                  <div className="relative h-[200px] overflow-hidden bg-bg">
+                    <Image src={c.foto} alt={c.alt} fill placeholder="blur" sizes="(min-width: 768px) 480px, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+                    <span className="absolute bottom-3 left-3.5 inline-flex h-[26px] items-center rounded-[6px] bg-ok px-2.5 text-[12.5px] font-semibold text-white">Disponible</span>
                   </div>
-                  <div className="flex flex-1 flex-col px-[18px] pt-[18px] pb-4">
-                    <h3 className="text-[17px] leading-snug font-semibold tracking-[-0.01em] text-ink">{c.nombre}</h3>
-                    <p className="mt-1 text-[13px] text-ink-3">{c.nivel}</p>
-                    <div className="mt-3.5 mb-4 flex gap-4 text-[13.5px] text-ink-2">
-                      {c.meta.map(([Icono, t]) => (
-                        <span key={t} className="flex items-center gap-1.5">
-                          <Icono size={15} className="text-ink-3" /> {t}
-                        </span>
+                  <div className="flex flex-1 flex-col px-[18px] pt-[18px] pb-4 sm:px-6 sm:pt-5">
+                    <h3 className="text-[19px] leading-snug font-semibold tracking-[-0.01em] text-ink">{c.nombre}</h3>
+                    <p className="mt-1 text-[13.5px] text-ink-3">{c.nivel}</p>
+                    <p className="mt-4 text-[12.5px] font-semibold tracking-[0.06em] text-ink-3 uppercase">El curso incluye</p>
+                    <ul className="mt-2 flex flex-col divide-y divide-line border-y border-line">
+                      {c.partes.map((p) => (
+                        <li key={p.nombre} className="flex items-center gap-3 py-3">
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-[15px] font-semibold text-ink">{p.nombre}</span>
+                            <span className="block text-[13px] text-ink-3">{p.detalle}</span>
+                          </span>
+                          {p.listos === p.total ? (
+                            <span className="flex shrink-0 items-center gap-1 text-[13px] font-semibold text-ok">
+                              <CircleCheck size={15} /> Completo
+                            </span>
+                          ) : (
+                            <span className="num shrink-0 text-[13px] font-medium text-ink-2">
+                              {p.listos} de {p.total} temas
+                            </span>
+                          )}
+                        </li>
                       ))}
-                    </div>
-                    <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-3.5">
-                      <b className="text-[14px] text-ink">{c.pie}</b>
-                      <span className="flex items-center gap-1 text-[13px] font-semibold text-ok">
-                        <CircleCheck size={15} /> Abierto
-                      </span>
-                    </div>
+                    </ul>
                   </div>
                 </article>
               ))}

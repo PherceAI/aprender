@@ -1,0 +1,1 @@
+CREATE INDEX "respuestas_usuario" ON "respuestas" USING btree ("usuario_id","creado");

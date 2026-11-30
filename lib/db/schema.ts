@@ -198,7 +198,8 @@ export const respuestas = pgTable(
     segundos: integer(),
     creado: timestamp({withTimezone: true}).notNull().defaultNow(),
   },
-  (t) => [uniqueIndex('respuestas_una_por_intento').on(t.intentoId, t.preguntaId)]
+  // Por docente: racha, actividad, «Mi progreso» y las falladas se buscan por usuario y fecha.
+  (t) => [uniqueIndex('respuestas_una_por_intento').on(t.intentoId, t.preguntaId), index('respuestas_usuario').on(t.usuarioId, t.creado)]
 );
 
 export const ESTADOS_DOMINIO = ['sin-empezar', 'aprendiendo', 'dominado', 'repasar'] as const;

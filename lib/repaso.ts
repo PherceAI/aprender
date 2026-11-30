@@ -1,4 +1,4 @@
-import {and, asc, count, eq, lte} from 'drizzle-orm';
+import {and, asc, count, eq, inArray, lte, sql} from 'drizzle-orm';
 import type {Db} from './db';
 import {repaso} from './db/schema';
 import {hoyEc, sumarDias} from './util';
@@ -34,6 +34,25 @@ export async function actualizarRepaso(db: Db, usuarioId: string, preguntaId: st
     .update(repaso)
     .set({caja, proxima: sumarDias(hoy, INTERVALOS_DIAS[caja]), aciertos: actual.aciertos + 1})
     .where(and(eq(repaso.usuarioId, usuarioId), eq(repaso.preguntaId, preguntaId)));
+}
+
+/** Lo mismo que actualizarRepaso para muchas preguntas a la vez (al cerrar un diagnóstico o un simulacro). */
+export async function actualizarRepasoLote(db: Db, usuarioId: string, resultados: {preguntaId: string; correcta: boolean}[], ahora: Date) {
+  const porPregunta = new Map(resultados.map((r) => [r.preguntaId, r.correcta]));
+  if (!porPregunta.size) return;
+  const hoy = hoyEc(ahora);
+  const actuales = new Map(
+    (await db.select().from(repaso).where(and(eq(repaso.usuarioId, usuarioId), inArray(repaso.preguntaId, [...porPregunta.keys()])))).map((r) => [r.preguntaId, r])
+  );
+  const falladas = [...porPregunta].filter(([, correcta]) => !correcta).map(([id]) => id);
+  if (falladas.length) {
+    await db
+      .insert(repaso)
+      .values(falladas.map((preguntaId) => ({usuarioId, preguntaId, caja: 0, proxima: sumarDias(hoy, INTERVALOS_DIAS[0]), fallos: (actuales.get(preguntaId)?.fallos ?? 0) + 1})))
+      .onConflictDoUpdate({target: [repaso.usuarioId, repaso.preguntaId], set: {caja: 0, proxima: sql`excluded.proxima`, fallos: sql`excluded.fallos`}});
+  }
+  // Los aciertos solo mueven las que ya estaban en repaso (pocas): una por una, con la regla de siempre.
+  for (const [preguntaId, correcta] of porPregunta) if (correcta && actuales.has(preguntaId)) await actualizarRepaso(db, usuarioId, preguntaId, true, ahora);
 }
 
 /** Ids de las preguntas que tocan hoy (o que quedaron atrasadas), las más urgentes primero. */

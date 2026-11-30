@@ -11,5 +11,3 @@ Fotos de Unsplash (licencia Unsplash: uso comercial libre, sin atribución oblig
 Fotos de los cursos (Unsplash, licencia libre), 26 nov 2026:
 - cursos/egb.jpg: https://images.unsplash.com/photo-1588072432836-e10032774350
 - cursos/ccnn.jpg: https://images.unsplash.com/photo-1766297248084-b32bacb4a1e4
-- cursos/pedagogicos.jpg: https://images.unsplash.com/photo-1758270704587-43339a801396
-- cursos/digitales.jpg: https://images.unsplash.com/photo-1758685848142-06e158cf64bc

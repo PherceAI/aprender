@@ -1,5 +1,5 @@
-import {and, asc, desc, eq, inArray, isNotNull} from 'drizzle-orm';
-import type {Db} from './db';
+import {and, asc, desc, eq, inArray, isNotNull, sql} from 'drizzle-orm';
+import {contenidoFijo, type Db} from './db';
 import {bloques, dominio, especialidadBloques, intentos, temas, unidades, ESTADOS_DOMINIO} from './db/schema';
 
 // Dominio de cada tema (0–100) y su estado. Reglas en VISION.md §4 y §4c.
@@ -45,6 +45,15 @@ export async function fijarDominio(
     });
 }
 
+/** Fija el nivel de varios temas en una sola consulta (el diagnóstico de entrada toca todos los temas). */
+export async function fijarNiveles(db: Db, usuarioId: string, filas: {temaId: string; nivel: number}[]) {
+  if (!filas.length) return;
+  await db
+    .insert(dominio)
+    .values(filas.map((f) => ({usuarioId, temaId: f.temaId, nivel: Math.max(0, Math.min(100, Math.round(f.nivel))), estado: 'sin-empezar' as const})))
+    .onConflictDoUpdate({target: [dominio.usuarioId, dominio.temaId], set: {nivel: sql`excluded.nivel`, actualizado: new Date()}});
+}
+
 /** Al estudiar algo de un tema que no había empezado, pasa a «aprendiendo». */
 export async function marcarAprendiendo(db: Db, usuarioId: string, temaId: string) {
   const d = await dominioDe(db, usuarioId, temaId);
@@ -72,8 +81,27 @@ export async function saltarTema(db: Db, usuarioId: string, temaId: string) {
   await fijarDominio(db, usuarioId, temaId, {nivel: Math.max(UMBRAL_DOMINIO, ultimo.puntaje ?? 0), estado: 'dominado'});
 }
 
-/** Temas de una especialidad, con el peso de cada uno en el examen (preguntas del bloque ÷ temas del bloque). */
-export async function temasConPeso(db: Db, especialidadId: string) {
+type TemaConPeso = Awaited<ReturnType<typeof cargarTemasConPeso>>[number];
+const temarios = new WeakMap<object, Map<string, Promise<readonly TemaConPeso[]>>>();
+
+/**
+ * Temas de una especialidad, con el peso de cada uno en el examen (preguntas del bloque ÷ temas del bloque).
+ * Inicio, Mi progreso, la ruta y cada cierre de intento lo piden: en la base de la app se arma una sola vez por proceso.
+ */
+export function temasConPeso(db: Db, especialidadId: string): Promise<readonly TemaConPeso[]> {
+  if (!contenidoFijo(db)) return cargarTemasConPeso(db, especialidadId);
+  let porEsp = temarios.get(db);
+  if (!porEsp) temarios.set(db, (porEsp = new Map()));
+  let lista = porEsp.get(especialidadId);
+  if (!lista) {
+    lista = cargarTemasConPeso(db, especialidadId);
+    porEsp.set(especialidadId, lista);
+    lista.catch(() => porEsp.delete(especialidadId));
+  }
+  return lista;
+}
+
+async function cargarTemasConPeso(db: Db, especialidadId: string) {
   const filas = await db
     .select({
       temaId: temas.id,

@@ -12,11 +12,11 @@ async function dbSembrada() {
   return db;
 }
 
-test('la clave se guarda cifrada y se verifica', () => {
-  const h = hashClave('clave-segura-1');
+test('la clave se guarda cifrada y se verifica', async () => {
+  const h = await hashClave('clave-segura-1');
   assert.notEqual(h, 'clave-segura-1');
-  assert.ok(verificarClave('clave-segura-1', h));
-  assert.ok(!verificarClave('otra-clave', h));
+  assert.ok(await verificarClave('clave-segura-1', h));
+  assert.ok(!(await verificarClave('otra-clave', h)));
 });
 
 test('ingresar no distingue mayúsculas en el correo y rechaza la clave incorrecta', async () => {

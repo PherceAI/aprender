@@ -86,7 +86,7 @@ export async function crearDocente(db: Db, d: {nombre: string; correo: string; c
 
 export async function cambiarClave(db: Db, usuarioId: string, clave: string) {
   if (clave.length < 8) throw new Error('La contraseña debe tener al menos 8 caracteres');
-  await db.update(usuarios).set({claveHash: hashClave(clave)}).where(eq(usuarios.id, usuarioId));
+  await db.update(usuarios).set({claveHash: await hashClave(clave)}).where(eq(usuarios.id, usuarioId));
 }
 
 /** El banco de preguntas con cómo le va a cada una (veces respondida y % de acierto). */

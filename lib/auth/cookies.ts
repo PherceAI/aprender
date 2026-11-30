@@ -1,3 +1,4 @@
+import {cache} from 'react';
 import {cookies} from 'next/headers';
 import {redirect} from 'next/navigation';
 import type {NextRequest} from 'next/server';
@@ -29,11 +30,14 @@ export function sesionDeRequest(req: NextRequest): Sesion | null {
   return leerToken(req.cookies.get(COOKIE_SESION)?.value);
 }
 
+// Una sola lectura del usuario por petición: el cascarón y la página lo piden los dos.
+const usuarioDeLaPeticion = cache(async (uid: string) => usuarioPorId(await getDb(), uid));
+
 /** El usuario conectado (cualquier rol), o al inicio de sesión. */
 export async function requerirUsuario(): Promise<UsuarioPublico> {
   const s = await sesionActual();
   if (!s) redirect('/ingresar');
-  const u = await usuarioPorId(await getDb(), s.uid);
+  const u = await usuarioDeLaPeticion(s.uid);
   if (!u) redirect('/ingresar');
   return u;
 }

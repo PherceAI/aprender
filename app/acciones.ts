@@ -23,6 +23,8 @@ import {borrarComentario, puedeComentar, comentariosDeRuta, COOKIE_REVISION, cre
 
 export type Estado = {error?: string; ok?: string} | undefined;
 
+const REGISTROS_POR_IP = 60;
+
 export async function accionIngresar(_: Estado, form: FormData): Promise<Estado> {
   const correo = String(form.get('correo') ?? '').trim();
   const clave = String(form.get('clave') ?? '');
@@ -50,7 +52,9 @@ export async function accionRegistrar(_: Estado, form: FormData): Promise<Estado
   if (!nombre || !correo || !clave) return {error: 'Completa tu nombre, tu correo y una contraseña'};
   const ip = (await headers()).get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
   const llave = `registro|${ip}`;
-  if (bloqueado(llave)) return {error: 'Se crearon muchas cuentas desde esta conexión. Espera 15 minutos.'};
+  // En una escuela todos salen a internet por la misma IP (y en datos móviles también se comparte):
+  // la vendedora puede inscribir a todo un colegio en una visita. 60 cuentas cada 15 minutos por conexión.
+  if (bloqueado(llave, Date.now(), REGISTROS_POR_IP)) return {error: 'Se crearon muchas cuentas desde esta conexión. Espera 15 minutos.'};
   let u;
   const db = await getDb();
   try {
