@@ -1,6 +1,6 @@
 // Service worker de Pragma: guarda lo básico para abrir la app instalada y muestra un aviso si no hay conexión.
 // Las páginas siempre se piden a la red (los datos del docente cambian); solo sin conexión se usa lo guardado.
-const CACHE = 'pragma-v2';
+const CACHE = 'pragma-v3'; // v3: íconos nuevos (el teléfono borra los guardados de la v2)
 const BASICO = ['/sin-conexion', '/marca/pragma-simbolo.png', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {

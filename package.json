@@ -11,7 +11,7 @@
     "test": "tsx --test tests/*.test.mts",
     "temario": "tsx scripts/temario.mts",
     "cuentas": "tsx scripts/cuentas.mts",
-    "iconos": "tsx scripts/iconos.mts",
+    "iconos": "python scripts/iconos.py",
     "verificar": "node scripts/verificar-produccion.mjs",
     "carga": "node scripts/carga.mjs"
   },

@@ -11,11 +11,13 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: '/',
     display: 'standalone',
     orientation: 'portrait',
-    background_color: '#ffffff',
+    // Naranja como el ícono: la pantalla de inicio de Android queda pareja (logo blanco sobre naranja) hasta que abre la app.
+    background_color: '#f0360a',
     theme_color: '#f0360a',
     icons: [
-      {src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png'},
-      {src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png'},
+      // Los tres con el símbolo del mismo tamaño (scripts/iconos.py): así el logo no «salta» al abrir la app en Android.
+      {src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any'},
+      {src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any'},
       {src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable'},
     ],
   };
