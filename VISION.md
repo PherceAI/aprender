@@ -2,6 +2,12 @@
 
 > Documento vivo. Aquí queda lo que se decidió y lo que falta decidir. Antes de construir cualquier parte, se lee esto.
 > Empezado el 15 de noviembre de 2026.
+> **Estado al 30 nov 2026 (manda sobre lo que diga más abajo):**
+> - Dos cursos activos y completos: **Ciencias Naturales EGB Superior** (31 temas con generales) y **EGB 2.º a 7.º** (44 temas). Los Conocimientos generales van dentro de cada curso. En total 65 temas, 133 lecciones y 782 preguntas.
+> - **Videos en pausa:** la app funciona como Duolingo, sin videos (`VIDEOS_ACTIVOS = false` en lib/videos.ts). Las secciones de videos de este documento (4d y otras) quedan como plan para cuando el dueño los tenga.
+> - Entrada con correo o **Google**. Cuenta gratis: diagnóstico, 3 lecciones y un simulacro. **Pago único de $45** (Deuna, transferencia o tarjeta con Payphone).
+> - **Referidos:** vendedoras con cuenta propia (invitación) que ganan $10, y docentes que ya pagaron, $5.
+> - El detalle técnico y los pendientes están en `CLAUDE.md` y `docs/CONTEXTO.md`.
 
 ---
 
@@ -165,7 +171,7 @@ Es lo primero que vive el docente, así que tiene que enganchar y, al mismo tiem
 
 Al entrar a cada tema hay además una prueba corta que afina la ubicación.
 
-## 4d. Videos (con NotebookLM)
+## 4d. Videos (con NotebookLM) · EN PAUSA desde el 30 nov: la app va sin videos
 
 - **Hay un video por tema,** es decir, 31 en Ciencias Naturales, de 5 a 8 minutos cada uno. Por lección serían 90, y eso es demasiado.
 - **Lo que se carga en NotebookLM para hacer cada video:** el equipo prepara un archivo por tema con su contenido, sacado de la ficha y de las lecciones. Así el video dice lo mismo que la lección.

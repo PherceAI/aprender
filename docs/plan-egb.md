@@ -1,5 +1,7 @@
 # Plan: Educación General Básica (2.º a 7.º)
 
+> **Terminado el 30 nov 2026:** EGB 2.º a 7.º está completa y activa. Lo de abajo es el plan y su historial.
+
 > Empezado el 26 nov 2026. El cuñado pidió empezar por EGB 2.º a 7.º porque es la especialidad con más docentes del magisterio.
 > Fuente: `fuentes/Ficha EGB 2do a 7mo.pdf` (Ineval, Evaluación del Desempeño Docente 2026, Fase 1).
 > Las otras fichas que mandó (Ciencias Sociales EGB Superior, Biología, Química, Filosofía y Emprendimiento de Bachillerato) están en `fuentes/` y esperan su turno: **una especialidad a la vez, y no se pasa a la siguiente hasta que la anterior quede bien.**

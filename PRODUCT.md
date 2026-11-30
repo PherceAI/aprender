@@ -1,5 +1,7 @@
 # Product
 
+> Usuarios desde el 30 nov: docentes (estudian), administración (panel) y **vendedoras** (solo ven su panel de ventas en /ventas).
+
 <!-- impeccable:product-schema 1 -->
 
 ## Platform
@@ -9,7 +11,7 @@ web
 ## Users
 
 - **Docentes de Ecuador en funciones** que van a rendir la Evaluación del Desempeño Docente del Ineval (ascensos y recategorización). Adultos y profesionales, con poco tiempo, que estudian de noche o en recreos, casi siempre desde el teléfono. Primera especialidad: Ciencias Naturales de Educación General Básica Superior (8.º a 10.º). Fuente: el dueño y su cuñado, docente de Ciencias Naturales en Riobamba.
-- **Administración (el dueño y el docente experto):** crean las cuentas, suben los videos de cada tema (hechos con NotebookLM) y miran cómo van los docentes y qué temas se fallan. Usan más la computadora.
+- **Administración (el dueño y el docente experto):** crean las cuentas, aprueban los pagos, invitan a las vendedoras y miran cómo van los docentes y qué temas se fallan. (Los videos están en pausa desde el 30 nov.) Usan más la computadora.
 
 ## Product Purpose
 
@@ -47,7 +49,7 @@ No es un curso de videos ni un banco de preguntas: es un método. Diagnóstico c
 - Ficha técnica Ineval 2026 de Ciencias Naturales (PDF en `fuentes/`).
 - Contenido de demo escrito por el equipo (lecciones de Anatomía celular y 44 preguntas): marcado como pendiente de revisión del docente experto.
 - No hay testimonios, clientes, precios ni cifras de resultados: no inventarlos.
-- Videos: los hará el dueño con NotebookLM; aún no existen.
+- Videos: en pausa desde el 30 nov (la app va sin videos, como Duolingo). Si el dueño los hace con NotebookLM, se encienden en lib/videos.ts.
 
 ## Product Principles
 

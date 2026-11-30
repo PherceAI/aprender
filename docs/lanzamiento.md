@@ -1,5 +1,7 @@
 # Lista de lanzamiento de Pragma
 
+> Registro de la primera publicación (los números de arranque son de entonces). El estado actual está en `docs/CONTEXTO.md`.
+
 Lo que se revisa antes de abrir la plataforma a docentes reales, y antes de cada publicación importante.
 ✅ = hecho y comprobado · ⬜ = pendiente (del dueño o de una próxima tanda).
 

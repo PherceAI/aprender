@@ -30,7 +30,7 @@ Una sola familia: **Instrument Sans** (decisión del dueño). Cifras con `tabula
 ## Piezas
 
 - **Cascarón:** barra lateral blanca de 272 px con línea fina a la derecha y la persona arriba en computadora (marca, Inicio, Curso, Simulacro, Perfil; Admin para administración; abajo, tema claro/oscuro y cuenta). En teléfono, barra inferior de 4 pestañas y cabecera compacta.
-- **Mapa de dominio (movimiento distintivo):** los 31 temas como un mosaico de baldosas agrupadas por unidad, cada una teñida por su nivel en la escala de dominio. Aparece en el resultado del diagnóstico (se «revela» baldosa por baldosa), en Inicio y en Perfil. Es dato real, no decoración.
+- **Mapa de dominio (movimiento distintivo):** todos los temas del curso (31 en Ciencias Naturales, 44 en EGB) como un mosaico de baldosas agrupadas por unidad, cada una teñida por su nivel en la escala de dominio. Aparece en el resultado del diagnóstico (se «revela» baldosa por baldosa), en Inicio y en Perfil. Es dato real, no decoración.
 - **Anillo de preparación:** un solo anillo grande con el % de preparación (dato real, pedido en las referencias).
 - **Laboratorio:** célula animal y vegetal dibujadas en SVG con zonas tocables. Es el único dibujo a mano y se justifica porque es contenido interactivo.
 - **Pregunta:** una pregunta por pantalla, opciones de 56 px, retroalimentación en un panel inferior (verde/rojo suave + explicación).
