@@ -10,12 +10,12 @@ Checklist de lo que pidieron el dueño y su cuñado después de probar la demo. 
 - [x] Dejar claro que todo sale de la ficha técnica oficial, con un enlace a la página exacta del PDF.
 - [x] Mostrar qué incluye (temario, formatos de pregunta, tutor con IA, celular), las preguntas frecuentes y que es pago único.
 - [x] Landing rehecha con las referencias del dueño (fotos de stock de Unsplash, pasos con íconos, especialidades, banner final).
-- [ ] Botón «Quiero el acceso completo» a WhatsApp. **Falta que el dueño pase el número.**
+- [x] Botón de WhatsApp con el número del dueño (components/whatsapp.tsx o `CONTACTO_WHATSAPP`).
 
 ## 2. Autenticación y cuenta gratis
 - [x] Correo y contraseña: está bien.
-- [x] Registro abierto desde la landing («Empieza gratis»): cuenta gratis con diagnóstico y las primeras 2 lecciones; el resto, las pruebas de tema y los simulacros se desbloquean con el pago único (el administrador lo activa en el panel).
-- [ ] Google: va al final (parte 8).
+- [x] Registro abierto desde la landing («Empieza gratis»): cuenta gratis con diagnóstico, 3 lecciones a elección y un simulacro; el resto se desbloquea con el pago único de $45.
+- [x] Google: hecho (parte 8).
 
 ## 3. Diagnóstico más profundo
 - [x] Pasar de 18 a 40 preguntas: al menos una por cada uno de los 31 temas de la ficha y una más en los temas con más subtemas (13 de generales y 27 de Ciencias Naturales).
@@ -45,4 +45,4 @@ Checklist de lo que pidieron el dueño y su cuñado después de probar la demo. 
 - [x] Cada tema y cada lección con «Ver en la ficha oficial, pág. N» (páginas revisadas contra el PDF).
 
 ## 8. Google (al final)
-- [ ] Entrar con Google, además de correo y contraseña.
+- [x] Entrar con Google, además de correo y contraseña (docentes y vendedoras).

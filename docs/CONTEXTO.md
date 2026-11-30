@@ -7,7 +7,7 @@ Lee esto antes de trabajar. Después lee `CLAUDE.md`, `VISION.md`, `PRODUCT.md`,
 - Conocimientos generales: 39 preguntas en 45 min.
 - Conocimientos de la especialidad: 60 preguntas en 120 min.
 
-**El examen es en 2027 y solo se trabaja la Dimensión 1**: las dimensiones 2, 3 y 4 ya se aplicaron (dato del dueño, 16 nov). El PDF de la ficha se titula «2026 - Fase 1»; en la plataforma se dice «ficha técnica oficial» sin año y «examen 2027». Hoy tiene Ciencias Naturales de EGB Superior.
+**El examen es en 2027 y solo se trabaja la Dimensión 1**: las dimensiones 2, 3 y 4 ya se aplicaron (dato del dueño, 16 nov). El PDF de la ficha se titula «2026 - Fase 1»; en la plataforma se dice «ficha técnica oficial» sin año y «examen 2027».
 
 **Cómo funciona la evaluación y por qué un curso = una especialidad:** `docs/investigacion-ineval.md` (26 nov). Cada docente rinde solo la especialidad de su nombramiento. **Cursos activos (30 nov): Ciencias Naturales EGB Superior y EGB 2.º a 7.º, los dos completos** (65 temas, 133 lecciones, 782 preguntas; `npx tsx scripts/estado-contenido.mts` muestra el estado). Los Conocimientos generales (pedagógicos y digitales) van dentro de cada curso, no como cursos aparte. Plan y estado en `docs/plan-egb.md`; las fichas de la Fase 1 están en `fuentes/`. El puntaje se muestra como el del Ineval (0 a 1000, `lib/puntaje.ts`). Es un negocio del dueño con su cuñado, docente de Ciencias Naturales en Riobamba. Compite con cursos de unos $200 que son solo videos. Es independiente: no es del Ineval.
 
@@ -18,15 +18,15 @@ Lee esto antes de trabajar. Después lee `CLAUDE.md`, `VISION.md`, `PRODUCT.md`,
 - **Coolify:** panel.automationpherce.cloud, proyecto «Ruta Docente», app `awqesizwrfjoonek78fkjgwo`.
   - Para desplegar: push a `main` y luego `source ~/.coolify-api.sh; api POST /deploy -d '{"uuid":"awqesizwrfjoonek78fkjgwo"}'`.
 - **Secretos:** la clave de Gemini y las contraseñas viven solo en las variables de Coolify y en `data-local/` (ignorado por git). Nunca van al chat ni al repo.
-- **Local:** `npm run dev` en el puerto 3200. Pruebas: `npm test`; hoy pasan 111. Prueba de carga: `npm run carga` (ver `docs/prueba-de-carga.md`).
+- **Local:** `npm run dev` en el puerto 3200. Pruebas: `npm test`; hoy pasan 114. Prueba de carga: `npm run carga` (ver `docs/prueba-de-carga.md`).
 - **Stack:** Next.js 15, Drizzle, Postgres (PGlite en local), Tailwind v4 y Gemini (`gemini-3.8-flash`) para el tutor.
 
 ## Cómo funciona la plataforma
-1. **Entrada:** la landing lleva a registrarse gratis. La cuenta gratis trae el diagnóstico y 3 lecciones que el docente elige de cualquier tema (tabla `lecciones_elegidas`). Con el pago no hay ningún orden obligatorio: todo tema abierto se estudia libremente. Lo demás se desbloquea con un **pago único**, que el administrador activa en el Panel (`lib/acceso.ts`).
-2. **Diagnóstico:** el docente elige su especialidad y hace un diagnóstico de **40 preguntas**, al menos una por cada uno de los 31 temas. Al final ve un informe tema por tema.
+1. **Entrada:** la landing lleva a registrarse gratis, con correo o con Google. La app instalada entra por `/entrar`, que manda a cada rol a su pantalla (docente → /inicio, admin → /admin, vendedora → /ventas). La cuenta gratis trae el diagnóstico y 3 lecciones que el docente elige de cualquier tema (tabla `lecciones_elegidas`). Con el pago no hay ningún orden obligatorio: todo tema abierto se estudia libremente. Lo demás se desbloquea con el **pago único de $45**: Deuna o transferencia (el admin aprueba el comprobante en Panel → Pagos) o tarjeta con Payphone (`lib/acceso.ts`, `lib/pagos.ts`, `lib/payphone.ts`).
+2. **Diagnóstico:** el docente elige su especialidad (su curso) y hace un diagnóstico con al menos una pregunta por tema: 40 en Ciencias Naturales (31 temas) y 47 en EGB (44 temas). Al final ve un informe tema por tema.
 3. **Inicio:** muestra un solo «siguiente paso», «Tu meta de hoy», los pasos del método y la actividad de la semana.
 4. **Cada tema:**
-   - lecciones por pantallas: una idea a la vez, tarjetas, laboratorio de la célula, ejemplos de la vida real y una pregunta de control;
+   - lecciones por pantallas: una idea a la vez, tarjetas, comparaciones, laboratorio de la célula, ejemplos de la vida real y una pregunta de control. **No hay videos** (apagados con `VIDEOS_ACTIVOS` en lib/videos.ts);
    - práctica;
    - prueba del tema: con 80 % queda dominado.
 5. **Retroalimentación:**
@@ -35,8 +35,11 @@ Lee esto antes de trabajar. Después lee `CLAUDE.md`, `VISION.md`, `PRODUCT.md`,
    - **Repaso** espaciado: lo fallado vuelve a 1, 3, 7, 14 y 30 días;
    - **Mi progreso**, con su evolución diaria.
 6. **Simulacros:** como el examen real.
-7. **Ficha oficial:** el PDF está en `public/ficha-tecnica-ccnn.pdf` y cada tema enlaza a su página exacta (`lib/ficha.ts`).
-8. **App instalable (PWA):** tiene service worker, página sin conexión y el botón «Instalar la app».
+7. **Ficha oficial:** un PDF por curso (`public/ficha-tecnica-ccnn.pdf`, `public/ficha-tecnica-egb.pdf`) y cada tema enlaza a su página exacta (`lib/ficha.ts`).
+8. **App instalable (PWA):** service worker (`public/sw.js`, no guarda íconos ni manifiesto), página sin conexión y el botón «Instalar la app». Íconos de `scripts/iconos.py` con versión en el nombre.
+
+10. **Referidos y vendedoras:** ver CLAUDE.md. Panel → Referidos invita vendedoras; ellas entran a /ventas con su cuenta.
+11. **Prueba de carga (30 nov):** 300 docentes simultáneos sin errores (`npm run carga`, `docs/prueba-de-carga.md`).
 
 9. **Modo revisión (temporal, antes del lanzamiento):**
    - Se enciende con la variable `REVISION_CLAVE` (8+ caracteres) y el enlace `/revision?clave=...`, que está en Panel → «Comentarios de revisión».
@@ -66,13 +69,12 @@ Lee esto antes de trabajar. Después lee `CLAUDE.md`, `VISION.md`, `PRODUCT.md`,
   - el contenido debe ser exacto, porque es material para docentes.
 - **Al terminar:** probar en PC y teléfono, publicar y mostrarle capturas.
 
-## Pendiente
-- El **número de WhatsApp** del dueño (593…) para el botón «Quiero el acceso completo». Va en la variable `CONTACTO_WHATSAPP` de Coolify.
-- El **precio** del pago único: todavía no decidido; no se muestra.
-- **Revisión del docente experto:** las 22 preguntas nuevas del diagnóstico y los 4 ejemplos de las lecciones.
-- **Entrar con Google:** es la última parte del checklist.
-- **Revisión del docente experto** de todo el contenido escrito el 30 nov (Ciencias Naturales EGB Superior, Lengua, Ciencias Naturales y Ciencias Sociales de EGB).
-- **Reglas del contenido:** cada tema tiene 3 o más de «¿Ya lo sabes?» y 10 o más de prueba; cada lección, 4 pantallas y 3 preguntas de práctica (lo exige el validador y `scripts/estado-contenido.mts`). La correcta se reparte sola entre A, B, C y D (`contenido/ordenar-opciones.ts`).
+## Pendiente (30 nov)
+- **Revisión del docente experto** de todo el contenido escrito el 30 nov (Ciencias Naturales EGB Superior, Lengua, Ciencias Naturales y Ciencias Sociales de EGB) y de las 22 preguntas del diagnóstico ampliado.
+- **Reparto de las 60 preguntas de EGB** entre las 4 asignaturas: la ficha no lo dice; hoy pesa igual cada tema. Preguntar al cuñado.
+- **Payphone:** las variables están en Coolify, pero falta confirmar que son de la cuenta de Pragma y hacer un pago real de prueba.
+- **Logo que «salta» al abrir la app instalada en Android:** se corrigieron los íconos (v5, medido con un video del dueño). Falta que el dueño confirme en su teléfono tras reinstalar. Si sigue, la salida segura es publicar la app en Play Store (TWA), donde se controla la pantalla de inicio.
+- **Ingreso con Google desde la invitación de vendedora:** probado con correo; con una cuenta de Google real, falta.
 - **Detalles menores que quedaron anotados:**
   - dos pestañas terminando la misma prueba;
   - una cuenta sin especialidad;

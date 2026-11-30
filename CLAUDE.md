@@ -1,21 +1,24 @@
 # Pragma (academia docente)
 
 Este es un proyecto aparte de PherceStudio y no se mezcla con él. Responde siempre en español. Lee VISION.md, PRODUCT.md y DESIGN.md antes de trabajar.
-**Si eres un chat nuevo, lee primero `docs/CONTEXTO.md`.**
+**Si eres un chat nuevo, lee primero `docs/CONTEXTO.md`: tiene el estado actual y lo pendiente.**
+`AGENTS.md` es una copia exacta de este archivo para otras IA: si cambias uno, copia el otro.
 
 
 ## Qué es
 Es una academia en línea para que los **docentes** de Ecuador (no los estudiantes) se preparen para la Evaluación del Desempeño Docente del Ineval.
 - La idea es del cuñado del dueño, docente de Ciencias Naturales en Riobamba. La competencia vende cursos a unos $200; aquí la idea es ser más barato, más didáctico y más interactivo.
-- Empieza con Ciencias Naturales EGB Superior, solo la Dimensión 1. **El examen es en 2027**; las dimensiones 2, 3 y 4 ya se aplicaron, así que no se preparan. Las demás materias se agregan sobre el mismo núcleo.
-- VISION.md manda. En fuentes/ está el PDF del Ineval.
+- Solo la Dimensión 1. **El examen es en 2027**; las dimensiones 2, 3 y 4 ya se aplicaron, así que no se preparan.
+- **Cursos activos y completos (30 nov):** Ciencias Naturales EGB Superior y EGB 2.º a 7.º. Cada curso trae adentro los Conocimientos generales (pedagógicos y digitales); no son cursos aparte. Las demás especialidades dicen «Muy pronto» y se agregan sobre el mismo núcleo (`contenido/`).
+- VISION.md manda. En fuentes/ están las fichas del Ineval.
 - Es un clon de la app de exámenes del Hotel Zeus (evaluaciones-zeus). **La app del hotel no se toca.**
-- Inspiración: la UX de Platzi, y la racha y el repaso estilo Duolingo.
-- Entrada con correo y contraseña, sin Google. Es una PWA que se instala en el teléfono.
+- Inspiración: la UX de Platzi, y la racha y el repaso estilo Duolingo. **Sin videos** (ver abajo).
+- Entrada con correo y contraseña **o con Google** (docentes y vendedoras; el administrador solo con contraseña). Es una PWA que se instala en el teléfono.
 
 ## Cómo trabaja el dueño
 - Va por partes y toma él las decisiones importantes: preséntale opciones con tu recomendación.
 - Tiene pocos créditos, así que trabaja en tandas cortas y termina lo que se pueda entregar.
+- No le digas que algo está resuelto si no lo probaste donde él lo ve (por ejemplo, en su teléfono): di qué comprobaste y qué no.
 
 ## Diseño
 - Igual que el sistema del hotel: fondo blanco y el naranja del hotel #f0360a como único acento.
@@ -24,23 +27,25 @@ Es una academia en línea para que los **docentes** de Ecuador (no los estudiant
 - La barra lateral queda fija y la opción activa es una píldora naranja.
 - **Nunca debe haber scroll horizontal en el teléfono.** En móvil las grillas usan `grid-cols-[minmax(0,1fr)]`, y en cada página `scrollWidth` debe ser igual al ancho de la pantalla.
 - Ya se rechazaron dos versiones: una en cobalto y otra lima/crema estilo DoDo.
-
-## Decisiones del 15 nov (noche)
-- La plataforma se llama **Pragma**. El logo del dueño está en public/marca/: el símbolo va en el naranja de la plataforma y el ícono de la app es naranja con el símbolo blanco.
-- La landing sigue las referencias del dueño: academia con fotos de docentes (Unsplash, créditos en public/landing/CREDITOS.md), pasos con íconos, especialidades, «aprende más inteligente», preguntas frecuentes y banner final. Poco texto. Rechazó las versiones tipográficas y planas.
-- Modelo de negocio (22 nov): entra gratis (diagnóstico, 3 lecciones a su elección y un simulacro una vez). Todo lo demás se desbloquea con un **pago único de $45 con IVA incluido, hasta el examen de 2027**. Se paga por Deuna (QR/link que el admin sube en Panel → Pagos) o transferencia; el admin aprueba el comprobante y se abre todo. Payphone (tarjeta) viene después, con credenciales propias de Pragma. Reglas en lib/acceso.ts y lib/pagos.ts.
-- Referidos (29 nov): la vendedora gana $10 y el docente que ya pagó gana $5 por cada recomendado **que paga**. Hay un solo nivel, el colega paga el mismo precio y vale la primera recomendación. Desde el 30 nov la vendedora tiene cuenta: el admin le manda una invitación (Panel → Referidos → Invitar, vence en 7 días), ella entra con Google o con correo y ve su panel en /ventas (rol «vendedora», lib/vendedoras.ts). Las creadas antes siguen con su panel privado /ventas/<clave> hasta que acepten su invitación. El enlace es /r/CODIGO y el docente lo ve en /recomienda. Reglas en lib/referidos.ts.
 - Para diseñar: correr Impeccable completo y Taste Skill, y mostrar opciones o referencias antes de programar.
+
+## Decisiones
+- **Marca (15 nov):** la plataforma se llama **Pragma**. El logo del dueño está en public/marca/. Los íconos de la app salen de `scripts/iconos.py` (fondo naranja, símbolo blanco) y llevan versión en el nombre (`icon-512-v5.png`); si cambian, se sube la versión.
+- **Portada:** academia con fotos de docentes (Unsplash, créditos en public/landing/CREDITOS.md), pasos con íconos, dos tarjetas de curso con «El curso incluye», especialidades, preguntas frecuentes y banner final. Poco texto. Las cifras se calculan del contenido: nunca escribirlas a mano.
+- **Modelo de negocio (22 nov):** entra gratis (diagnóstico, 3 lecciones a su elección y un simulacro una vez). Todo lo demás se desbloquea con un **pago único de $45 con IVA incluido, hasta el examen de 2027**. Se paga por Deuna (QR/link que el admin sube en Panel → Pagos) o transferencia, y el admin aprueba el comprobante; o con tarjeta por Payphone, que abre todo al instante si están `PAYPHONE_TOKEN` y `PAYPHONE_STORE_ID`. Reglas en lib/acceso.ts, lib/pagos.ts y lib/payphone.ts.
+- **Referidos (29 y 30 nov):** la vendedora gana $10 y el docente que ya pagó gana $5 por cada recomendado **que paga**. Un solo nivel, el colega paga el mismo precio y vale la primera recomendación. La comisión se anota al aprobar un pago; si el admin activa a alguien a mano, no hay comisión (decisión del dueño). La vendedora tiene cuenta: el admin le manda una invitación (Panel → Referidos → Invitar, vence en 7 días), ella entra con Google o correo y ve su panel en /ventas (rol «vendedora», lib/vendedoras.ts). Las creadas antes siguen con su panel privado /ventas/<clave>. El enlace es /r/CODIGO y el docente lo ve en /recomienda. Reglas en lib/referidos.ts.
+- **Videos apagados (30 nov):** la app funciona como Duolingo, sin videos. `VIDEOS_ACTIVOS = false` en lib/videos.ts los oculta en toda la app y las rutas responden 404. Las columnas de la base se conservan: para encenderlos basta poner true (cuando el dueño tenga los videos).
+- **Contenido:** cada tema tiene 3 o más de «¿Ya lo sabes?» y 10 o más de prueba; cada lección, 4 pantallas y 3 preguntas de práctica. Lo exige el validador; `npx tsx scripts/estado-contenido.mts` muestra el estado. La correcta se puede escribir primero: `contenido/ordenar-opciones.ts` la reparte entre A–D.
 - El checklist de pulido está en docs/pulido-checklist.md.
 
 ## Producción
-- URL: https://pragma.automationpherce.cloud
+- URL: https://pragma.automationpherce.cloud (la vieja, aprender.…, redirige aquí).
 - Repo: github.com/PherceAI/aprender (privado), rama main.
 - Coolify en panel.automationpherce.cloud, proyecto "Ruta Docente" (nombre viejo en Coolify):
   - app awqesizwrfjoonek78fkjgwo
   - Postgres 53mtcwipdsyvonzdzlbx622y
   - volumen /data
-- Para desplegar: push a main y luego `POST /api/v1/deploy {"uuid":...}` (el GET ya no funciona).
+- Para desplegar: push a main y luego `source ~/.coolify-api.sh; api POST /deploy -d '{"uuid":"awqesizwrfjoonek78fkjgwo"}'` (el GET ya no funciona).
 - Tutor: Gemini, modelo gemini-3.8-flash.
 - La clave de Gemini y las contraseñas viven solo en las variables de entorno de Coolify, nunca en archivos del repo ni en el chat. Las credenciales están en data-local/credenciales-produccion.txt (ignorado por git).
-- En local se usa `npm run dev`, en el puerto 3200. Los tests corren con `npm test`.
+- En local se usa `npm run dev`, en el puerto 3200. Los tests corren con `npm test`. La prueba de carga, con `npm run carga` (docs/prueba-de-carga.md).
