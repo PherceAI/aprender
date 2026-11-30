@@ -17,7 +17,7 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: '#f0360a',
     theme_color: '#f0360a',
     icons: [
-      // Los tres con el símbolo del mismo tamaño (scripts/iconos.py): así el logo no «salta» al abrir la app en Android.
+      // El normal lleva el símbolo 1,5 veces más grande que el enmascarable (scripts/iconos.py): en las pantallas de inicio de Android se ven del mismo tamaño.
       {src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any'},
       {src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any'},
       {src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable'},
