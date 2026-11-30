@@ -3,6 +3,8 @@ import {EGB, EGB_DISCIPLINARES} from './egb-elemental-media/estructura';
 import {DIAGNOSTICO_EGB} from './egb-elemental-media/diagnostico';
 import {PREGUNTAS_MATEMATICA} from './egb-elemental-media/matematica';
 import {PREGUNTAS_LENGUA} from './egb-elemental-media/lengua';
+import {PREGUNTAS_NATURALES} from './egb-elemental-media/naturales';
+import {PREGUNTAS_SOCIALES} from './egb-elemental-media/sociales';
 import {PREGUNTAS_CCNN} from './ccnn-egb-superior/preguntas';
 import {GENERALES} from './generales/estructura';
 import {PREGUNTAS_GENERALES} from './generales/preguntas';
@@ -34,5 +36,5 @@ export const CONTENIDO: Contenido = {
   especialidades: [CCNN, EGB, ...PROXIMAMENTE],
   bloques: [GENERALES, CCNN_DISCIPLINARES, EGB_DISCIPLINARES],
   // La correcta repartida entre A, B, C y D (ver ordenar-opciones.ts).
-  preguntas: [...PREGUNTAS_GENERALES, ...PREGUNTAS_DIGITALES, ...PREGUNTAS_PEDAGOGICAS, ...DIAGNOSTICO_GENERALES, ...PREGUNTAS_CCNN, ...DIAGNOSTICO_CCNN, ...DIAGNOSTICO_EGB, ...PREGUNTAS_MATEMATICA, ...PREGUNTAS_LENGUA].map(ordenarOpciones),
+  preguntas: [...PREGUNTAS_GENERALES, ...PREGUNTAS_DIGITALES, ...PREGUNTAS_PEDAGOGICAS, ...DIAGNOSTICO_GENERALES, ...PREGUNTAS_CCNN, ...DIAGNOSTICO_CCNN, ...DIAGNOSTICO_EGB, ...PREGUNTAS_MATEMATICA, ...PREGUNTAS_LENGUA, ...PREGUNTAS_NATURALES, ...PREGUNTAS_SOCIALES].map(ordenarOpciones),
 };

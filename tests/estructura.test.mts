@@ -83,11 +83,8 @@ test('Conocimientos generales está abierto completo: los 10 temas, para todas l
 test('los temas abiertos tienen lecciones escritas y preguntas para su prueba', () => {
   const todos = CONTENIDO.bloques.flatMap((b) => b.unidades.flatMap((u) => u.temas));
   const abiertos = todos.filter((t) => t.abierto);
-  // Lo que falta escribir: las asignaturas de EGB que todavía no tienen lecciones. Generales y CCNN están completos.
-  const PENDIENTES = ['Ciencias Naturales', 'Ciencias Sociales'];
-  const egb = CONTENIDO.bloques.find((x) => x.id === 'egb-disciplinares')!;
-  const cerrados = egb.unidades.filter((u) => PENDIENTES.includes(u.asignatura!)).flatMap((u) => u.temas.map((t) => t.id));
-  assert.deepEqual(todos.filter((t) => !t.abierto).map((t) => t.id).sort(), cerrados.sort());
+  // Los cursos activos están completos de principio a fin: no queda ningún tema «se abre pronto».
+  assert.deepEqual(todos.filter((t) => !t.abierto).map((t) => t.id), []);
   assert.ok(PEDAGOGICOS.every((id) => abiertos.some((t) => t.id === id)));
   for (const t of abiertos) {
     assert.ok(t.lecciones.every((l) => l.contenido?.length), `${t.id}: todas sus lecciones tienen contenido`);

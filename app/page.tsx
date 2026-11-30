@@ -157,7 +157,7 @@ const FAQ: {p: string; r: string}[] = [
     p: '¿Los conocimientos pedagógicos y digitales son otro curso?',
     r: 'No. Vienen dentro de cada curso: si eliges Educación General Básica o Ciencias Naturales, ya incluye los Conocimientos generales (pedagógicos y digitales), las 39 preguntas que todos rinden. No se paga nada aparte.',
   },
-  {p: '¿Cuándo se abren los temas que faltan?', r: 'Antes del examen de 2027, una asignatura a la vez. Con el pago único los recibes sin pagar más.'},
+  {p: '¿Los cursos están completos?', r: 'Sí. Cada curso tiene todos los temas de la ficha técnica oficial, con lecciones, práctica y prueba. Si el Ineval cambia el temario antes del examen, lo actualizamos sin costo.'},
   {p: '¿Necesito instalar algo?', r: 'No. Entras desde el navegador y, si quieres, la agregas a tu celular como una app.'},
 ];
 

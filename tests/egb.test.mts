@@ -68,7 +68,7 @@ test('el bloque disciplinar de EGB es la ficha: 4 asignaturas, 15 unidades, 34 t
 });
 
 // Asignaturas de EGB ya escritas completas; las demás siguen «se abre pronto».
-const ASIGNATURAS_ABIERTAS = ['Matemática', 'Lengua y Literatura'];
+const ASIGNATURAS_ABIERTAS = ['Matemática', 'Lengua y Literatura', 'Ciencias Naturales', 'Ciencias Sociales'];
 
 test('cada lección de EGB dice su objetivo; las asignaturas escritas están abiertas completas y lo demás «pronto»', () => {
   for (const u of disciplinar.unidades) {
@@ -166,7 +166,8 @@ test('recorrido de un docente de EGB: diagnóstico, mapa por asignatura, prácti
   assert.equal(prueba.preguntas.length, 10);
   const rp = await responderTodo(prueba.id, prueba.preguntas.map((p) => p.id));
   assert.equal(rp.dominado, true);
-  await assert.rejects(iniciarIntento(db, u.id, 'practica', 'egb-epoca-aborigen-1', AHORA));
+  // Ciencias Sociales también está abierta: su práctica trae 3 preguntas, como las demás.
+  assert.equal((await iniciarIntento(db, u.id, 'practica', 'egb-epoca-aborigen-1', AHORA)).preguntas.length, 3);
 
   const temasEgb = new Set(mapa.bloques.flatMap((b) => b.unidades.flatMap((x) => x.temas.map((t) => t.id))));
   const sim = await iniciarIntento(db, u.id, 'simulacro', null, AHORA);

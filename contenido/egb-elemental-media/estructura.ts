@@ -2,8 +2,10 @@ import {tema as temaBase} from '../estructura-helpers';
 import type {Bloque, Especialidad, Tema} from '../tipos';
 import {LECCIONES_MATEMATICA} from './matematica';
 import {LECCIONES_LENGUA} from './lengua';
+import {LECCIONES_NATURALES} from './naturales';
+import {LECCIONES_SOCIALES} from './sociales';
 
-const ABIERTOS = {...LECCIONES_MATEMATICA, ...LECCIONES_LENGUA};
+const ABIERTOS = {...LECCIONES_MATEMATICA, ...LECCIONES_LENGUA, ...LECCIONES_NATURALES, ...LECCIONES_SOCIALES};
 
 /** Un tema de la ficha; si ya tiene lecciones escritas, se abre con su contenido. */
 const tema = (id: string, nombre: string, lecciones: [titulo: string, objetivo: string][]): Tema => temaBase(id, nombre, lecciones, ABIERTOS[id]);
