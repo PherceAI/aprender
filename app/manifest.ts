@@ -17,10 +17,12 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: '#f0360a',
     theme_color: '#f0360a',
     icons: [
-      // Nombres con versión (-v5): ni el service worker ni Google pueden servir un ícono viejo guardado. El normal lleva el símbolo 1,5 veces más grande que el enmascarable (scripts/iconos.py): en las pantallas de inicio de Android se ven del mismo tamaño.
+      // Nombres con versión (-v5): ni el service worker ni Google pueden servir un ícono viejo guardado.
+      // Prueba del 30 nov: sin ícono enmascarable. Con él, Android abre con tres pantallas naranjas y una lo dibuja
+      // sin agrandar (255 px) mientras las otras dos lo agrandan 1,5 veces (387 y 384 px): el logo salta.
+      // Sin él, las tres usan este mismo ícono. Si en el teléfono queda mal, volver a poner maskable-512-v5.png.
       {src: '/icons/icon-192-v5.png', sizes: '192x192', type: 'image/png', purpose: 'any'},
       {src: '/icons/icon-512-v5.png', sizes: '512x512', type: 'image/png', purpose: 'any'},
-      {src: '/icons/maskable-512-v5.png', sizes: '512x512', type: 'image/png', purpose: 'maskable'},
     ],
   };
 }
