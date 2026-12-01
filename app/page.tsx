@@ -62,6 +62,7 @@ const leccionesListas = (b: Bloque, unidades?: string[]) => temasDe(b, unidades)
 const GEN = bloque('generales');
 const CCNN = bloque('ccnn-disciplinares');
 const EGB = bloque('egb-disciplinares');
+const BIO = bloque('bio-disciplinares');
 const PEDAGOGICOS = ['gen-fundamentos', 'gen-curriculo', 'gen-ensenanza'];
 const DIGITALES = ['gen-digitales', 'gen-internet'];
 
@@ -83,7 +84,8 @@ const DATOS_PORTADA: {icono: LucideIcon; titulo: string; texto: string}[] = [
 // Cada curso es una especialidad y trae adentro las dos partes del examen: la de su especialidad y los
 // Conocimientos generales (pedagógicos y digitales). Antes iban como 4 tarjetas y los docentes creían que eran cursos aparte.
 type Parte = {nombre: string; detalle: string; listos: number; total: number};
-type Curso = {nombre: string; nivel: string; foto: StaticImageData; alt: string; partes: Parte[]};
+/** Un curso lleva foto o, mientras no tenga una propia, su ilustración 3D sobre el color de la materia. */
+type Curso = {nombre: string; nivel: string; foto: StaticImageData | null; ilustracion?: {src: string; fondo: string}; alt: string; partes: Parte[]};
 
 const abiertos = (b: Bloque, unidades?: string[]) => temasDe(b, unidades).filter((t) => t.abierto).length;
 const PARTES_GENERALES: Parte[] = [
@@ -110,6 +112,17 @@ const CURSOS: Curso[] = [
     alt: 'Estudiante con bata mirando por un microscopio',
     partes: [
       {nombre: 'Ciencias Naturales', detalle: `${CCNN.preguntasExamen} preguntas · con laboratorio de la célula`, listos: abiertos(CCNN), total: temasDe(CCNN).length},
+      ...PARTES_GENERALES,
+    ],
+  },
+  {
+    nombre: 'Biología',
+    nivel: 'Bachillerato',
+    foto: null,
+    ilustracion: {src: '/ilustraciones/dna.png', fondo: 'linear-gradient(135deg,#efe8ff,#c9b5fa)'},
+    alt: 'Ilustración de una molécula de ADN',
+    partes: [
+      {nombre: 'Biología', detalle: `${BIO.preguntasExamen} preguntas · ${BIO.unidades.length} unidades de la ficha`, listos: abiertos(BIO), total: temasDe(BIO).length},
       ...PARTES_GENERALES,
     ],
   },
@@ -299,11 +312,18 @@ export default async function Portada() {
               <h2 className={tituloSeccion}>Cursos de la academia</h2>
               <p className="mt-2.5 text-[16px] leading-relaxed text-ink-2">Elige el de tu nombramiento. Cada curso ya trae los conocimientos pedagógicos y digitales del examen. Con el pago único tienes todos.</p>
             </div>
-            <div className="mx-auto grid max-w-[980px] grid-cols-[minmax(0,1fr)] gap-[22px] md:grid-cols-[repeat(2,minmax(0,1fr))]">
+            <div className="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-[22px] lg:grid-cols-[repeat(3,minmax(0,1fr))]">
               {CURSOS.map((c) => (
                 <article key={c.nombre} className={`${tarjeta} group flex flex-col overflow-hidden transition-[transform,box-shadow] duration-200 hover:-translate-y-[3px] hover:shadow-[0_18px_36px_-24px_rgba(17,26,46,0.35)]`}>
                   <div className="relative h-[200px] overflow-hidden bg-bg">
-                    <Image src={c.foto} alt={c.alt} fill placeholder="blur" sizes="(min-width: 768px) 480px, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+                    {c.foto ? (
+                      <Image src={c.foto} alt={c.alt} fill placeholder="blur" sizes="(min-width: 1024px) 380px, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+                    ) : c.ilustracion ? (
+                      <div className="absolute inset-0 grid place-items-center" style={{background: c.ilustracion.fondo}}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={c.ilustracion.src} alt={c.alt} className="h-[150px] w-auto drop-shadow-[0_18px_28px_rgba(76,29,149,0.28)] transition-transform duration-500 group-hover:scale-[1.06]" />
+                      </div>
+                    ) : null}
                     <span className="absolute bottom-3 left-3.5 inline-flex h-[26px] items-center rounded-[6px] bg-ok px-2.5 text-[12.5px] font-semibold text-white">Disponible</span>
                   </div>
                   <div className="flex flex-1 flex-col px-[18px] pt-[18px] pb-4 sm:px-6 sm:pt-5">

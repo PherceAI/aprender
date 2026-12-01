@@ -71,8 +71,17 @@ function ordenar(s: Seccion): Actividad | null {
   return {tipo: 'ordenar', titulo: s.titulo, elementos};
 }
 
+/**
+ * Una columna que es una pregunta o un atributo («Qué propone», «Función», «Ejemplos») no es un grupo:
+ * clasificar entre «Qué propone» y «Quién la sostuvo» no enseña nada. Solo se clasifica cuando las dos
+ * columnas son cosas comparables (Diamante y Grafito, Lamarck y Darwin, Saturadas e Insaturadas).
+ */
+const COLUMNA_ATRIBUTO =
+  /^(qu[eé]|c[oó]mo|qui[eé]n(es)?|a qui[eé]n|cu[aá]ndo|d[oó]nde|cu[aá]l(es)?|cu[aá]nt[oa]s?|para qu[eé]|por qu[eé]|funci[oó]n|funciones|ejemplos?|caracter[ií]sticas?|definici[oó]n|descripci[oó]n|significado|unidad|causas?|consecuencias?|fuentes?|tipos?|usos?|ventajas?|desventajas?|riesgos?|s[ií]ntomas?|prevenci[oó]n|tratamiento|importancia|fecha|altura|clima|lugar|[eé]poca|edad|duraci[oó]n|atribuciones|[oó]rganos?|cubierta|reproducci[oó]n)(?=[\s,:(]|$)/iu;
+
 function clasificar(s: Seccion): Actividad | null {
   if (s.tipo !== 'comparacion' || s.filas.length < 2) return null;
+  if (s.columnas.some((c) => COLUMNA_ATRIBUTO.test(c.trim()))) return null;
   const fichas = s.filas
     .flatMap((f) => [
       {texto: `${f.aspecto}: ${minuscula(f.a)}`, grupo: 0 as const},
@@ -94,10 +103,24 @@ function unir(s: Seccion): Actividad | null {
   return {tipo: 'unir', titulo: s.titulo ?? 'Une cada idea con lo que significa', izquierda: pares.map((x) => x.termino), derecha: pares.map((x) => x.explicacion)};
 }
 
-/** La actividad de una lección: ordenar si hay una secuencia, si no clasificar una comparación, si no unir una lista. */
+/** Una comparación cuyas columnas son atributos: se une cada fila con lo que dice su primera columna. */
+function unirFilas(s: Seccion): Actividad | null {
+  if (s.tipo !== 'comparacion') return null;
+  const pares = s.filas
+    .map((f) => ({termino: f.aspecto.trim(), explicacion: mayuscula(f.a.trim())}))
+    .filter((x) => x.termino.length <= MAX_TERMINO && x.explicacion.length <= MAX_EXPLICACION)
+    .slice(0, MAX_PAREJAS);
+  if (pares.length < 3 || new Set(pares.map((x) => x.termino)).size !== pares.length || new Set(pares.map((x) => x.explicacion)).size !== pares.length) return null;
+  return {tipo: 'unir', titulo: s.titulo ?? `Une cada uno con ${minuscula(s.columnas[0])}`, izquierda: pares.map((x) => x.termino), derecha: pares.map((x) => x.explicacion)};
+}
+
+/**
+ * La actividad de una lección: ordenar si hay una secuencia; si no, clasificar una comparación de dos cosas;
+ * si no, unir una lista de términos; si no, unir las filas de una comparación con lo que dicen.
+ */
 export function actividadDeLeccion(l: Pick<Leccion, 'contenido'>): Actividad | null {
   const secciones = l.contenido ?? [];
-  for (const generar of [ordenar, clasificar, unir]) {
+  for (const generar of [ordenar, clasificar, unir, unirFilas]) {
     for (const s of secciones) {
       const a = generar(s);
       if (a) return a;

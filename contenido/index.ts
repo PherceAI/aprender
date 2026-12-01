@@ -6,6 +6,16 @@ import {PREGUNTAS_LENGUA} from './egb-elemental-media/lengua';
 import {PREGUNTAS_NATURALES} from './egb-elemental-media/naturales';
 import {PREGUNTAS_SOCIALES} from './egb-elemental-media/sociales';
 import {PREGUNTAS_CCNN} from './ccnn-egb-superior/preguntas';
+import {BIOLOGIA, BIO_DISCIPLINARES} from './biologia-bgu/estructura';
+import {PREGUNTAS_EVOLUCION} from './biologia-bgu/evolucion';
+import {PREGUNTAS_DIVERSIDAD} from './biologia-bgu/diversidad';
+import {PREGUNTAS_GENETICA} from './biologia-bgu/genetica';
+import {PREGUNTAS_CELULAR} from './biologia-bgu/celular';
+import {PREGUNTAS_ANIMAL_VEGETAL} from './biologia-bgu/animal-vegetal';
+import {PREGUNTAS_CUERPO_HUMANO} from './biologia-bgu/cuerpo-humano';
+import {PREGUNTAS_SALUD} from './biologia-bgu/salud';
+import {PREGUNTAS_ACCION} from './biologia-bgu/accion';
+import {DIAGNOSTICO_BIOLOGIA} from './biologia-bgu/diagnostico';
 import {GENERALES} from './generales/estructura';
 import {PREGUNTAS_GENERALES} from './generales/preguntas';
 import {PREGUNTAS_DIGITALES} from './generales/digitales';
@@ -24,7 +34,6 @@ const proxima = (id: string, nombre: string, nivel: string, orden: number): Espe
 /** Especialidades que se muestran como «próximamente» (aún sin contenido). */
 const PROXIMAMENTE: Especialidad[] = [
   proxima('estudios-sociales-egb-superior', 'Estudios Sociales', 'EGB Superior (8.º a 10.º)', 3),
-  proxima('biologia-bgu', 'Biología', 'Bachillerato', 4),
   proxima('quimica-bgu', 'Química', 'Bachillerato', 5),
   proxima('filosofia-bgu', 'Filosofía', 'Bachillerato', 6),
   proxima('emprendimiento-bgu', 'Emprendimiento y Gestión', 'Bachillerato', 7),
@@ -33,8 +42,8 @@ const PROXIMAMENTE: Especialidad[] = [
 ];
 
 export const CONTENIDO: Contenido = {
-  especialidades: [CCNN, EGB, ...PROXIMAMENTE],
-  bloques: [GENERALES, CCNN_DISCIPLINARES, EGB_DISCIPLINARES],
+  especialidades: [CCNN, EGB, BIOLOGIA, ...PROXIMAMENTE],
+  bloques: [GENERALES, CCNN_DISCIPLINARES, EGB_DISCIPLINARES, BIO_DISCIPLINARES],
   // La correcta repartida entre A, B, C y D (ver ordenar-opciones.ts).
-  preguntas: [...PREGUNTAS_GENERALES, ...PREGUNTAS_DIGITALES, ...PREGUNTAS_PEDAGOGICAS, ...DIAGNOSTICO_GENERALES, ...PREGUNTAS_CCNN, ...DIAGNOSTICO_CCNN, ...DIAGNOSTICO_EGB, ...PREGUNTAS_MATEMATICA, ...PREGUNTAS_LENGUA, ...PREGUNTAS_NATURALES, ...PREGUNTAS_SOCIALES].map(ordenarOpciones),
+  preguntas: [...PREGUNTAS_GENERALES, ...PREGUNTAS_DIGITALES, ...PREGUNTAS_PEDAGOGICAS, ...DIAGNOSTICO_GENERALES, ...PREGUNTAS_CCNN, ...DIAGNOSTICO_CCNN, ...DIAGNOSTICO_EGB, ...PREGUNTAS_MATEMATICA, ...PREGUNTAS_LENGUA, ...PREGUNTAS_NATURALES, ...PREGUNTAS_SOCIALES, ...PREGUNTAS_EVOLUCION, ...PREGUNTAS_DIVERSIDAD, ...PREGUNTAS_GENETICA, ...PREGUNTAS_CELULAR, ...PREGUNTAS_ANIMAL_VEGETAL, ...PREGUNTAS_CUERPO_HUMANO, ...PREGUNTAS_SALUD, ...PREGUNTAS_ACCION, ...DIAGNOSTICO_BIOLOGIA].map(ordenarOpciones),
 };

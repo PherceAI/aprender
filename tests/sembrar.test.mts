@@ -14,7 +14,8 @@ test('siembra el temario completo y el banco inicial', async () => {
   const db = await crearDbPrueba();
   const r = await sembrar(db);
   assert.deepEqual(r, {temas: TEMAS.length, lecciones: LECCIONES.length, preguntas: CONTENIDO.preguntas.length});
-  assert.deepEqual([TEMAS.length, LECCIONES.length], [31 + 34, 70 + 63]);
+  // Ciencias Naturales (con generales), EGB y Biología (22 temas y 54 lecciones, aún «próximamente»).
+  assert.deepEqual([TEMAS.length, LECCIONES.length], [31 + 34 + 22, 70 + 63 + 54]);
   const [ac] = await db.select().from(temas).where(eq(temas.id, 'anatomia-celular'));
   assert.equal(ac.abierto, true);
   const [l] = await db.select().from(lecciones).where(eq(lecciones.id, 'anatomia-celular-2'));

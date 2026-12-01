@@ -31,6 +31,12 @@ const UNIDAD: Record<string, Visual> = {
   }),
   ...asignatura(NATURALES, {'egb-seres-vivos': 'seedling', 'egb-cuerpo-humano': 'anatomical_heart', 'egb-materia': 'atom_symbol', 'egb-tierra': 'volcano'}),
   ...asignatura(SOCIALES, {'egb-historia': 'classical_building', 'egb-espacio': 'world_map', 'egb-convivencia': 'balance_scale'}),
+  // Biología (Bachillerato): un color por unidad, como en Ciencias Naturales.
+  'bio-evolucion': V('dna', '#7c3aed', '#f4efff', 'linear-gradient(135deg,#e6dcff,#b79cf7)'),
+  'bio-celular': V('microscope', '#0e7490', '#e8f8fb', 'linear-gradient(135deg,#cdf1f8,#7fd0e2)'),
+  'bio-animal-vegetal': V('seedling', '#15803d', '#e9f8ef', 'linear-gradient(135deg,#ccf3dc,#7fd8a4)'),
+  'bio-cuerpo-humano': V('anatomical_heart', '#c81e1e', '#fdeeee', 'linear-gradient(135deg,#ffd9d9,#f59a9a)'),
+  'bio-accion': V('microbe', '#b45309', '#fff6e5', 'linear-gradient(135deg,#ffe9c2,#f8c26b)'),
 };
 
 const POR_DEFECTO = V('books', '#f0360a', '#fff1eb', 'linear-gradient(135deg,#ffd9c8,#ff9d77)');

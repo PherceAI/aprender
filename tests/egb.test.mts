@@ -134,7 +134,7 @@ test('la siembra guarda la asignatura de cada unidad y EGB ya se puede elegir', 
 
   const u = await crearUsuario(db, {nombre: 'Docente', correo: 'egb@prueba.ec', clave: 'clave-segura-1'});
   await elegirEspecialidad(db, u.id, 'egb-elemental-media');
-  await assert.rejects(elegirEspecialidad(db, u.id, 'biologia-bgu'), /próximamente/);
+  await assert.rejects(elegirEspecialidad(db, u.id, 'quimica-bgu'), /próximamente/);
 });
 
 test('recorrido de un docente de EGB: diagnóstico, mapa por asignatura, práctica, prueba y simulacro', async () => {

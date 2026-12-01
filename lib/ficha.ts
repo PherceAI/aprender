@@ -35,6 +35,18 @@ const FICHAS: Record<string, Ficha> = {
       ...de(['egb-independencia', 'egb-periodo-republicano', 'egb-recursos-economicos', 'egb-geografia', 'egb-division-politica', 'egb-estado', 'egb-derechos', 'egb-diversidad-cultural'], 9),
     },
   },
+  // Biología, Bachillerato (revisado contra el PDF el 1 dic).
+  'biologia-bgu': {
+    url: '/ficha-tecnica-biologia.pdf',
+    paginas: {componentes: 2, temario: 3, generales: 4, disciplinares: 5},
+    temas: {
+      ...de(GENERALES_PEDAGOGICOS, 4),
+      ...de(['rea', 'medios-digitales', 'herramientas-digitales', 'riesgos-digitales'], 5),
+      ...de(['bio-origen-vida', 'bio-biomoleculas', 'bio-proceso-evolutivo', 'bio-taxonomia', 'bio-adn', 'bio-ciclo-celular', 'bio-herencia', 'bio-mutaciones', 'bio-biomas', 'bio-organelos'], 6),
+      ...de(['bio-metabolismo', 'bio-fisiologia-animal', 'bio-fisiologia-vegetal', 'bio-aparatos', 'bio-osteoartromuscular', 'bio-nervioso', 'bio-endocrino-inmune', 'bio-reproductor', 'bio-anticonceptivos-ets'], 7),
+      ...de(['bio-enfermedades-alimentacion', 'bio-biotecnologia', 'bio-crecimiento-poblacional'], 8),
+    },
+  },
 };
 
 /** La ficha de la especialidad (la de Ciencias Naturales si aún no eligió o no tiene una propia). */

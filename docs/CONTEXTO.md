@@ -9,7 +9,7 @@ Lee esto antes de trabajar. Después lee `CLAUDE.md`, `VISION.md`, `PRODUCT.md`,
 
 **El examen es en 2027 y solo se trabaja la Dimensión 1**: las dimensiones 2, 3 y 4 ya se aplicaron (dato del dueño, 16 nov). El PDF de la ficha se titula «2026 - Fase 1»; en la plataforma se dice «ficha técnica oficial» sin año y «examen 2027».
 
-**Cómo funciona la evaluación y por qué un curso = una especialidad:** `docs/investigacion-ineval.md` (26 nov). Cada docente rinde solo la especialidad de su nombramiento. **Cursos activos (30 nov): Ciencias Naturales EGB Superior y EGB 2.º a 7.º, los dos completos** (65 temas, 133 lecciones, 782 preguntas; `npx tsx scripts/estado-contenido.mts` muestra el estado). Los Conocimientos generales (pedagógicos y digitales) van dentro de cada curso, no como cursos aparte. Plan y estado en `docs/plan-egb.md`; las fichas de la Fase 1 están en `fuentes/`. El puntaje se muestra como el del Ineval (0 a 1000, `lib/puntaje.ts`). Es un negocio del dueño con su cuñado, docente de Ciencias Naturales en Riobamba. Compite con cursos de unos $200 que son solo videos. Es independiente: no es del Ineval.
+**Cómo funciona la evaluación y por qué un curso = una especialidad:** `docs/investigacion-ineval.md` (26 nov). Cada docente rinde solo la especialidad de su nombramiento. **Cursos activos (1 dic): Ciencias Naturales EGB Superior, EGB 2.º a 7.º y Biología (Bachillerato), los tres completos** (87 temas, 187 lecciones, 1066 preguntas; `npx tsx scripts/estado-contenido.mts` muestra el estado). Los Conocimientos generales (pedagógicos y digitales) van dentro de cada curso, no como cursos aparte. Planes en `docs/plan-egb.md` y `docs/plan-biologia.md`; las fichas de la Fase 1 están en `fuentes/`. El puntaje se muestra como el del Ineval (0 a 1000, `lib/puntaje.ts`). Es un negocio del dueño con su cuñado, docente de Ciencias Naturales en Riobamba. Compite con cursos de unos $200 que son solo videos. Es independiente: no es del Ineval.
 
 ## Dónde está
 - **Carpeta:** `C:\Users\Keybe\Videos\academia-docente`. Es aparte de PherceStudio y no se mezclan.
@@ -18,7 +18,7 @@ Lee esto antes de trabajar. Después lee `CLAUDE.md`, `VISION.md`, `PRODUCT.md`,
 - **Coolify:** panel.automationpherce.cloud, proyecto «Ruta Docente», app `awqesizwrfjoonek78fkjgwo`.
   - Para desplegar: push a `main` y luego `source ~/.coolify-api.sh; api POST /deploy -d '{"uuid":"awqesizwrfjoonek78fkjgwo"}'`.
 - **Secretos:** la clave de Gemini y las contraseñas viven solo en las variables de Coolify y en `data-local/` (ignorado por git). Nunca van al chat ni al repo.
-- **Local:** `npm run dev` en el puerto 3200. Pruebas: `npm test`; hoy pasan 131. Prueba de carga: `npm run carga` (ver `docs/prueba-de-carga.md`).
+- **Local:** `npm run dev` en el puerto 3200. Pruebas: `npm test`; hoy pasan 135. Prueba de carga: `npm run carga` (ver `docs/prueba-de-carga.md`).
 - **Stack:** Next.js 15, Drizzle, Postgres (PGlite en local), Tailwind v4. El tutor con Gemini (`gemini-3.8-flash`) está apagado desde el 30 nov (`TUTOR_ACTIVO` en lib/tutor-activo.ts).
 
 ## Cómo funciona la plataforma
@@ -78,6 +78,8 @@ Lee esto antes de trabajar. Después lee `CLAUDE.md`, `VISION.md`, `PRODUCT.md`,
 - **Revisión del docente experto** de todo el contenido escrito el 30 nov (Ciencias Naturales EGB Superior, Lengua, Ciencias Naturales y Ciencias Sociales de EGB) y de las 22 preguntas del diagnóstico ampliado. Como las piezas didácticas salen de las lecciones, revisar las lecciones revisa también tarjetas, actividades y mapas. Además: las dos listas de «La Independencia» (EGB), reescritas en formato «término: explicación» con los mismos datos, y «Las etapas en orden» del ciclo celular (G0 pasó al texto de introducción porque no es una etapa que siga a M).
 - **Cobrar de verdad:** un pago real de prueba con Payphone (confirmar que las variables son de la cuenta de Pragma) y revisar que el QR de Deuna no tenga monto fijo (hay dos precios: $50 y $45).
 - **Apagar el modo revisión** (`REVISION_CLAVE` en Coolify) cuando el cuñado termine de comentar.
+
+**Biología (Bachillerato) completa y activa (1 dic).** 22 temas, 54 lecciones, 284 preguntas y su diagnóstico de entrada; validada de punta a punta (`tests/biologia.test.mts` y recorrido en la app). Falta que el cuñado la revise, como el resto del contenido. **Siguiente curso: Química** (ficha en `fuentes/`), con la receta de `docs/plan-biologia.md`.
 
 **Después (no bloquea):**
 - **Espacios en la plataforma:** el dueño notó que el contenido queda pegado arriba con un hueco abajo (el mazo ya se centró). Revisar la lección y las demás pantallas.

@@ -1,0 +1,46 @@
+# Plan: Biología (Bachillerato)
+
+> **Terminado el 1 dic 2026:** los 22 temas escritos, diagnóstico de entrada, curso activo y en la portada. Lo de abajo queda como receta para los cursos que siguen.
+
+> Empezado el 1 dic 2026, a pedido del dueño («los cursos que faltan, Biología primero»). Va primero porque el cuñado, docente de Ciencias Naturales, puede revisarlo.
+> Fuente: `fuentes/Ficha Biologia Bachillerato.pdf` (Ineval 2026, Fase 1), copiada en `public/ficha-tecnica-biologia.pdf`. Páginas en `lib/ficha.ts`.
+> Una especialidad a la vez: las demás fichas (Química, Filosofía, Emprendimiento y Estudios Sociales) esperan su turno.
+
+## Qué se prepara
+
+Solo la **Dimensión 1** (examen 2027). Las dimensiones 2, 3 y 4 de la ficha (págs. 8 a 15) no se usan.
+
+| Prueba | Preguntas | Tiempo |
+|---|---|---|
+| Conocimientos generales | 39 | 45 min |
+| Conocimientos disciplinares de Biología | 60 | 120 min |
+
+Los **generales** son los mismos de los otros cursos (págs. 3 a 5) y ya existen: no se escriben de nuevo.
+
+## Temario disciplinar (págs. 6 a 8): 5 unidades, 22 temas, 54 lecciones
+
+Estructura completa en `contenido/biologia-bgu/estructura.ts` (ids con «bio-»). Cada lección es un subtema de la ficha, en su orden.
+
+| Unidad | Temas (lecciones) | Pág. | Escrito |
+|---|---|---|---|
+| Evolución de los seres vivos | Origen de la vida (1), Biomoléculas (4), Proceso evolutivo (2), Clasificación taxonómica (5), Procesos del ADN (1), Ciclo celular (2), Herencia y sus leyes (2), Mutaciones y cambios del ADN (3), Biomas y conservación (2) | 6 | Sí (`evolucion.ts`, `diversidad.ts`, `genetica.ts`) |
+| Biología celular | Organelos celulares (2), Procesos metabólicos celulares (1) | 6–7 | Sí (`celular.ts`) |
+| Biología animal y vegetal | Fisiología animal (4), Fisiología vegetal (6) | 7 | Sí (`animal-vegetal.ts`) |
+| Cuerpo humano y salud | Aparatos digestivo, excretor, circulatorio y respiratorio (4), Sistema osteoartromuscular (2), Sistema nervioso (2), Sistema endocrino e inmune (2), Sistema reproductor y desarrollo embrionario (4), Anticonceptivos y ETS (2), Enfermedades por la alimentación (1) | 7–8 | Sí (`cuerpo-humano.ts`, `salud.ts`) |
+| Biología en acción | Biotecnología (1), Crecimiento poblacional (1) | 8 | Sí (`accion.ts`) |
+
+**Avance (1 dic):** 22 de 22 temas, 54 lecciones, 262 preguntas de práctica y prueba más 22 de diagnóstico (`diagnostico.ts`). Todas las lecciones tienen actividad y todos los temas, tarjetas.
+
+## Cómo se escribe cada tema (mismo estándar que los otros cursos)
+
+- Cada lección: 4 pantallas o más, a nivel de Bachillerato, con listas «término: explicación», una comparación y un ejemplo resuelto. De ahí salen solas las tarjetas, la actividad (ordenar, clasificar o unir) y el mapa del tema (`contenido/tarjetas.ts`, `contenido/actividades.ts`). Para que haya **clasificar**, las columnas de la comparación deben ser dos cosas comparables («Mitosis | Meiosis»), no preguntas («Qué es | Ejemplos»). Para **ordenar**, el título de la lista debe decir fases, etapas, pasos u orden y la lista ir en su orden real.
+- Preguntas por tema: 3 o más de «¿Ya lo sabes?» (`D`) y 10 o más para la prueba; 3 de práctica por lección (`PP`). Mezclar los cinco formatos del Ineval. Cada opción con su explicación.
+- Lo exige el validador y `npm test`.
+
+## Cómo se activó (y cómo se activa el siguiente)
+
+1. Diagnóstico de entrada: una pregunta con uso `diagnostico` por tema (`contenido/biologia-bgu/diagnostico.ts`).
+2. Pasar `estado` a `'activa'` en la `estructura.ts` del curso. La elección de curso, el diagnóstico, la ruta y el simulacro lo toman solos.
+3. A mano, porque no salen del contenido: la ficha y sus páginas (`public/ficha-tecnica-…pdf` y `lib/ficha.ts`), el color e ilustración de cada unidad (`lib/visual.ts`), la tarjeta de la portada (`CURSOS` en `app/page.tsx`), el enlace a la ficha en el pie (`components/portada.tsx`) y la foto de la presentación del vendedor (`FOTOS` en `lib/presentacion.ts`).
+4. Pruebas: una de punta a punta como `tests/biologia.test.mts`, y ajustar los conteos de `tests/sembrar.test.mts`.
+5. Revisión del cuñado antes de vender.
