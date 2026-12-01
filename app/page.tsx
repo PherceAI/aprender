@@ -65,6 +65,7 @@ const EGB = bloque('egb-disciplinares');
 const BIO = bloque('bio-disciplinares');
 const QUI = bloque('qui-disciplinares');
 const FIL = bloque('fil-disciplinares');
+const EMP = bloque('emp-disciplinares');
 const PEDAGOGICOS = ['gen-fundamentos', 'gen-curriculo', 'gen-ensenanza'];
 const DIGITALES = ['gen-digitales', 'gen-internet'];
 
@@ -147,6 +148,17 @@ const CURSOS: Curso[] = [
     alt: 'Ilustración de un edificio clásico griego',
     partes: [
       {nombre: 'Filosofía', detalle: `${FIL.preguntasExamen} preguntas · ${FIL.unidades.length} unidades de la ficha`, listos: abiertos(FIL), total: temasDe(FIL).length},
+      ...PARTES_GENERALES,
+    ],
+  },
+  {
+    nombre: 'Emprendimiento y Gestión',
+    nivel: 'Bachillerato',
+    foto: null,
+    ilustracion: {src: '/ilustraciones/light_bulb.png', fondo: 'linear-gradient(135deg,#fff1d6,#f8c26b)'},
+    alt: 'Ilustración de un foco encendido',
+    partes: [
+      {nombre: 'Emprendimiento y Gestión', detalle: `${EMP.preguntasExamen} preguntas · ${EMP.unidades.length} unidades de la ficha`, listos: abiertos(EMP), total: temasDe(EMP).length},
       ...PARTES_GENERALES,
     ],
   },

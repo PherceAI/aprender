@@ -48,6 +48,13 @@ const UNIDAD: Record<string, Visual> = {
   'fil-latinoamerica': V('globe_showing_americas', '#15803d', '#e9f8ef', 'linear-gradient(135deg,#ccf3dc,#7fd8a4)'),
   'fil-logica-etica': V('balance_scale', '#7c3aed', '#f4efff', 'linear-gradient(135deg,#e6dcff,#b79cf7)'),
   'fil-conocimiento-verdad': V('open_book', '#0e7490', '#e8f8fb', 'linear-gradient(135deg,#cdf1f8,#7fd0e2)'),
+  // Emprendimiento y Gestión (Bachillerato): un color por unidad.
+  'emp-finanzas': V('bar_chart', '#15803d', '#e9f8ef', 'linear-gradient(135deg,#ccf3dc,#7fd8a4)'),
+  'emp-legal': V('balance_scale', '#7c3aed', '#f4efff', 'linear-gradient(135deg,#e6dcff,#b79cf7)'),
+  'emp-mercado': V('clipboard', '#0e7490', '#e8f8fb', 'linear-gradient(135deg,#cdf1f8,#7fd0e2)'),
+  'emp-economia': V('globe_showing_americas', '#2563eb', '#ecf2ff', 'linear-gradient(135deg,#dbe7ff,#93b4f8)'),
+  'emp-formulacion': V('light_bulb', '#b45309', '#fff6e5', 'linear-gradient(135deg,#ffe9c2,#f8c26b)'),
+  'emp-evaluacion': V('diana', '#c2410c', '#fff1eb', 'linear-gradient(135deg,#ffe0cf,#fbab83)'),
 };
 
 const POR_DEFECTO = V('books', '#f0360a', '#fff1eb', 'linear-gradient(135deg,#ffd9c8,#ff9d77)');

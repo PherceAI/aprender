@@ -72,6 +72,18 @@ const FICHAS: Record<string, Ficha> = {
       ...de(['fil-verdad'], 8),
     },
   },
+  // Emprendimiento y Gestión, Bachillerato (revisado contra el PDF el 1 dic).
+  'emprendimiento-bgu': {
+    url: '/ficha-tecnica-emprendimiento.pdf',
+    paginas: {componentes: 2, temario: 3, generales: 4, disciplinares: 5},
+    temas: {
+      ...de(GENERALES_PEDAGOGICOS, 4),
+      rea: 4, 'medios-digitales': 4, 'herramientas-digitales': 5, 'riesgos-digitales': 5,
+      ...de(['emp-generalidades', 'emp-contabilidad', 'emp-constitucion', 'emp-tributos', 'emp-responsabilidad', 'emp-investigacion', 'emp-estadistica'], 6),
+      ...de(['emp-administracion', 'emp-micro', 'emp-macro', 'emp-idea', 'emp-organizacion', 'emp-inversion', 'emp-marketing'], 7),
+      ...de(['emp-viabilidad'], 8),
+    },
+  },
 };
 
 /** La ficha de la especialidad (la de Ciencias Naturales si aún no eligió o no tiene una propia). */
