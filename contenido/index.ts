@@ -24,6 +24,13 @@ import {PREGUNTAS_GASES} from './quimica-bgu/gases';
 import {PREGUNTAS_INORGANICA} from './quimica-bgu/inorganica';
 import {PREGUNTAS_ORGANICA} from './quimica-bgu/organica';
 import {DIAGNOSTICO_QUIMICA} from './quimica-bgu/diagnostico';
+import {FILOSOFIA, FIL_DISCIPLINARES} from './filosofia-bgu/estructura';
+import {PREGUNTAS_ANTIGUA} from './filosofia-bgu/antigua';
+import {PREGUNTAS_MODERNA} from './filosofia-bgu/moderna';
+import {PREGUNTAS_CONTEMPORANEA} from './filosofia-bgu/contemporanea';
+import {PREGUNTAS_LOGICA} from './filosofia-bgu/logica';
+import {PREGUNTAS_CONOCIMIENTO} from './filosofia-bgu/conocimiento';
+import {DIAGNOSTICO_FILOSOFIA} from './filosofia-bgu/diagnostico';
 import {GENERALES} from './generales/estructura';
 import {PREGUNTAS_GENERALES} from './generales/preguntas';
 import {PREGUNTAS_DIGITALES} from './generales/digitales';
@@ -42,15 +49,14 @@ const proxima = (id: string, nombre: string, nivel: string, orden: number): Espe
 /** Especialidades que se muestran como «próximamente» (aún sin contenido). */
 const PROXIMAMENTE: Especialidad[] = [
   proxima('estudios-sociales-egb-superior', 'Estudios Sociales', 'EGB Superior (8.º a 10.º)', 3),
-  proxima('filosofia-bgu', 'Filosofía', 'Bachillerato', 6),
   proxima('emprendimiento-bgu', 'Emprendimiento y Gestión', 'Bachillerato', 7),
   proxima('matematica-egb-superior', 'Matemática', '8.º EGB a 3.º BGU', 8),
   proxima('lengua-egb-superior', 'Lengua y Literatura', '8.º EGB a 3.º BGU', 9),
 ];
 
 export const CONTENIDO: Contenido = {
-  especialidades: [CCNN, EGB, BIOLOGIA, QUIMICA, ...PROXIMAMENTE],
-  bloques: [GENERALES, CCNN_DISCIPLINARES, EGB_DISCIPLINARES, BIO_DISCIPLINARES, QUI_DISCIPLINARES],
+  especialidades: [CCNN, EGB, BIOLOGIA, QUIMICA, FILOSOFIA, ...PROXIMAMENTE],
+  bloques: [GENERALES, CCNN_DISCIPLINARES, EGB_DISCIPLINARES, BIO_DISCIPLINARES, QUI_DISCIPLINARES, FIL_DISCIPLINARES],
   // La correcta repartida entre A, B, C y D (ver ordenar-opciones.ts).
-  preguntas: [...PREGUNTAS_GENERALES, ...PREGUNTAS_DIGITALES, ...PREGUNTAS_PEDAGOGICAS, ...DIAGNOSTICO_GENERALES, ...PREGUNTAS_CCNN, ...DIAGNOSTICO_CCNN, ...DIAGNOSTICO_EGB, ...PREGUNTAS_MATEMATICA, ...PREGUNTAS_LENGUA, ...PREGUNTAS_NATURALES, ...PREGUNTAS_SOCIALES, ...PREGUNTAS_EVOLUCION, ...PREGUNTAS_DIVERSIDAD, ...PREGUNTAS_GENETICA, ...PREGUNTAS_CELULAR, ...PREGUNTAS_ANIMAL_VEGETAL, ...PREGUNTAS_CUERPO_HUMANO, ...PREGUNTAS_SALUD, ...PREGUNTAS_ACCION, ...DIAGNOSTICO_BIOLOGIA, ...PREGUNTAS_ATOMOS, ...PREGUNTAS_DISOLUCIONES, ...PREGUNTAS_ESTEQUIOMETRIA, ...PREGUNTAS_GASES, ...PREGUNTAS_INORGANICA, ...PREGUNTAS_ORGANICA, ...DIAGNOSTICO_QUIMICA].map(ordenarOpciones),
+  preguntas: [...PREGUNTAS_GENERALES, ...PREGUNTAS_DIGITALES, ...PREGUNTAS_PEDAGOGICAS, ...DIAGNOSTICO_GENERALES, ...PREGUNTAS_CCNN, ...DIAGNOSTICO_CCNN, ...DIAGNOSTICO_EGB, ...PREGUNTAS_MATEMATICA, ...PREGUNTAS_LENGUA, ...PREGUNTAS_NATURALES, ...PREGUNTAS_SOCIALES, ...PREGUNTAS_EVOLUCION, ...PREGUNTAS_DIVERSIDAD, ...PREGUNTAS_GENETICA, ...PREGUNTAS_CELULAR, ...PREGUNTAS_ANIMAL_VEGETAL, ...PREGUNTAS_CUERPO_HUMANO, ...PREGUNTAS_SALUD, ...PREGUNTAS_ACCION, ...DIAGNOSTICO_BIOLOGIA, ...PREGUNTAS_ATOMOS, ...PREGUNTAS_DISOLUCIONES, ...PREGUNTAS_ESTEQUIOMETRIA, ...PREGUNTAS_GASES, ...PREGUNTAS_INORGANICA, ...PREGUNTAS_ORGANICA, ...DIAGNOSTICO_QUIMICA, ...PREGUNTAS_ANTIGUA, ...PREGUNTAS_MODERNA, ...PREGUNTAS_CONTEMPORANEA, ...PREGUNTAS_LOGICA, ...PREGUNTAS_CONOCIMIENTO, ...DIAGNOSTICO_FILOSOFIA].map(ordenarOpciones),
 };

@@ -41,6 +41,13 @@ const UNIDAD: Record<string, Visual> = {
   'qui-general': V('atom_symbol', '#2563eb', '#ecf2ff', 'linear-gradient(135deg,#dbe7ff,#93b4f8)'),
   'qui-inorganica': V('volcano', '#c2410c', '#fff1eb', 'linear-gradient(135deg,#ffe0cf,#fbab83)'),
   'qui-organica': V('seedling', '#15803d', '#e9f8ef', 'linear-gradient(135deg,#ccf3dc,#7fd8a4)'),
+  // Filosofía (Bachillerato): un color por unidad.
+  'fil-antigua': V('classical_building', '#b45309', '#fff6e5', 'linear-gradient(135deg,#ffe9c2,#f8c26b)'),
+  'fil-moderna': V('light_bulb', '#2563eb', '#ecf2ff', 'linear-gradient(135deg,#dbe7ff,#93b4f8)'),
+  'fil-contemporanea': V('brain', '#c0267a', '#fdf0f6', 'linear-gradient(135deg,#fde2f0,#f3a3cd)'),
+  'fil-latinoamerica': V('globe_showing_americas', '#15803d', '#e9f8ef', 'linear-gradient(135deg,#ccf3dc,#7fd8a4)'),
+  'fil-logica-etica': V('balance_scale', '#7c3aed', '#f4efff', 'linear-gradient(135deg,#e6dcff,#b79cf7)'),
+  'fil-conocimiento-verdad': V('open_book', '#0e7490', '#e8f8fb', 'linear-gradient(135deg,#cdf1f8,#7fd0e2)'),
 };
 
 const POR_DEFECTO = V('books', '#f0360a', '#fff1eb', 'linear-gradient(135deg,#ffd9c8,#ff9d77)');

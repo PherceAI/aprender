@@ -1,7 +1,7 @@
 # Plan: Biología (Bachillerato)
 
 > **Terminado el 1 dic 2026:** los 22 temas escritos, diagnóstico de entrada, curso activo y en la portada. Lo de abajo queda como receta para los cursos que siguen.
-> **Química (Bachillerato) se hizo con esta misma receta el 1 dic:** 14 temas y 41 lecciones en `contenido/quimica-bgu/` (`atomos.ts`, `disoluciones.ts`, `estequiometria.ts`, `gases.ts`, `inorganica.ts`, `organica.ts` y `diagnostico.ts`), activa y en la portada. Siguiente: Filosofía.
+> **Química y Filosofía (Bachillerato) se hicieron con esta misma receta el 1 dic:** Química, 14 temas y 41 lecciones en `contenido/quimica-bgu/`; Filosofía, 18 temas y 55 lecciones en `contenido/filosofia-bgu/` (`antigua.ts`, `moderna.ts`, `contemporanea.ts`, `logica.ts`, `conocimiento.ts` y `diagnostico.ts`). Las dos activas y en la portada. Siguiente: Emprendimiento y Gestión.
 
 > Empezado el 1 dic 2026, a pedido del dueño («los cursos que faltan, Biología primero»). Va primero porque el cuñado, docente de Ciencias Naturales, puede revisarlo.
 > Fuente: `fuentes/Ficha Biologia Bachillerato.pdf` (Ineval 2026, Fase 1), copiada en `public/ficha-tecnica-biologia.pdf`. Páginas en `lib/ficha.ts`.
@@ -34,7 +34,7 @@ Estructura completa en `contenido/biologia-bgu/estructura.ts` (ids con «bio-»)
 
 ## Cómo se escribe cada tema (mismo estándar que los otros cursos)
 
-- Cada lección: 4 pantallas o más, a nivel de Bachillerato, con listas «término: explicación», una comparación y un ejemplo resuelto. De ahí salen solas las tarjetas, la actividad (ordenar, clasificar o unir) y el mapa del tema (`contenido/tarjetas.ts`, `contenido/actividades.ts`). Para que haya **clasificar**, las columnas de la comparación deben ser dos cosas comparables («Mitosis | Meiosis»), no preguntas («Qué es | Ejemplos»). Para **ordenar**, el título de la lista debe decir fases, etapas, pasos u orden y la lista ir en su orden real; si cada elemento empieza con un número que delata el orden («1s», «2s y 2p»), no sirve para ordenar: se escribe como lista «término: explicación». Antes de activar, revisar qué actividad sale en cada lección (si una clasificación queda trivial, cambiar las columnas).
+- Cada lección: 4 pantallas o más, a nivel de Bachillerato, con listas «término: explicación», una comparación y un ejemplo resuelto. De ahí salen solas las tarjetas, la actividad (ordenar, clasificar o unir) y el mapa del tema (`contenido/tarjetas.ts`, `contenido/actividades.ts`). Para que haya **clasificar**, las columnas de la comparación deben ser dos cosas comparables («Mitosis | Meiosis»), no preguntas («Qué es | Ejemplos»). Para **ordenar**, el título de la lista debe decir fases, etapas, pasos u orden y la lista ir en su orden real; si cada elemento empieza con un número que delata el orden («1s», «2s y 2p»), no sirve para ordenar: se escribe como lista «término: explicación». Antes de activar, revisar qué actividad sale en cada lección (si una clasificación queda trivial, cambiar las columnas) y que cada lección tenga 3 preguntas de práctica propias (`PP`), sin contar las de «¿Ya lo sabes?». Si una celda de comparación empieza con un nombre propio («Hegel.»), ese nombre debe aparecer también en el texto de la lección; si no, la ficha lo pondría en minúscula.
 - Preguntas por tema: 3 o más de «¿Ya lo sabes?» (`D`) y 10 o más para la prueba; 3 de práctica por lección (`PP`). Mezclar los cinco formatos del Ineval. Cada opción con su explicación.
 - Lo exige el validador y `npm test`.
 

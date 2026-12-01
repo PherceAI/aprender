@@ -79,13 +79,13 @@ function ordenar(s: Seccion): Actividad | null {
 const COLUMNA_ATRIBUTO =
   /^(qu[eé]|c[oó]mo|qui[eé]n(es)?|a qui[eé]n|cu[aá]ndo|d[oó]nde|cu[aá]l(es)?|cu[aá]nt[oa]s?|para qu[eé]|por qu[eé]|funci[oó]n|funciones|ejemplos?|caracter[ií]sticas?|definici[oó]n|descripci[oó]n|significado|unidad|causas?|consecuencias?|fuentes?|tipos?|usos?|ventajas?|desventajas?|riesgos?|s[ií]ntomas?|prevenci[oó]n|tratamiento|importancia|fecha|altura|clima|lugar|[eé]poca|edad|duraci[oó]n|atribuciones|[oó]rganos?|cubierta|reproducci[oó]n|electrones|orbitales|n[uú]mero)(?=[\s,:(]|$)/iu;
 
-function clasificar(s: Seccion): Actividad | null {
+function clasificar(s: Seccion, nombres: Set<string>): Actividad | null {
   if (s.tipo !== 'comparacion' || s.filas.length < 2) return null;
   if (s.columnas.some((c) => COLUMNA_ATRIBUTO.test(c.trim()))) return null;
   const fichas = s.filas
     .flatMap((f) => [
-      {texto: `${f.aspecto}: ${minuscula(f.a)}`, grupo: 0 as const},
-      {texto: `${f.aspecto}: ${minuscula(f.b)}`, grupo: 1 as const},
+      {texto: `${f.aspecto}: ${tras2Puntos(f.a, nombres)}`, grupo: 0 as const},
+      {texto: `${f.aspecto}: ${tras2Puntos(f.b, nombres)}`, grupo: 1 as const},
     ])
     .filter((x) => x.texto.length <= MAX_FICHA)
     .slice(0, MAX_FICHAS);
@@ -120,13 +120,31 @@ function unirFilas(s: Seccion): Actividad | null {
  */
 export function actividadDeLeccion(l: Pick<Leccion, 'contenido'>): Actividad | null {
   const secciones = l.contenido ?? [];
+  const nombres = nombresPropios(secciones);
   for (const generar of [ordenar, clasificar, unir, unirFilas]) {
     for (const s of secciones) {
-      const a = generar(s);
+      const a = generar(s, nombres);
       if (a) return a;
     }
   }
   return null;
+}
+
+/** Las palabras que la lección escribe con mayúscula en medio de una frase («en Francia», «(Kant)»): nombres propios. */
+function nombresPropios(secciones: Seccion[]): Set<string> {
+  const textos = secciones.flatMap((s): string[] => {
+    switch (s.tipo) {
+      case 'puntos':
+        return [s.titulo ?? '', ...s.puntos];
+      case 'comparacion':
+        return [s.titulo ?? '', ...s.columnas, ...s.filas.flatMap((f) => [f.aspecto, f.a, f.b])];
+      case 'ejemplo':
+        return [s.titulo ?? '', s.situacion, s.explicacion];
+      default:
+        return 'texto' in s && typeof s.texto === 'string' ? [s.texto] : [];
+    }
+  });
+  return new Set(textos.flatMap((t) => [...t.matchAll(/(?<=[\p{L}\p{N},)]\s+|\()\p{Lu}\p{L}+/gu)].map((m) => m[0])));
 }
 
 // ───────────── Mapa del tema ─────────────
@@ -223,4 +241,20 @@ const mayuscula = (s: string) => (esSiglaOFormula(s) ? s : s.charAt(0).toLocaleU
 const minuscula = (s: string) => {
   const t = s.trim();
   return esSiglaOFormula(t) ? t : t.charAt(0).toLocaleLowerCase('es') + t.slice(1);
+};
+/**
+ * «Locke, Berkeley y Hume», «Meinong y Christian von Ehrenfels»: dos o más nombres con mayúscula unidos por «y», «e»,
+ * «o» o comas. No cuenta si empieza con un artículo («La Idea o Espíritu») ni una sola palabra («Polar»).
+ */
+const LISTA_DE_NOMBRES =
+  /^(?!(?:El|La|Los|Las|Lo|Un|Una|Unos|Unas)\s)(?=.*(?:,\s|\s[yeo]\s))\p{Lu}\p{Ll}[\p{L}-]*(?:(?:,\s|\s[yeo]\s|\svon\s|\s)\p{Lu}\p{Ll}[\p{L}-]*)+\.?$/u;
+/**
+ * Lo que va después de «Aspecto:» en una ficha baja su mayúscula, salvo una sigla o fórmula, una lista de nombres
+ * o un nombre que la lección escribe con mayúscula en medio de una frase («Platón», «Hegel», «México»).
+ */
+const tras2Puntos = (s: string, nombres: Set<string>) => {
+  const t = s.trim();
+  const primera = t.match(/^\p{L}+/u)?.[0];
+  if (!primera || esSiglaOFormula(t) || LISTA_DE_NOMBRES.test(t) || nombres.has(primera)) return t;
+  return minuscula(t);
 };

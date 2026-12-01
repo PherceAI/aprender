@@ -59,6 +59,19 @@ const FICHAS: Record<string, Ficha> = {
       ...de(['qui-isomeros'], 8),
     },
   },
+  // Filosofía, Bachillerato (revisado contra el PDF el 1 dic).
+  'filosofia-bgu': {
+    url: '/ficha-tecnica-filosofia.pdf',
+    paginas: {componentes: 2, temario: 3, generales: 4, disciplinares: 5},
+    temas: {
+      ...de(GENERALES_PEDAGOGICOS, 4),
+      rea: 4, 'medios-digitales': 4, 'herramientas-digitales': 5, 'riesgos-digitales': 5,
+      ...de(['fil-origen', 'fil-presocraticos'], 5),
+      ...de(['fil-clasica', 'fil-helenistica', 'fil-medieval', 'fil-modernas', 'fil-ilustracion', 'fil-siglo-xix', 'fil-cientificismo', 'fil-reaccion'], 6),
+      ...de(['fil-latinoamericana', 'fil-ensayo', 'fil-logica', 'fil-falacias', 'fil-simbolica', 'fil-etica', 'fil-conocimiento'], 7),
+      ...de(['fil-verdad'], 8),
+    },
+  },
 };
 
 /** La ficha de la especialidad (la de Ciencias Naturales si aún no eligió o no tiene una propia). */

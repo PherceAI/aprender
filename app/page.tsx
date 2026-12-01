@@ -64,6 +64,7 @@ const CCNN = bloque('ccnn-disciplinares');
 const EGB = bloque('egb-disciplinares');
 const BIO = bloque('bio-disciplinares');
 const QUI = bloque('qui-disciplinares');
+const FIL = bloque('fil-disciplinares');
 const PEDAGOGICOS = ['gen-fundamentos', 'gen-curriculo', 'gen-ensenanza'];
 const DIGITALES = ['gen-digitales', 'gen-internet'];
 
@@ -135,6 +136,17 @@ const CURSOS: Curso[] = [
     alt: 'Ilustración de un átomo',
     partes: [
       {nombre: 'Química', detalle: `${QUI.preguntasExamen} preguntas · ${QUI.unidades.length} unidades de la ficha`, listos: abiertos(QUI), total: temasDe(QUI).length},
+      ...PARTES_GENERALES,
+    ],
+  },
+  {
+    nombre: 'Filosofía',
+    nivel: 'Bachillerato',
+    foto: null,
+    ilustracion: {src: '/ilustraciones/classical_building.png', fondo: 'linear-gradient(135deg,#fde8f3,#f2a7cf)'},
+    alt: 'Ilustración de un edificio clásico griego',
+    partes: [
+      {nombre: 'Filosofía', detalle: `${FIL.preguntasExamen} preguntas · ${FIL.unidades.length} unidades de la ficha`, listos: abiertos(FIL), total: temasDe(FIL).length},
       ...PARTES_GENERALES,
     ],
   },
@@ -324,12 +336,13 @@ export default async function Portada() {
               <h2 className={tituloSeccion}>Cursos de la academia</h2>
               <p className="mt-2.5 text-[16px] leading-relaxed text-ink-2">Elige el de tu nombramiento. Cada curso ya trae los conocimientos pedagógicos y digitales del examen. Con el pago único tienes todos.</p>
             </div>
-            <div className="mx-auto grid max-w-[1000px] grid-cols-[minmax(0,1fr)] gap-[22px] md:grid-cols-[repeat(2,minmax(0,1fr))]">
+            {/* Tarjetas centradas: si la última fila queda incompleta, va al centro. */}
+            <div className="mx-auto flex max-w-[1200px] flex-wrap justify-center gap-[22px]">
               {CURSOS.map((c) => (
-                <article key={c.nombre} className={`${tarjeta} group flex flex-col overflow-hidden transition-[transform,box-shadow] duration-200 hover:-translate-y-[3px] hover:shadow-[0_18px_36px_-24px_rgba(17,26,46,0.35)]`}>
+                <article key={c.nombre} className={`${tarjeta} group flex w-full flex-col overflow-hidden md:w-[calc((100%-22px)/2)] lg:w-[calc((100%-44px)/3)] transition-[transform,box-shadow] duration-200 hover:-translate-y-[3px] hover:shadow-[0_18px_36px_-24px_rgba(17,26,46,0.35)]`}>
                   <div className="relative h-[200px] overflow-hidden bg-bg">
                     {c.foto ? (
-                      <Image src={c.foto} alt={c.alt} fill placeholder="blur" sizes="(min-width: 768px) 490px, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+                      <Image src={c.foto} alt={c.alt} fill placeholder="blur" sizes="(min-width: 1024px) 380px, (min-width: 768px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
                     ) : c.ilustracion ? (
                       <div className="absolute inset-0 grid place-items-center" style={{background: c.ilustracion.fondo}}>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
