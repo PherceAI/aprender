@@ -4,6 +4,7 @@ import {useCallback, useEffect, useMemo, useRef, useState, useTransition} from '
 import {useRouter} from 'next/navigation';
 import {ArrowRight, BookOpen, Check, Flame, LoaderCircle, Lightbulb, Sparkles, Timer, X} from 'lucide-react';
 import {accionPorQue, accionResponder, accionTerminar} from '@/app/acciones';
+import {TUTOR_ACTIVO} from '@/lib/tutor-activo';
 import {btn} from '@/components/ui';
 import {esInteractiva, Formato, marcadoCompleto, type Correccion} from './formatos';
 import type {IntentoUI, Marcado} from './tipos';
@@ -199,7 +200,7 @@ export function Runner({intento, titulo, salir}: {intento: IntentoUI; titulo: st
                 </div>
               </div>
               <div className="mt-4 flex gap-2.5">
-                {!retro.correcta && !porQue && marcado && 'elegida' in marcado && (
+                {TUTOR_ACTIVO && !retro.correcta && !porQue && marcado && 'elegida' in marcado && (
                   <button type="button" onClick={pedirPorQue} disabled={cargandoPorQue} className={`${btn.secondary} h-[52px] flex-1 rounded-full sm:flex-none`}>
                     {cargandoPorQue ? <LoaderCircle size={17} className="animate-spin" /> : <Sparkles size={17} />} ¿Por qué me equivoqué?
                   </button>

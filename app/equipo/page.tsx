@@ -4,7 +4,7 @@ import {ArrowRight, BookOpen, CircleCheck, Handshake, Plus, QrCode, Users, Walle
 import {sesionActual} from '@/lib/auth/cookies';
 import {getDb} from '@/lib/db';
 import {LECCIONES_GRATIS} from '@/lib/acceso';
-import {ACCESO_HASTA, precioTexto} from '@/lib/pagos';
+import {ACCESO_HASTA, precioConCodigoTexto, precioTexto} from '@/lib/pagos';
 import {COMISION_VENDEDORA, dolares} from '@/lib/referidos';
 import {vendedorDeUsuario} from '@/lib/vendedoras';
 import {usuarioPorId} from '@/lib/usuarios';
@@ -42,7 +42,7 @@ const PANEL: {icono: LucideIcon; titulo: string; texto: string}[] = [
 
 const OFRECES = [
   `Entrar gratis: diagnóstico, ${LECCIONES_GRATIS} lecciones a su elección y un simulacro`,
-  `Acceso completo por ${precioTexto()}, pago único hasta ${ACCESO_HASTA}`,
+  `Acceso completo por ${precioConCodigoTexto()} con tu código (en la página cuesta ${precioTexto()}), pago único hasta ${ACCESO_HASTA}`,
   `Cursos de ${CURSOS.join(' y ')}, con los Conocimientos generales incluidos`,
   'Lecciones cortas, práctica, repaso y simulacros como el examen',
 ];
@@ -51,7 +51,7 @@ const FAQ: {p: string; r: string}[] = [
   {p: '¿Tengo que pagar algo para entrar al equipo?', r: 'No. Entrar al equipo y usar tu panel de ventas no cuesta nada.'},
   {p: '¿Necesito ser docente?', r: 'No. Sirve cualquier persona que llegue a docentes: compañeros, directivos, asesores o quien visite instituciones educativas.'},
   {p: '¿Cuándo gano?', r: `Cuando el docente paga su acceso y el pago queda confirmado. Si solo crea su cuenta gratis, todavía no cuenta.`},
-  {p: '¿El docente paga más por entrar con mi enlace?', r: `No. Paga los mismos ${precioTexto()} que en la página.`},
+  {p: '¿Qué gana el docente por entrar con mi enlace?', r: `Paga ${precioConCodigoTexto()} en vez de los ${precioTexto()} de la página. Por eso le conviene entrar con tu enlace o escribir tu código antes de pagar.`},
   {p: '¿Y si el docente ya tenía cuenta?', r: 'Escribe tu código en la pantalla de pago antes de pagar, y la venta queda a tu nombre.'},
   {p: 'Ya estudio en Pragma, ¿necesito otra cuenta?', r: 'No. Aceptas la invitación con tu misma cuenta: sigues estudiando y en tu menú aparece «Mis ventas».'},
 ];

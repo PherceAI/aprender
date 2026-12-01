@@ -260,7 +260,7 @@ export function TarjetaEnlace({referidor}: {referidor: Referidor}) {
   return (
     <section className="card p-5 sm:p-6">
       <h2 className="text-[17px] font-semibold text-ink">Tu enlace</h2>
-      <p className="mt-1 text-[14px] text-ink-2">Quien se registra con él queda anotado a tu nombre.</p>
+      <p className="mt-1 text-[14px] text-ink-2">Quien se registra con él queda anotado a tu nombre y paga menos que en la página.</p>
       <p className="num mt-3 truncate rounded-ctl border border-line bg-surface-2 px-3.5 py-2.5 text-[14.5px] font-medium text-ink">{enlace.replace(/^https?:\/\//, '')}</p>
       <div className="mt-2.5 grid grid-cols-2 gap-2">
         <a
@@ -285,7 +285,7 @@ export function TarjetaEnlace({referidor}: {referidor: Referidor}) {
 }
 
 /** La presentación para la escuela, con su primera lámina de verdad como vista previa, y lo que debe saber para vender. */
-export function MaterialApoyo({portada, cursos, precio}: {portada: React.ReactNode; cursos: string[]; precio: string}) {
+export function MaterialApoyo({portada, cursos, precio}: {portada: React.ReactNode; cursos: string[]; precio: {normal: string; conCodigo: string}}) {
   return (
     <section className="card p-5 sm:p-6">
       <h2 className="text-[17px] font-semibold text-ink">Material de apoyo</h2>
@@ -315,7 +315,7 @@ export function MaterialApoyo({portada, cursos, precio}: {portada: React.ReactNo
           </li>
           <li className="flex gap-2.5">
             <span className="mt-[8px] h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-            El docente paga {precio} una sola vez, entre o no con tu código. Tú ganas cuando su pago queda confirmado.
+            Con tu enlace o tu código, el docente paga {precio.conCodigo} en vez de {precio.normal}. Tú ganas cuando su pago queda confirmado.
           </li>
           <li className="flex gap-2.5">
             <span className="mt-[8px] h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />

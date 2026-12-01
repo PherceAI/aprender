@@ -8,6 +8,9 @@ import {registrar} from '../lib/usuarios.ts';
 import {planDe} from '../lib/acceso.ts';
 import {avisarPago} from '../lib/pagos.ts';
 import {configPayphone, confirmarPagoTarjeta, datosCajita, montosPayphone, nuevoClientTransactionId, URL_CONFIRMAR} from '../lib/payphone.ts';
+import {precioDe} from '../lib/pagos.ts';
+import {asignarReferido, COMISION_VENDEDORA, resumenReferidor} from '../lib/referidos.ts';
+import {aceptarInvitacion, crearInvitacion, vendedorDeUsuario} from '../lib/vendedoras.ts';
 
 const CFG = {token: 'token-de-prueba', storeId: 'tienda-de-prueba'};
 
@@ -28,9 +31,9 @@ async function preparar() {
   return {db, u};
 }
 
-test('los montos de Payphone: $45 cerrados, en centavos y sin IVA aparte', () => {
-  const m = montosPayphone();
-  assert.deepEqual(m, {amount: 4500, amountWithoutTax: 4500});
+test('los montos de Payphone: $50 en la página o $45 con vendedor, en centavos y sin IVA aparte', () => {
+  assert.deepEqual(montosPayphone(), {amount: 5000, amountWithoutTax: 5000});
+  assert.deepEqual(montosPayphone(4500), {amount: 4500, amountWithoutTax: 4500});
 });
 
 test('sin token y storeId la tarjeta no está activa', () => {
@@ -52,7 +55,7 @@ test('cada intento lleva un id único de menos de 50 caracteres que empieza con 
 test('pago aprobado: confirma con Payphone, abre el acceso y registra el pago una sola vez', async () => {
   const {db, u} = await preparar();
   const clientTransactionId = nuevoClientTransactionId(u.id);
-  const pp = payphoneFalso({statusCode: 3, transactionStatus: 'Approved', amount: 4500, clientTransactionId});
+  const pp = payphoneFalso({statusCode: 3, transactionStatus: 'Approved', amount: 5000, clientTransactionId});
   const r = await confirmarPagoTarjeta(db, u.id, {id: '987', clientTransactionId}, CFG, pp.fetcher);
   assert.deepEqual(r, {estado: 'aprobado', yaEstaba: false});
   assert.equal(await planDe(db, u.id), 'completo');
@@ -65,7 +68,7 @@ test('pago aprobado: confirma con Payphone, abre el acceso y registra el pago un
   assert.deepEqual(otra, {estado: 'aprobado', yaEstaba: true});
   const filas = await db.select().from(pagos).where(eq(pagos.usuarioId, u.id));
   assert.equal(filas.length, 1);
-  assert.deepEqual([filas[0].metodo, filas[0].estado, filas[0].monto, filas[0].referencia], ['tarjeta', 'aprobado', 4500, 'payphone:987']);
+  assert.deepEqual([filas[0].metodo, filas[0].estado, filas[0].monto, filas[0].referencia], ['tarjeta', 'aprobado', 5000, 'payphone:987']);
 });
 
 test('pago cancelado o rechazado: no abre nada', async () => {
@@ -84,7 +87,9 @@ test('no se aceptan pagos de otro monto, de otra cuenta ni sin datos', async () 
   const propio = nuevoClientTransactionId(u.id);
   const barato = await confirmarPagoTarjeta(db, u.id, {id: '7', clientTransactionId: propio}, CFG, payphoneFalso({statusCode: 3, transactionStatus: 'Approved', amount: 100}).fetcher);
   assert.equal(barato.estado, 'error');
-  const ajeno = await confirmarPagoTarjeta(db, u.id, {id: '8', clientTransactionId: nuevoClientTransactionId('uotro')}, CFG, payphoneFalso({statusCode: 3, transactionStatus: 'Approved', amount: 4500}).fetcher);
+  const conCodigoSinVendedor = await confirmarPagoTarjeta(db, u.id, {id: '10', clientTransactionId: propio}, CFG, payphoneFalso({statusCode: 3, transactionStatus: 'Approved', amount: 4500}).fetcher);
+  assert.equal(conCodigoSinVendedor.estado, 'error', 'sin vendedor, $45 no alcanza');
+  const ajeno = await confirmarPagoTarjeta(db, u.id, {id: '8', clientTransactionId: nuevoClientTransactionId('uotro')}, CFG, payphoneFalso({statusCode: 3, transactionStatus: 'Approved', amount: 5000}).fetcher);
   assert.equal(ajeno.estado, 'error');
   const vacio = await confirmarPagoTarjeta(db, u.id, {id: null, clientTransactionId: null}, CFG, payphoneFalso({}).fetcher);
   assert.equal(vacio.estado, 'error');
@@ -97,7 +102,23 @@ test('si tenía un aviso de Deuna en revisión y paga con tarjeta, el aviso se c
   const {db, u} = await preparar();
   await avisarPago(db, u.id, {metodo: 'deuna', referencia: 'comprobante 123'});
   const clientTransactionId = nuevoClientTransactionId(u.id);
-  await confirmarPagoTarjeta(db, u.id, {id: '42', clientTransactionId}, CFG, payphoneFalso({statusCode: 3, transactionStatus: 'Approved', amount: 4500, clientTransactionId}).fetcher);
+  await confirmarPagoTarjeta(db, u.id, {id: '42', clientTransactionId}, CFG, payphoneFalso({statusCode: 3, transactionStatus: 'Approved', amount: 5000, clientTransactionId}).fetcher);
   const filas = await db.select().from(pagos).where(eq(pagos.usuarioId, u.id));
   assert.deepEqual(filas.map((f) => [f.metodo, f.estado]).sort(), [['deuna', 'rechazado'], ['tarjeta', 'aprobado']]);
+});
+
+test('con vendedor paga $45 con tarjeta: la Cajita cobra eso y el pago se acepta', async () => {
+  const {db, u} = await preparar();
+  const inv = await crearInvitacion(db);
+  const vu = await aceptarInvitacion(db, inv.token, {nombre: 'Pepita Ruiz', correo: 'pepita@correo.ec', clave: 'clave-segura'});
+  const v = (await vendedorDeUsuario(db, vu.id))!;
+  assert.equal(await asignarReferido(db, u.id, v.codigo), 'ok');
+  assert.equal(await precioDe(db, u.id), 4500);
+  assert.equal(datosCajita(u.id, CFG, await precioDe(db, u.id)).amount, 4500);
+  const clientTransactionId = nuevoClientTransactionId(u.id);
+  const r = await confirmarPagoTarjeta(db, u.id, {id: '77', clientTransactionId}, CFG, payphoneFalso({statusCode: 3, transactionStatus: 'Approved', amount: 4500, clientTransactionId}).fetcher);
+  assert.deepEqual(r, {estado: 'aprobado', yaEstaba: false});
+  const [fila] = await db.select().from(pagos).where(eq(pagos.usuarioId, u.id));
+  assert.equal(fila.monto, 4500);
+  assert.equal((await resumenReferidor(db, v.id)).cifras.porPagar, COMISION_VENDEDORA);
 });

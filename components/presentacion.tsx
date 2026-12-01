@@ -13,7 +13,10 @@ export type DatosPresentacion = {
   enlace: string;
   /** El QR del enlace del vendedor, en SVG. */
   qr: string;
+  /** Lo que paga el docente con el código del vendedor. */
   precio: string;
+  /** Lo que cuesta en la página, sin código. */
+  precioPagina: string;
   accesoHasta: string;
   leccionesGratis: number;
   medios: string[];
@@ -229,10 +232,14 @@ export function laminasPresentacion(d: DatosPresentacion): React.ReactNode[] {
             <p className="text-[1.3em] font-semibold">Acceso completo</p>
             <p className="mt-[0.4em] flex items-baseline gap-[0.5em]">
               <b className="num text-[3.6em] leading-none tracking-[-0.04em]">{d.precio}</b>
-              <span className="text-[1.05em] text-[#c4cadb]">pago único, hasta {d.accesoHasta}</span>
+              <span className="text-[1.05em] leading-snug text-[#c4cadb]">
+                con el código <b className="font-semibold tracking-[0.04em] text-white">{d.codigo}</b>
+                <br />
+                en la página, <s className="num">{d.precioPagina}</s>
+              </span>
             </p>
             <ul className="mt-[1.2em] flex flex-col gap-[0.6em] border-t border-white/15 pt-[1.1em]">
-              {['Todas las lecciones de tu curso', 'Práctica y prueba de cada tema', 'Simulacros como el examen real', 'Repaso de lo que fallas y tutor con IA'].map((t) => (
+              {['Todas las lecciones de tu curso', 'Práctica y prueba de cada tema', 'Simulacros como el examen real', 'Repaso de lo que fallas, hasta dominarlo'].map((t) => (
                 <li key={t} className="flex gap-[0.6em] text-[1.12em]">
                   <CircleCheck className="mt-[0.12em] h-[1.15em] w-[1.15em] shrink-0 text-[#ff8a5c]" />
                   {t}
@@ -241,7 +248,10 @@ export function laminasPresentacion(d: DatosPresentacion): React.ReactNode[] {
             </ul>
           </div>
         </div>
-        {d.medios.length > 0 && <p className="mt-[1.4em] text-[1.1em] text-[#525252]">Pagas con {lista(d.medios)}. Sin mensualidades.</p>}
+        <p className="mt-[1.4em] text-[1.1em] text-[#525252]">
+          Pago único, hasta {d.accesoHasta}
+          {d.medios.length > 0 ? `, con ${lista(d.medios)}` : ''}. Sin mensualidades.
+        </p>
       </Cuerpo>
     </Lamina>,
 
@@ -255,7 +265,7 @@ export function laminasPresentacion(d: DatosPresentacion): React.ReactNode[] {
             {p: '¿Es del Ineval?', r: 'No. Pragma es independiente y prepara con el temario público de su ficha técnica.'},
             {p: '¿Qué curso me toca?', r: 'El de tu nombramiento: el Ineval te evalúa solo en esa especialidad.'},
             {p: '¿Necesito instalar algo?', r: 'No. Entras desde el navegador y, si quieres, la agregas a tu celular como una app.'},
-            {p: '¿Hasta cuándo tengo acceso?', r: `Hasta ${d.accesoHasta}, con un solo pago de ${d.precio}.`},
+            {p: '¿Cuánto cuesta?', r: `Un solo pago de ${d.precio} con el código ${d.codigo}, hasta ${d.accesoHasta}. En la página cuesta ${d.precioPagina}.`},
           ].map((x) => (
             <div key={x.p} className="border-t-[0.12em] border-[#111a2e] pt-[0.9em]">
               <dt className="text-[1.55em] font-semibold text-[#111a2e]">{x.p}</dt>
@@ -282,7 +292,7 @@ export function laminasPresentacion(d: DatosPresentacion): React.ReactNode[] {
               ))}
             </ol>
             <p className="mt-[1.8em] text-[1.05em] text-[#c4cadb]">
-              Si ya tienes cuenta, escribe el código <b className="num font-bold tracking-[0.06em] text-white">{d.codigo}</b> antes de pagar.
+              Con el código <b className="num font-bold tracking-[0.06em] text-white">{d.codigo}</b> pagas {d.precio} en vez de {d.precioPagina}. Si ya tienes cuenta, escríbelo antes de pagar.
             </p>
           </div>
         </div>

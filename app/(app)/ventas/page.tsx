@@ -5,7 +5,7 @@ import {requerirUsuario} from '@/lib/auth/cookies';
 import {INICIO_DE} from '@/lib/auth/sesion';
 import {getDb} from '@/lib/db';
 import {usuarios} from '@/lib/db/schema';
-import {precioTexto} from '@/lib/pagos';
+import {precioConCodigoTexto, precioTexto} from '@/lib/pagos';
 import {datosPresentacion} from '@/lib/presentacion';
 import {resumenReferidor} from '@/lib/referidos';
 import {vendedorDeUsuario} from '@/lib/vendedoras';
@@ -52,7 +52,7 @@ export default async function MisVentas({searchParams}: {searchParams: Promise<{
           <ListaDocentes docentes={docentes} filtro={filtro} />
         </div>
         <div className="order-5">
-          <MaterialApoyo portada={laminasPresentacion(presentacion)[0]} cursos={presentacion.cursos.map((c) => c.nombre)} precio={precioTexto()} />
+          <MaterialApoyo portada={laminasPresentacion(presentacion)[0]} cursos={presentacion.cursos.map((c) => c.nombre)} precio={{normal: precioTexto(), conCodigo: precioConCodigoTexto()}} />
         </div>
       </div>
       <div className={columna}>

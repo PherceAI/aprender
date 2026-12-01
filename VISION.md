@@ -4,8 +4,9 @@
 > Empezado el 15 de noviembre de 2026.
 > **Estado al 30 nov 2026 (manda sobre lo que diga más abajo):**
 > - Dos cursos activos y completos: **Ciencias Naturales EGB Superior** (31 temas con generales) y **EGB 2.º a 7.º** (44 temas). Los Conocimientos generales van dentro de cada curso. En total 65 temas, 133 lecciones y 782 preguntas.
+> - **Tutor con IA apagado** (`TUTOR_ACTIVO = false` en lib/tutor-activo.ts) para no gastar en IA con un pago único: cada pregunta trae su explicación escrita. Lo que este documento dice del tutor más abajo queda como plan, igual que los videos.
 > - **Videos en pausa:** la app funciona como Duolingo, sin videos (`VIDEOS_ACTIVOS = false` en lib/videos.ts). Las secciones de videos de este documento (4d y otras) quedan como plan para cuando el dueño los tenga.
-> - Entrada con correo o **Google**. Cuenta gratis: diagnóstico, 3 lecciones y un simulacro. **Pago único de $45 cerrados**, sin IVA aparte ni descuentos (Deuna, transferencia o tarjeta con Payphone).
+> - Entrada con correo o **Google**. Cuenta gratis: diagnóstico, 3 lecciones y un simulacro. **Pago único: $50 en la página y $45 con el enlace o el código de un vendedor**, sin IVA aparte (Deuna, transferencia o tarjeta con Payphone).
 > - **Equipo de ventas:** solo los vendedores ganan, $10 por cada docente que paga. Se entra por invitación desde «Trabaja con nosotros» (/equipo); un docente puede vender con su misma cuenta. En su panel tiene una demo para mostrar Pragma y una presentación con su QR. Los docentes ya no tienen enlace para recomendar ni hay comisiones en varios niveles.
 > - El detalle técnico y los pendientes están en `CLAUDE.md` y `docs/CONTEXTO.md`.
 

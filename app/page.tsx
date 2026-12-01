@@ -130,13 +130,17 @@ const VISTA_ESPECIALIDAD: Record<string, {corto: string; icono: LucideIcon; colo
 const ESPECIALIDADES = [...CONTENIDO.especialidades]
   .sort((a, b) => Number(b.estado === 'activa') - Number(a.estado === 'activa') || a.orden - b.orden)
   .filter((e) => VISTA_ESPECIALIDAD[e.id])
-  .map((e) => ({...VISTA_ESPECIALIDAD[e.id], id: e.id, activa: e.estado === 'activa'}));
+  .map((e) => ({...VISTA_ESPECIALIDAD[e.id], id: e.id, nivel: e.nivel, activa: e.estado === 'activa'}));
+// Los cursos listos van en grande; los que vienen, en una sola línea (decisión del dueño, 30 nov).
+const ACTIVAS = ESPECIALIDADES.filter((e) => e.activa);
+const PROXIMAS = ESPECIALIDADES.filter((e) => !e.activa).map((e) => e.corto);
+const listaProximas = PROXIMAS.length > 1 ? `${PROXIMAS.slice(0, -1).join(', ')} y ${PROXIMAS.at(-1)}` : PROXIMAS.join('');
 
 const POR_QUE: {icono: LucideIcon; titulo: string; texto: string}[] = [
   {icono: ClipboardCheck, titulo: 'Diagnóstico personal', texto: 'Una pregunta por tema: sabes qué reforzar desde el primer día.'},
   {icono: Timer, titulo: `Lecciones de ${Math.min(...MINUTOS)} a ${Math.max(...MINUTOS)} min`, texto: 'Una idea por pantalla, con ejemplos del aula.'},
   {icono: Repeat, titulo: 'Repaso inteligente', texto: 'Lo que fallas vuelve a los 1, 3, 7, 14 y 30 días.'},
-  {icono: Sparkles, titulo: 'Tutor con IA', texto: 'Resuelve tus dudas con el contenido de tu lección.'},
+  {icono: MessageSquareText, titulo: 'Cada respuesta explicada', texto: 'Sabes por qué una opción es correcta y por qué las otras no.'},
 ];
 
 const CIFRAS: {icono: LucideIcon; n: string; t: string}[] = [
@@ -348,19 +352,23 @@ export default async function Portada() {
                     ¿Cuál me toca? <ChevronRight size={16} />
                   </a>
                 </div>
-                <ul className="grid grid-cols-[repeat(3,minmax(0,1fr))] gap-2 sm:gap-3">
-                  {ESPECIALIDADES.map((e) => (
-                    <li key={e.id} className={`flex min-w-0 flex-col items-start gap-2 rounded-[12px] border p-2.5 sm:p-3 xl:flex-row xl:items-center xl:gap-2.5 ${e.activa ? 'border-[#ffc9b5] bg-[#fff6f2] dark:border-line dark:bg-surface-2' : 'border-line'}`}>
-                      <span className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-[10px]" style={{background: e.fondo, color: e.color}}>
-                        <e.icono size={19} />
+                <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-[repeat(2,minmax(0,1fr))]">
+                  {ACTIVAS.map((e) => (
+                    <li key={e.id} className="flex min-w-0 items-center gap-3.5 rounded-[14px] border border-[#ffc9b5] bg-[#fff6f2] p-3.5 sm:p-4 dark:border-line dark:bg-surface-2">
+                      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[12px]" style={{background: e.fondo, color: e.color}}>
+                        <e.icono size={22} />
                       </span>
                       <span className="min-w-0">
-                        <span className="block text-[12.5px] leading-tight font-semibold hyphens-auto text-ink sm:text-[13.5px]">{e.corto}</span>
-                        <span className={`text-[12px] ${e.activa ? 'font-semibold text-ok' : 'text-ink-3'}`}>{e.activa ? 'Disponible' : 'Muy pronto'}</span>
+                        <span className="block text-[15.5px] leading-tight font-semibold text-ink">{e.corto}</span>
+                        <span className="mt-0.5 block text-[13px] text-ink-2">{e.nivel}</span>
+                        <span className="mt-1 inline-flex items-center gap-1 text-[12.5px] font-semibold text-ok">
+                          <CircleCheck size={14} /> Disponible
+                        </span>
                       </span>
                     </li>
                   ))}
                 </ul>
+                {PROXIMAS.length > 0 && <p className="mt-4 text-[13.5px] leading-relaxed text-ink-3">Próximamente: {listaProximas}.</p>}
               </div>
               <div className="border-t border-line p-[18px] sm:p-8 lg:border-t-0 lg:border-l">
                 <h2 className={`${tituloColumna} mb-6`}>¿Por qué Pragma?</h2>
@@ -459,7 +467,7 @@ export default async function Portada() {
                 nombre="Acceso completo"
                 precio={precioTexto()}
                 nota="pago único, hasta 2027"
-                incluye={['Todos los cursos y los temas nuevos', 'Práctica y prueba de cada tema', 'Simulacros como el examen real', 'Repaso y tutor con IA']}
+                incluye={['Todos los cursos y los temas nuevos', 'Práctica y prueba de cada tema', 'Simulacros como el examen real', 'Repaso de lo que fallas']}
                 boton={
                   <Link href={REGISTRO} className={`${principal} w-full`}>
                     Quiero el acceso completo

@@ -298,7 +298,7 @@ export async function accionCodigoReferido(_: Estado, form: FormData): Promise<E
   if (r === 'ya-tiene') return {error: 'Ya tienes anotado a otro vendedor.'};
   if (r === 'ya-pago') return {error: 'Ya tienes el acceso completo.'};
   revalidatePath('/acceso');
-  return {ok: 'Listo, anotamos tu código.'};
+  return {ok: 'Listo, ya tienes el precio con código.'};
 }
 
 export async function accionMarcarPagadas(referidorId: number) {

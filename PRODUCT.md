@@ -27,7 +27,7 @@ No es un curso de videos ni un banco de preguntas: es un método. Diagnóstico c
 
 - El temario sale literal de la ficha técnica pública del Ineval 2026 (`fuentes/`). Nada fuera de la ficha.
 - Formatos de pregunta del Ineval: simple, completamiento, selección de elementos, ordenamiento y emparejamiento, siempre con 4 opciones y una correcta. En práctica son interactivos (tocar el dibujo, ordenar, unir); en el simulacro se ven como en el examen real.
-- Demo: el dueño entrega las credenciales; no hay registro abierto ni Google. Un tema abierto (Anatomía celular); los demás se ven con candado.
+- Registro abierto desde la portada, con correo o con Google. La cuenta gratis trae el diagnóstico, 3 lecciones a elección y un simulacro; el resto se abre con el pago único.
 
 ## Capabilities and Constraints
 
@@ -35,7 +35,7 @@ No es un curso de videos ni un banco de preguntas: es un método. Diagnóstico c
 - Debe funcionar en teléfono y computadora, e instalarse como app (PWA).
 - No usar el nombre ni el logo del Ineval como marca; aviso visible «No somos el Ineval».
 - Nombre: «Pragma» (decidido por el dueño el 15 nov, con su logo en public/marca/).
-- Sin decidir: precio, pagos, nombre definitivo, dominio.
+- Decidido: nombre Pragma, dominio pragma.automationpherce.cloud, precio ($50 en la página, $45 con el código de un vendedor) y pagos (Deuna, transferencia o Payphone). El detalle vive en CLAUDE.md.
 
 ## Brand Commitments
 

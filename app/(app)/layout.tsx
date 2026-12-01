@@ -6,7 +6,7 @@ import {accionSalir} from '@/app/acciones';
 import {requerirUsuario} from '@/lib/auth/cookies';
 import {getDb} from '@/lib/db';
 import {planDe} from '@/lib/acceso';
-import {precioTexto} from '@/lib/pagos';
+import {precioDe, textoPrecio} from '@/lib/pagos';
 import {contarPendientes} from '@/lib/repaso';
 import {enlaceFicha} from '@/lib/ficha';
 import {especialidadInfo} from '@/lib/evaluacion';
@@ -46,9 +46,9 @@ export default async function LayoutApp({children}: {children: React.ReactNode})
   if (u.rol === 'docente' && !u.especialidadId) redirect('/bienvenida');
   const esDocente = u.rol === 'docente';
   const db = await getDb();
-  const [plan, pendientes, vendedor] = esDocente
-    ? await Promise.all([planDe(db, u.id), contarPendientes(db, u.id, new Date()), vendedorDeUsuario(db, u.id)])
-    : (['completo', 0, null] as const);
+  const [plan, pendientes, vendedor, precio] = esDocente
+    ? await Promise.all([planDe(db, u.id), contarPendientes(db, u.id, new Date()), vendedorDeUsuario(db, u.id), precioDe(db, u.id)])
+    : (['completo', 0, null, 0] as const);
   const items = esDocente ? (vendedor ? [...DOCENTE, VENTAS] : DOCENTE) : u.rol === 'vendedora' ? [{...VENTAS, grupo: 'Aprender' as const}] : ADMIN;
   const insignias = {'/repaso': Math.min(pendientes, 10)};
   const mini = (await cookies()).get('barra')?.value === 'mini';
@@ -80,7 +80,7 @@ export default async function LayoutApp({children}: {children: React.ReactNode})
           </Link>
           {esDocente && plan === 'gratis' ? (
             <Link href="/acceso" className="inline-flex h-10 items-center rounded-full bg-accent px-4 text-[14.5px] font-semibold text-white">
-              Desbloquear {precioTexto()}
+              Desbloquear {textoPrecio(precio)}
             </Link>
           ) : !esDocente ? (
             <form action={accionSalir}>
@@ -101,7 +101,7 @@ export default async function LayoutApp({children}: {children: React.ReactNode})
                 nombre: u.nombre,
                 curso: especialidadInfo(u.especialidadId)?.nombre ?? null,
                 gratis: plan === 'gratis',
-                precio: precioTexto(),
+                precio: textoPrecio(precio),
                 fichaUrl: enlaceFicha(1, u.especialidadId),
                 ventas: Boolean(vendedor),
                 salir: accionSalir,

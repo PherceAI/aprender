@@ -8,13 +8,13 @@ Checklist de lo que pidieron el dueño y su cuñado después de probar la demo. 
 - [x] Explicar qué es la plataforma, para quién es y qué evalúa el Ineval (Dimensión 1: generales + disciplinares).
 - [x] Mostrar el método paso a paso: diagnóstico → ruta → lecciones interactivas → práctica y repaso → simulacro.
 - [x] Dejar claro que todo sale de la ficha técnica oficial, con un enlace a la página exacta del PDF.
-- [x] Mostrar qué incluye (temario, formatos de pregunta, tutor con IA, celular), las preguntas frecuentes y que es pago único.
+- [x] Mostrar qué incluye (temario, formatos de pregunta, explicación de cada respuesta, celular), las preguntas frecuentes y que es pago único.
 - [x] Landing rehecha con las referencias del dueño (fotos de stock de Unsplash, pasos con íconos, especialidades, banner final).
 - [x] Botón de WhatsApp con el número del dueño (components/whatsapp.tsx o `CONTACTO_WHATSAPP`).
 
 ## 2. Autenticación y cuenta gratis
 - [x] Correo y contraseña: está bien.
-- [x] Registro abierto desde la landing («Empieza gratis»): cuenta gratis con diagnóstico, 3 lecciones a elección y un simulacro; el resto se desbloquea con el pago único de $45.
+- [x] Registro abierto desde la landing («Empieza gratis»): cuenta gratis con diagnóstico, 3 lecciones a elección y un simulacro; el resto se desbloquea con el pago único ($50, o $45 con el código de un vendedor).
 - [x] Google: hecho (parte 8).
 
 ## 3. Diagnóstico más profundo

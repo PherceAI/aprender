@@ -8,6 +8,7 @@ import {accionGuardarNota, accionMarcarLeccion} from '@/app/acciones';
 import {Explorar} from '@/components/laboratorio/explorar';
 import {BotonIniciar} from '@/components/boton-iniciar';
 import {Notas, Tutor} from './panel';
+import {TUTOR_ACTIVO} from '@/lib/tutor-activo';
 
 // La lección por pantallas: una idea a la vez, algo que hacer en cada una y una pregunta de control
 // con su explicación. Arriba se ve cuánto falta; abajo, Atrás y Continuar. El tutor y las notas van al costado.
@@ -152,9 +153,11 @@ export function Reproductor(props: {
             ))}
           </div>
           <div className="flex shrink-0 gap-1.5">
-            <button type="button" onClick={() => setPanel(panel === 'tutor' ? null : 'tutor')} className={`inline-flex h-10 items-center gap-1.5 rounded-[12px] border px-2.5 text-[14px] font-semibold sm:px-3 ${panel === 'tutor' ? 'border-accent bg-accent-soft text-accent-ink' : 'border-line text-ink-2 hover:bg-surface-2'}`}>
-              <Sparkles size={17} /> <span className="hidden sm:inline">Tutor</span>
-            </button>
+            {TUTOR_ACTIVO && (
+              <button type="button" onClick={() => setPanel(panel === 'tutor' ? null : 'tutor')} className={`inline-flex h-10 items-center gap-1.5 rounded-[12px] border px-2.5 text-[14px] font-semibold sm:px-3 ${panel === 'tutor' ? 'border-accent bg-accent-soft text-accent-ink' : 'border-line text-ink-2 hover:bg-surface-2'}`}>
+                <Sparkles size={17} /> <span className="hidden sm:inline">Tutor</span>
+              </button>
+            )}
             <button type="button" onClick={() => (panel === 'notas' ? cerrarPanel() : setPanel('notas'))} className={`inline-flex h-10 items-center gap-1.5 rounded-[12px] border px-2.5 text-[14px] font-semibold sm:px-3 ${panel === 'notas' ? 'border-accent bg-accent-soft text-accent-ink' : 'border-line text-ink-2 hover:bg-surface-2'}`}>
               <NotebookPen size={17} /> <span className="hidden sm:inline">Notas</span>
             </button>

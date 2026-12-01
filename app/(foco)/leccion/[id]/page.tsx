@@ -7,10 +7,12 @@ import {preguntas} from '@/lib/db/schema';
 import {leccion, temaDetalle} from '@/lib/curso';
 import {ErrorAcademia} from '@/lib/intentos';
 import {historialTutor, tutorDisponible} from '@/lib/tutor';
+import {TUTOR_ACTIVO} from '@/lib/tutor-activo';
 import {enlaceFicha, paginaDeTema} from '@/lib/ficha';
 import {AccesoCompleto} from '@/components/acceso-completo';
 import {ElegirLeccion} from '@/components/elegir-leccion';
 import {estadoAcceso} from '@/lib/acceso';
+import {precioDe, textoPrecio} from '@/lib/pagos';
 import {Reproductor, type Control} from '@/components/leccion/reproductor';
 
 export const metadata: Metadata = {title: 'Lección'};
@@ -38,14 +40,14 @@ export default async function Leccion({params}: {params: Promise<{id: string}>})
   if (l === 'bloqueada') {
     return (
       <div className="px-4">
-        <AccesoCompleto volver={{href: '/inicio#ruta', texto: 'Volver a tu ruta'}} texto="Esta lección es del acceso completo" />
+        <AccesoCompleto volver={{href: '/inicio#ruta', texto: 'Volver a tu ruta'}} texto="Esta lección es del acceso completo" precio={textoPrecio(await precioDe(db, u.id))} />
       </div>
     );
   }
 
   const [t, historial, simples] = await Promise.all([
     temaDetalle(db, u.id, l.tema.id),
-    historialTutor(db, u.id, l.id),
+    TUTOR_ACTIVO ? historialTutor(db, u.id, l.id) : [],
     db
       .select({enunciado: preguntas.enunciado, opciones: preguntas.opciones, correcta: preguntas.correcta, explicaciones: preguntas.explicaciones, usos: preguntas.usos})
       .from(preguntas)

@@ -7,14 +7,26 @@ import {ajustes, pagos, referidores, referidos, usuarios, type METODOS_PAGO} fro
 import {cambiarPlan, planDe} from './acceso';
 import {registrarComision} from './referidos';
 
-// Pago único de $45 cerrados (decisión del 30 nov: sin IVA aparte ni descuentos, igual por cualquier medio),
-// acceso completo hasta el examen de 2027.
+// Pago único, sin IVA aparte, igual por cualquier medio, con acceso completo hasta el examen de 2027 (decisión del 30 nov):
+// $50 en la página y $45 para quien llegó con el enlace o el código de un vendedor. Así entrar con el vendedor
+// tiene un beneficio real y la venta queda a su nombre.
 // Deuna y transferencia: el docente avisa con su comprobante y el administrador aprueba desde el panel.
 // Tarjeta: Payphone (lib/payphone.ts), que abre todo al instante.
 
-export const PRECIO_CENTAVOS = 4500;
+/** El precio de la página. */
+export const PRECIO_CENTAVOS = 5000;
+/** El precio para el docente que llegó con un vendedor (tiene fila en «referidos»). */
+export const PRECIO_CON_CODIGO_CENTAVOS = 4500;
 export const ACCESO_HASTA = 'el examen de 2027';
-export const precioTexto = () => `$${(PRECIO_CENTAVOS / 100).toFixed(0)}`;
+export const textoPrecio = (centavos: number) => `$${(centavos / 100).toFixed(centavos % 100 ? 2 : 0)}`;
+export const precioTexto = () => textoPrecio(PRECIO_CENTAVOS);
+export const precioConCodigoTexto = () => textoPrecio(PRECIO_CON_CODIGO_CENTAVOS);
+
+/** Lo que paga este docente: el precio con código si llegó con un vendedor, si no el de la página. */
+export async function precioDe(db: Db, usuarioId: string): Promise<number> {
+  const [r] = await db.select({u: referidos.usuarioId}).from(referidos).where(eq(referidos.usuarioId, usuarioId));
+  return r ? PRECIO_CON_CODIGO_CENTAVOS : PRECIO_CENTAVOS;
+}
 
 export type MetodoPago = (typeof METODOS_PAGO)[number];
 export type Pago = typeof pagos.$inferSelect;
@@ -99,7 +111,7 @@ export async function avisarPago(db: Db, usuarioId: string, d: {metodo: string; 
   try {
     const [p] = await db
       .insert(pagos)
-      .values({usuarioId, metodo: d.metodo, monto: PRECIO_CENTAVOS, referencia, archivo: d.archivo ?? null})
+      .values({usuarioId, metodo: d.metodo, monto: await precioDe(db, usuarioId), referencia, archivo: d.archivo ?? null})
       .returning();
     return p;
   } catch (e) {

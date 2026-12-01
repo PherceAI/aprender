@@ -5,7 +5,7 @@ import {sembrar} from '../lib/db/sembrar.ts';
 import {intentos} from '../lib/db/schema.ts';
 import {registrar} from '../lib/usuarios.ts';
 import {cambiarPlan} from '../lib/acceso.ts';
-import {aprobarPago, avisarPago, pagosParaRevisar, rechazarPago} from '../lib/pagos.ts';
+import {aprobarPago, avisarPago, pagosParaRevisar, PRECIO_CENTAVOS, PRECIO_CON_CODIGO_CENTAVOS, rechazarPago} from '../lib/pagos.ts';
 import {activarReferidor, asignarReferido, COMISION_VENDEDORA, marcarPagadas, normalizarCodigo, referidoDe, referidoresParaAdmin, resumenReferidor} from '../lib/referidos.ts';
 import {aceptarInvitacion, crearInvitacion, vendedorDeUsuario} from '../lib/vendedoras.ts';
 
@@ -71,14 +71,17 @@ test('el vendedor gana $10 solo cuando su docente paga, una sola vez, y ve cómo
       ['Rosa Paz', 'activado', false],
     ]
   );
+  const pagosAna = (await pagosParaRevisar(db)).filter((p) => p.usuarioId === ana.id);
+  assert.ok(pagosAna.every((p) => p.monto === PRECIO_CON_CODIGO_CENTAVOS), 'con vendedor paga $45');
   const ana2 = r.docentes.find((d) => d.nombre === 'Ana Ruiz')!;
   assert.deepEqual([ana2.ganado, ana2.pagoEn !== null], [COMISION_VENDEDORA, true], 'cuánto ganó por ella y cuándo pagó');
   assert.equal(r.novedades[0]?.tipo, 'pago');
   assert.equal((await pagosParaRevisar(db)).find((p) => p.usuarioId === ana.id)?.recomendo, 'María Pérez');
 
-  // Ya pagó: no se le puede anotar otro vendedor.
+  // Ya pagó: no se le puede anotar otro vendedor. Sin vendedor pagó el precio de la página.
   const pedro = await docente('Pedro Vera');
   await pagar(pedro.id);
+  assert.equal((await pagosParaRevisar(db)).find((p) => p.usuarioId === pedro.id)?.monto, PRECIO_CENTAVOS);
   assert.equal(await asignarReferido(db, pedro.id, 'MARIA'), 'ya-pago');
 
   // En el panel, primero a quien se le debe. El administrador le paga y queda en cero.

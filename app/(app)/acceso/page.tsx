@@ -5,7 +5,7 @@ import {requerirDocente} from '@/lib/auth/cookies';
 import {getDb} from '@/lib/db';
 import {LECCIONES_GRATIS, planDe} from '@/lib/acceso';
 import {enlaceAcceso} from '@/lib/ficha';
-import {ACCESO_HASTA, datosCobro, precioTexto, ultimoPago} from '@/lib/pagos';
+import {ACCESO_HASTA, datosCobro, PRECIO_CENTAVOS, PRECIO_CON_CODIGO_CENTAVOS, precioConCodigoTexto, precioTexto, textoPrecio, ultimoPago} from '@/lib/pagos';
 import {CAJITA_CSS, CAJITA_JS, configPayphone, datosCajita} from '@/lib/payphone';
 import {AvisoPago} from './aviso-pago';
 import {CajitaPayphone} from './cajita-payphone';
@@ -22,7 +22,7 @@ const INCLUYE = [
   'Todas las lecciones de tu especialidad y de conocimientos generales',
   'La prueba de cada tema, para dejarlo dominado',
   'Simulacros con el tiempo y los formatos del examen',
-  'Repaso de lo que fallas y tutor con IA',
+  'Repaso de lo que fallas, a los 1, 3, 7, 14 y 30 días',
 ];
 
 export default async function Acceso() {
@@ -30,6 +30,8 @@ export default async function Acceso() {
   const db = await getDb();
   const [plan, pago, cobro, recomendo] = await Promise.all([planDe(db, u.id), ultimoPago(db, u.id), datosCobro(db), referidoDe(db, u.id)]);
   const whatsapp = enlaceAcceso();
+  // $45 si llegó con un vendedor (lib/pagos.ts, precioDe), $50 si no.
+  const precio = recomendo ? PRECIO_CON_CODIGO_CENTAVOS : PRECIO_CENTAVOS;
 
   if (plan === 'completo') {
     // Ya pagó: le dio valor a Pragma. Si todavía no vende, se le invita al equipo; si ya vende, va a su panel.
@@ -69,8 +71,13 @@ export default async function Acceso() {
         <h1 className="text-[28px] font-semibold tracking-[-0.03em] sm:text-[34px]">Acceso completo</h1>
         <p className="mt-1 text-[15.5px] text-white">Hoy tienes el diagnóstico, {LECCIONES_GRATIS} lecciones a tu elección y un simulacro. Con un solo pago se abre todo.</p>
         <div className="mt-5 flex flex-wrap items-end gap-x-4 gap-y-1">
-          <p className="num text-[52px] leading-none font-semibold tracking-[-0.04em]">{precioTexto()}</p>
-          <p className="pb-1.5 text-[15px] font-medium text-white">Pago único. Acceso hasta {ACCESO_HASTA}.</p>
+          <p className="flex items-baseline gap-3">
+            <span className="num text-[52px] leading-none font-semibold tracking-[-0.04em]">{textoPrecio(precio)}</span>
+            {recomendo && <s className="num text-[22px] font-medium text-white/75">{precioTexto()}</s>}
+          </p>
+          <p className="pb-1.5 text-[15px] font-medium text-white">
+            {recomendo ? `Con el código de ${recomendo.nombre}. ` : ''}Pago único. Acceso hasta {ACCESO_HASTA}.
+          </p>
         </div>
         <ul className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-2.5 sm:grid-cols-2">
           {INCLUYE.map((x) => (
@@ -84,13 +91,23 @@ export default async function Acceso() {
         </ul>
       </section>
 
+      {!recomendo && (
+        <section className="card flex flex-col gap-1 border-accent/40 p-5 sm:p-6">
+          <h2 className="text-[16px] font-semibold text-ink">¿Te inscribió alguien del equipo Pragma?</h2>
+          <p className="text-[14.5px] text-ink-2">
+            Escribe su código antes de pagar y pagas <b className="num font-semibold text-ink">{precioConCodigoTexto()}</b> en vez de <span className="num">{precioTexto()}</span>.
+          </p>
+          <CodigoReferido />
+        </section>
+      )}
+
       {payphone && (
         <section className="card p-5 sm:p-6">
           <h2 className="flex items-center gap-2 text-[18px] font-semibold text-ink">
             <CreditCard size={19} className="text-accent" /> Paga con tarjeta
           </h2>
           <p className="mt-1 text-[15px] text-ink-2">Débito o crédito, con el pago seguro de Payphone. Se abre todo al instante.</p>
-          <CajitaPayphone datos={datosCajita(u.id, payphone)} js={CAJITA_JS} css={CAJITA_CSS} precio={precioTexto()} />
+          <CajitaPayphone datos={datosCajita(u.id, payphone, precio)} js={CAJITA_JS} css={CAJITA_CSS} precio={textoPrecio(precio)} />
         </section>
       )}
 
@@ -128,7 +145,7 @@ export default async function Acceso() {
           ) : (
             <>
               {payphone && <p className="mt-2 text-[15px] font-semibold text-ink-2">¿Prefieres Deuna o transferencia?</p>}
-              <h2 className="mt-1 text-[20px] font-semibold tracking-[-0.02em] text-ink">1. Paga {precioTexto()} por uno de estos medios</h2>
+              <h2 className="mt-1 text-[20px] font-semibold tracking-[-0.02em] text-ink">1. Paga {textoPrecio(precio)} por uno de estos medios</h2>
               <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
                 {hayDeuna && (
                   <section className="card flex flex-col p-5 sm:p-6">
@@ -167,16 +184,10 @@ export default async function Acceso() {
         </>
       )}
 
-      {recomendo ? (
+      {recomendo && (
         <p className="flex items-center gap-2 px-1 text-[14.5px] text-ink-2">
-          <UserCheck size={17} className="shrink-0 text-ok" /> Te inscribió {recomendo.nombre}, del equipo Pragma.
+          <UserCheck size={17} className="shrink-0 text-ok" /> Te inscribió {recomendo.nombre}, del equipo Pragma: por eso pagas {textoPrecio(precio)}.
         </p>
-      ) : (
-        <section className="card p-5 sm:p-6">
-          <h2 className="text-[16px] font-semibold text-ink">¿Te inscribió alguien del equipo Pragma?</h2>
-          <p className="mt-1 text-[14.5px] text-ink-2">Escribe su código antes de pagar para que la venta quede a su nombre. Tu precio no cambia.</p>
-          <CodigoReferido />
-        </section>
       )}
     </div>
   );

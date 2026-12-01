@@ -1,4 +1,5 @@
 import {and, asc, count, desc, eq, gte} from 'drizzle-orm';
+import {TUTOR_ACTIVO} from './tutor-activo';
 import type {Seccion} from '../contenido/tipos';
 import type {Db} from './db';
 import {preguntas, temas, tutorMensajes} from './db/schema';
@@ -15,8 +16,9 @@ const HISTORIAL = 10;
 export type Mensaje = {rol: 'docente' | 'tutor'; texto: string};
 export type Llamador = (sistema: string, mensajes: Mensaje[]) => Promise<string>;
 
+/** Encendido con el interruptor (lib/tutor-activo.ts) y con GEMINI_API_KEY. Apagado, nunca se llama a Gemini. */
 export function tutorDisponible(): boolean {
-  return Boolean(process.env.GEMINI_API_KEY);
+  return TUTOR_ACTIVO && Boolean(process.env.GEMINI_API_KEY);
 }
 
 /** Llamada a Gemini por su API REST. El modelo se puede cambiar con GEMINI_MODEL. */

@@ -4,7 +4,7 @@ import type {Db} from './db';
 import {pagos} from './db/schema';
 import {cambiarPlan, planDe} from './acceso';
 import {registrarComision} from './referidos';
-import {ACCESO_HASTA, PRECIO_CENTAVOS} from './pagos';
+import {ACCESO_HASTA, PRECIO_CENTAVOS, precioDe} from './pagos';
 
 // Pago con tarjeta por la Cajita de Pagos de Payphone (docs.payphone.app/cajita-de-pagos).
 // 1. La página de acceso muestra la Cajita con el token y el storeId de la app WEB de Payphone.
@@ -25,7 +25,7 @@ export function configPayphone(env: Record<string, string | undefined> = process
   return token && storeId ? {token, storeId} : null;
 }
 
-/** El precio en centavos como lo pide Payphone. Son $45 cerrados, sin IVA aparte: todo va como monto sin impuesto. */
+/** El precio en centavos como lo pide Payphone. Sin IVA aparte: todo va como monto sin impuesto. */
 export function montosPayphone(total = PRECIO_CENTAVOS) {
   return {amount: total, amountWithoutTax: total};
 }
@@ -35,13 +35,13 @@ export function nuevoClientTransactionId(usuarioId: string): string {
   return `${usuarioId}-${Date.now().toString(36)}${randomBytes(2).toString('hex')}`;
 }
 
-/** Lo que la página de acceso le pasa a la Cajita. */
-export function datosCajita(usuarioId: string, cfg: ConfigPayphone) {
+/** Lo que la página de acceso le pasa a la Cajita, con el precio de este docente (precioDe: $45 con vendedor, $50 sin). */
+export function datosCajita(usuarioId: string, cfg: ConfigPayphone, total: number = PRECIO_CENTAVOS) {
   return {
     token: cfg.token,
     storeId: cfg.storeId,
     clientTransactionId: nuevoClientTransactionId(usuarioId),
-    ...montosPayphone(),
+    ...montosPayphone(total),
     currency: 'USD',
     reference: `Pragma: acceso completo hasta ${ACCESO_HASTA}`.slice(0, 100),
     lang: 'es',
@@ -99,14 +99,16 @@ export async function confirmarPagoTarjeta(
   if (r.statusCode !== 3 || r.transactionStatus !== 'Approved') {
     return {estado: 'error', mensaje: r.message ? `Payphone respondió: ${r.message}` : 'Payphone no confirmó el pago.'};
   }
-  if (r.amount !== PRECIO_CENTAVOS) return {estado: 'error', mensaje: 'El monto del pago no coincide. Escríbenos por WhatsApp.'};
+  // Vale su precio (con o sin vendedor) o el de la página: si pagó $50 y después escribió el código, igual se le abre.
+  const esperado = await precioDe(db, usuarioId);
+  if (r.amount !== esperado && r.amount !== PRECIO_CENTAVOS) return {estado: 'error', mensaje: 'El monto del pago no coincide. Escríbenos por WhatsApp.'};
   if (r.clientTransactionId && r.clientTransactionId !== clientTxId) return {estado: 'error', mensaje: 'Este pago no corresponde a tu cuenta.'};
 
   let pagoId: number;
   try {
     const [nuevo] = await db
       .insert(pagos)
-      .values({usuarioId, metodo: 'tarjeta', monto: PRECIO_CENTAVOS, estado: 'aprobado', referencia, creado: ahora, revisado: ahora})
+      .values({usuarioId, metodo: 'tarjeta', monto: r.amount === esperado ? esperado : PRECIO_CENTAVOS, estado: 'aprobado', referencia, creado: ahora, revisado: ahora})
       .returning({id: pagos.id});
     pagoId = nuevo!.id;
   } catch {

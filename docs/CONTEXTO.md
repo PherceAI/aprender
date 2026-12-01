@@ -18,11 +18,11 @@ Lee esto antes de trabajar. Después lee `CLAUDE.md`, `VISION.md`, `PRODUCT.md`,
 - **Coolify:** panel.automationpherce.cloud, proyecto «Ruta Docente», app `awqesizwrfjoonek78fkjgwo`.
   - Para desplegar: push a `main` y luego `source ~/.coolify-api.sh; api POST /deploy -d '{"uuid":"awqesizwrfjoonek78fkjgwo"}'`.
 - **Secretos:** la clave de Gemini y las contraseñas viven solo en las variables de Coolify y en `data-local/` (ignorado por git). Nunca van al chat ni al repo.
-- **Local:** `npm run dev` en el puerto 3200. Pruebas: `npm test`; hoy pasan 115. Prueba de carga: `npm run carga` (ver `docs/prueba-de-carga.md`).
-- **Stack:** Next.js 15, Drizzle, Postgres (PGlite en local), Tailwind v4 y Gemini (`gemini-3.8-flash`) para el tutor.
+- **Local:** `npm run dev` en el puerto 3200. Pruebas: `npm test`; hoy pasan 116. Prueba de carga: `npm run carga` (ver `docs/prueba-de-carga.md`).
+- **Stack:** Next.js 15, Drizzle, Postgres (PGlite en local), Tailwind v4. El tutor con Gemini (`gemini-3.8-flash`) está apagado desde el 30 nov (`TUTOR_ACTIVO` en lib/tutor-activo.ts).
 
 ## Cómo funciona la plataforma
-1. **Entrada:** la landing lleva a registrarse gratis, con correo o con Google. La app instalada entra por `/entrar`, que manda a cada rol a su pantalla (docente → /inicio, admin → /admin, vendedora → /ventas). La cuenta gratis trae el diagnóstico y 3 lecciones que el docente elige de cualquier tema (tabla `lecciones_elegidas`). Con el pago no hay ningún orden obligatorio: todo tema abierto se estudia libremente. Lo demás se desbloquea con el **pago único de $45 cerrados** (sin IVA aparte ni descuentos): Deuna o transferencia (el admin aprueba el comprobante en Panel → Pagos) o tarjeta con Payphone (`lib/acceso.ts`, `lib/pagos.ts`, `lib/payphone.ts`).
+1. **Entrada:** la landing lleva a registrarse gratis, con correo o con Google. La app instalada entra por `/entrar`, que manda a cada rol a su pantalla (docente → /inicio, admin → /admin, vendedora → /ventas). La cuenta gratis trae el diagnóstico y 3 lecciones que el docente elige de cualquier tema (tabla `lecciones_elegidas`). Con el pago no hay ningún orden obligatorio: todo tema abierto se estudia libremente. Lo demás se desbloquea con el **pago único: $50 en la página o $45 si llegó con un vendedor** (sin IVA aparte; `precioDe` en lib/pagos.ts): Deuna o transferencia (el admin aprueba el comprobante en Panel → Pagos) o tarjeta con Payphone (`lib/acceso.ts`, `lib/pagos.ts`, `lib/payphone.ts`).
 2. **Diagnóstico:** el docente elige su especialidad (su curso) y hace un diagnóstico con al menos una pregunta por tema: 40 en Ciencias Naturales (31 temas) y 47 en EGB (44 temas). Al final ve un informe tema por tema.
 3. **Inicio:** muestra un solo «siguiente paso», «Tu meta de hoy», los pasos del método y la actividad de la semana.
 4. **Cada tema:**
@@ -30,7 +30,7 @@ Lee esto antes de trabajar. Después lee `CLAUDE.md`, `VISION.md`, `PRODUCT.md`,
    - práctica;
    - prueba del tema: con 80 % queda dominado.
 5. **Retroalimentación:**
-   - inmediata en cada pregunta;
+   - inmediata en cada pregunta, con la explicación escrita de cada opción (sin tutor de IA: está apagado);
    - «Tu avance» (nivel antes y después) en cada resultado;
    - **Repaso** espaciado: lo fallado vuelve a 1, 3, 7, 14 y 30 días;
    - **Mi progreso**, con su evolución diaria.
