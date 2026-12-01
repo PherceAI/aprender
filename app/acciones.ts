@@ -5,7 +5,7 @@ import {redirect} from 'next/navigation';
 import {cookies, headers} from 'next/headers';
 import {cerrarSesion, iniciarSesion, requerirAdmin, requerirUsuario} from '@/lib/auth/cookies';
 import {bloqueado, limpiarFallos, registrarFallo} from '@/lib/auth/clave';
-import {INICIO_DE} from '@/lib/auth/sesion';
+import {firmarToken, INICIO_DE, leerToken} from '@/lib/auth/sesion';
 import {getDb} from '@/lib/db';
 import {completarLeccion, guardarNota} from '@/lib/curso';
 import {saltarTema} from '@/lib/dominio';
@@ -15,10 +15,13 @@ import {elegirEspecialidad, ingresar, registrar} from '@/lib/usuarios';
 import {cambiarPlan, elegirLeccion, type Plan} from '@/lib/acceso';
 import {aprobarPago, avisarPago, ErrorPago, guardarArchivo, guardarDatosCobro, rechazarPago} from '@/lib/pagos';
 import {crearDocente} from '@/lib/admin';
-import {activarReferidor, asignarReferido, ErrorReferido, guardarCobro, marcarPagadas} from '@/lib/referidos';
+import {activarReferidor, asignarReferido, ErrorReferido, guardarCobro, marcarPagadas, marcarPanelVisto} from '@/lib/referidos';
 import {aplicarReferidoGuardado, enlaceInvitacion, whatsAppInvitacion} from '@/lib/referido-web';
 import {aceptarInvitacion, anularInvitacion, crearInvitacion, guardarDatosVendedor, unirInvitacion, vendedorDeUsuario} from '@/lib/vendedoras';
 import {quitarVideo} from '@/lib/videos';
+import {COOKIE_VUELTA, demoDeVendedor, reiniciarDemo} from '@/lib/demo';
+import {referidores} from '@/lib/db/schema';
+import {eq} from 'drizzle-orm';
 import {borrarComentario, puedeComentar, comentariosDeRuta, COOKIE_REVISION, crearComentario, ErrorRevision, marcarResuelto, type Comentario, type NuevoComentario} from '@/lib/revision';
 
 // Las acciones que llaman las pantallas. La lógica vive en lib/ (parte 2, con pruebas).
@@ -371,4 +374,59 @@ export async function accionAnularInvitacion(token: string) {
   await requerirAdmin();
   await anularInvitacion(await getDb(), token);
   revalidatePath('/admin/vendedores');
+}
+
+// ── Demo del vendedor (lib/demo.ts) ──
+
+/** El vendedor pasa a su cuenta demo para mostrar Pragma; una cookie firmada guarda su sesión para volver. */
+export async function accionAbrirDemo() {
+  const u = await requerirUsuario();
+  const db = await getDb();
+  const v = await vendedorDeUsuario(db, u.id);
+  if (!v) redirect(INICIO_DE[u.rol]);
+  const demo = await demoDeVendedor(db, v);
+  (await cookies()).set(COOKIE_VUELTA, firmarToken({uid: u.id, rol: u.rol}), {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+    maxAge: 30 * 86400,
+  });
+  await iniciarSesion({uid: demo.id, rol: 'docente'});
+  redirect('/inicio');
+}
+
+/** Desde la franja de la demo: vuelve a la cuenta del vendedor dueño de esta demo. */
+export async function accionSalirDemo() {
+  const u = await requerirUsuario();
+  if (u.demoDe === null) redirect(INICIO_DE[u.rol]);
+  const db = await getDb();
+  const jar = await cookies();
+  const vuelta = leerToken(jar.get(COOKIE_VUELTA)?.value);
+  const [dueno] = await db.select({usuarioId: referidores.usuarioId}).from(referidores).where(eq(referidores.id, u.demoDe));
+  jar.delete(COOKIE_VUELTA);
+  if (!vuelta || !dueno || dueno.usuarioId !== vuelta.uid) {
+    await cerrarSesion();
+    redirect('/ingresar');
+  }
+  await iniciarSesion(vuelta);
+  redirect('/ventas');
+}
+
+/** Borra la demo con su avance: la próxima vez empieza de cero. */
+export async function accionReiniciarDemo() {
+  const u = await requerirUsuario();
+  const db = await getDb();
+  const v = await vendedorDeUsuario(db, u.id);
+  if (!v) return;
+  await reiniciarDemo(db, v.id);
+  revalidatePath('/ventas');
+}
+
+/** El panel ya se mostró: lo que pase desde ahora será lo nuevo de la próxima visita. */
+export async function accionPanelVisto() {
+  const u = await requerirUsuario();
+  const db = await getDb();
+  const v = await vendedorDeUsuario(db, u.id);
+  if (v) await marcarPanelVisto(db, v.id);
 }

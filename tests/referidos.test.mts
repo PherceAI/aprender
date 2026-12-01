@@ -47,8 +47,9 @@ test('el vendedor gana $10 solo cuando su docente paga, una sola vez, y ve cómo
 
   // Registrarse no da comisión: solo pagar.
   let r = await resumenReferidor(db, v.id);
-  assert.deepEqual(r.cifras, {registrados: 3, pagaron: 0, ganado: 0, pagado: 0, porPagar: 0});
-  assert.ok(r.docentes.every((d) => d.estado === 'sin-pagar' && !d.diagnostico));
+  assert.deepEqual(r.cifras, {registrados: 3, pagaron: 0, ganado: 0, pagado: 0, porPagar: 0, ultimoPago: null});
+  assert.ok(r.docentes.every((d) => d.estado === 'sin-pagar' && d.diagnosticoEn === null && d.ganado === 0));
+  assert.deepEqual(r.novedades.map((n) => n.tipo), ['registro', 'registro', 'registro']);
 
   // Un pago rechazado tampoco. Mientras está en revisión, el vendedor lo ve así.
   const rechazado = await avisarPago(db, ana.id, {metodo: 'deuna', referencia: 'mal'});
@@ -61,15 +62,18 @@ test('el vendedor gana $10 solo cuando su docente paga, una sola vez, y ve cómo
   await pagar(ana.id);
   await cambiarPlan(db, rosa.id, 'completo');
   r = await resumenReferidor(db, v.id);
-  assert.deepEqual(r.cifras, {registrados: 3, pagaron: 1, ganado: COMISION_VENDEDORA, pagado: 0, porPagar: COMISION_VENDEDORA});
+  assert.deepEqual(r.cifras, {registrados: 3, pagaron: 1, ganado: COMISION_VENDEDORA, pagado: 0, porPagar: COMISION_VENDEDORA, ultimoPago: null});
   assert.deepEqual(
-    r.docentes.map((d) => [d.nombre, d.estado, d.diagnostico]).sort(),
+    r.docentes.map((d) => [d.nombre, d.estado, d.diagnosticoEn !== null]).sort(),
     [
       ['Ana Ruiz', 'pago', true],
       ['Luis Mora', 'sin-pagar', false],
       ['Rosa Paz', 'activado', false],
     ]
   );
+  const ana2 = r.docentes.find((d) => d.nombre === 'Ana Ruiz')!;
+  assert.deepEqual([ana2.ganado, ana2.pagoEn !== null], [COMISION_VENDEDORA, true], 'cuánto ganó por ella y cuándo pagó');
+  assert.equal(r.novedades[0]?.tipo, 'pago');
   assert.equal((await pagosParaRevisar(db)).find((p) => p.usuarioId === ana.id)?.recomendo, 'María Pérez');
 
   // Ya pagó: no se le puede anotar otro vendedor.
@@ -87,7 +91,9 @@ test('el vendedor gana $10 solo cuando su docente paga, una sola vez, y ve cómo
   );
   assert.equal(await marcarPagadas(db, v.id), COMISION_VENDEDORA);
   assert.equal(await marcarPagadas(db, v.id), 0);
-  assert.deepEqual((await resumenReferidor(db, v.id)).cifras, {registrados: 3, pagaron: 1, ganado: COMISION_VENDEDORA, pagado: COMISION_VENDEDORA, porPagar: 0});
+  const final = (await resumenReferidor(db, v.id)).cifras;
+  assert.deepEqual({...final, ultimoPago: null}, {registrados: 3, pagaron: 1, ganado: COMISION_VENDEDORA, pagado: COMISION_VENDEDORA, porPagar: 0, ultimoPago: null});
+  assert.ok(final.ultimoPago instanceof Date, 'se ve cuándo se le pagó');
 });
 
 test('un enlace pausado ya no anota docentes, y un código que no existe tampoco', async () => {

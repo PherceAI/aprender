@@ -50,9 +50,9 @@ export default async function Acceso() {
               <span className="text-[14px] text-ink-2">Tu enlace, tus docentes y tu saldo.</span>
             </span>
           </Link>
-        ) : (
+        ) : u.demoDe === null ? (
           <AvisoEquipo />
-        )}
+        ) : null}
       </div>
     );
   }

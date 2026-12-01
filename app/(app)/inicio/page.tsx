@@ -239,7 +239,7 @@ export default async function Inicio() {
         </div>
       </div>
       {/* Ya pagó y todavía no vende: se le invita al equipo de ventas. */}
-      {plan === 'completo' && !vendedor && <AvisoEquipo />}
+      {plan === 'completo' && !vendedor && u.demoDe === null && <AvisoEquipo />}
     </div>
   );
 }

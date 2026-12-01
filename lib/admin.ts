@@ -1,4 +1,4 @@
-import {and, asc, count, countDistinct, desc, eq, gte, isNotNull, sql} from 'drizzle-orm';
+import {and, asc, count, countDistinct, desc, eq, gte, isNotNull, isNull, sql} from 'drizzle-orm';
 import type {Db} from './db';
 import {especialidades, intentos, preguntas, progresoLecciones, respuestas, temas, unidades, usuarios} from './db/schema';
 import {preparacion} from './dominio';
@@ -6,15 +6,18 @@ import {crearUsuario, elegirEspecialidad} from './usuarios';
 import {hashClave} from './auth/clave';
 
 // Panel de administración: cómo van los docentes, qué temas cuestan más, cuentas y contenido.
+// Las cuentas demo de los vendedores (usuarios.demoDe, lib/demo.ts) no cuentan en nada de esto.
+
+const real = isNull(usuarios.demoDe);
 
 export async function resumenAdmin(db: Db, ahora: Date = new Date()) {
   const hace7 = new Date(ahora.getTime() - 7 * 86400_000);
   const [[docentes], [activos], [diagnosticos], [simulacros], [respondidas]] = await Promise.all([
-    db.select({n: count()}).from(usuarios).where(eq(usuarios.rol, 'docente')),
-    db.select({n: countDistinct(respuestas.usuarioId)}).from(respuestas).where(gte(respuestas.creado, hace7)),
-    db.select({n: count()}).from(intentos).where(and(eq(intentos.tipo, 'diagnostico'), isNotNull(intentos.terminado))),
-    db.select({n: count()}).from(intentos).where(and(eq(intentos.tipo, 'simulacro'), isNotNull(intentos.terminado))),
-    db.select({n: count()}).from(respuestas),
+    db.select({n: count()}).from(usuarios).where(and(eq(usuarios.rol, 'docente'), real)),
+    db.select({n: countDistinct(respuestas.usuarioId)}).from(respuestas).innerJoin(usuarios, eq(usuarios.id, respuestas.usuarioId)).where(and(gte(respuestas.creado, hace7), real)),
+    db.select({n: count()}).from(intentos).innerJoin(usuarios, eq(usuarios.id, intentos.usuarioId)).where(and(eq(intentos.tipo, 'diagnostico'), isNotNull(intentos.terminado), real)),
+    db.select({n: count()}).from(intentos).innerJoin(usuarios, eq(usuarios.id, intentos.usuarioId)).where(and(eq(intentos.tipo, 'simulacro'), isNotNull(intentos.terminado), real)),
+    db.select({n: count()}).from(respuestas).innerJoin(usuarios, eq(usuarios.id, respuestas.usuarioId)).where(real),
   ]);
   const porTema = await db
     .select({
@@ -28,6 +31,8 @@ export async function resumenAdmin(db: Db, ahora: Date = new Date()) {
     .innerJoin(preguntas, eq(preguntas.id, respuestas.preguntaId))
     .innerJoin(temas, eq(temas.id, preguntas.temaId))
     .innerJoin(unidades, eq(unidades.id, temas.unidadId))
+    .innerJoin(usuarios, eq(usuarios.id, respuestas.usuarioId))
+    .where(real)
     .groupBy(temas.id, temas.nombre, unidades.nombre);
   const masFallados = porTema
     .filter((t) => t.total >= 3)
@@ -58,7 +63,7 @@ export async function docentesConAvance(db: Db) {
     })
     .from(usuarios)
     .leftJoin(especialidades, eq(especialidades.id, usuarios.especialidadId))
-    .where(eq(usuarios.rol, 'docente'))
+    .where(and(eq(usuarios.rol, 'docente'), real))
     .orderBy(desc(usuarios.creado));
   const lecciones = await db.select({uid: progresoLecciones.usuarioId, n: count()}).from(progresoLecciones).groupBy(progresoLecciones.usuarioId);
   const diag = await db

@@ -18,7 +18,7 @@ Lee esto antes de trabajar. Después lee `CLAUDE.md`, `VISION.md`, `PRODUCT.md`,
 - **Coolify:** panel.automationpherce.cloud, proyecto «Ruta Docente», app `awqesizwrfjoonek78fkjgwo`.
   - Para desplegar: push a `main` y luego `source ~/.coolify-api.sh; api POST /deploy -d '{"uuid":"awqesizwrfjoonek78fkjgwo"}'`.
 - **Secretos:** la clave de Gemini y las contraseñas viven solo en las variables de Coolify y en `data-local/` (ignorado por git). Nunca van al chat ni al repo.
-- **Local:** `npm run dev` en el puerto 3200. Pruebas: `npm test`; hoy pasan 113. Prueba de carga: `npm run carga` (ver `docs/prueba-de-carga.md`).
+- **Local:** `npm run dev` en el puerto 3200. Pruebas: `npm test`; hoy pasan 115. Prueba de carga: `npm run carga` (ver `docs/prueba-de-carga.md`).
 - **Stack:** Next.js 15, Drizzle, Postgres (PGlite en local), Tailwind v4 y Gemini (`gemini-3.8-flash`) para el tutor.
 
 ## Cómo funciona la plataforma
@@ -38,7 +38,7 @@ Lee esto antes de trabajar. Después lee `CLAUDE.md`, `VISION.md`, `PRODUCT.md`,
 7. **Ficha oficial:** un PDF por curso (`public/ficha-tecnica-ccnn.pdf`, `public/ficha-tecnica-egb.pdf`) y cada tema enlaza a su página exacta (`lib/ficha.ts`).
 8. **App instalable (PWA):** service worker (`public/sw.js`, no guarda íconos ni manifiesto), página sin conexión y el botón «Instalar la app». Íconos de `scripts/iconos.py` con versión en el nombre.
 
-10. **Equipo de ventas:** ver CLAUDE.md. Solo los vendedores ganan ($10 por docente que paga). «Trabaja con nosotros» (/equipo) lleva a pedir entrar por WhatsApp; Panel → Vendedores manda la invitación; el panel está en /ventas (cuenta de ventas o la misma del docente).
+10. **Equipo de ventas:** ver CLAUDE.md. Solo los vendedores ganan ($10 por docente que paga). «Trabaja con nosotros» (/equipo) lleva a pedir entrar por WhatsApp; Panel → Vendedores manda la invitación; el panel está en /ventas (cuenta de ventas o la misma del docente), con su saldo, sus docentes con fechas, la demo (lib/demo.ts) y la presentación de 8 láminas en PDF (/presentacion).
 11. **Prueba de carga (30 nov):** 300 docentes simultáneos sin errores (`npm run carga`, `docs/prueba-de-carga.md`).
 
 9. **Modo revisión (temporal, antes del lanzamiento):**

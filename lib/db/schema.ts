@@ -1,5 +1,6 @@
 import {sql} from 'drizzle-orm';
 import {
+  type AnyPgColumn,
   boolean,
   date,
   index,
@@ -134,8 +135,10 @@ export const usuarios = pgTable(
     especialidadId: text().references(() => especialidades.id),
     creado: timestamp({withTimezone: true}).notNull().defaultNow(),
     ultimoIngreso: timestamp({withTimezone: true}),
+    /** Cuenta demo de un vendedor (lib/demo.ts): la usa para mostrar Pragma en las escuelas. No cuenta en las cifras. */
+    demoDe: integer().references((): AnyPgColumn => referidores.id, {onDelete: 'cascade'}),
   },
-  (t) => [uniqueIndex('usuarios_correo_unico').on(sql`lower(${t.correo})`)]
+  (t) => [uniqueIndex('usuarios_correo_unico').on(sql`lower(${t.correo})`), uniqueIndex('usuarios_demo_unico').on(t.demoDe)]
 );
 
 export const TIPOS_INTENTO = ['diagnostico', 'diagnostico-tema', 'practica', 'prueba-tema', 'repaso', 'simulacro'] as const;
@@ -391,6 +394,8 @@ export const referidores = pgTable(
     cobro: text().notNull().default(''),
     /** Apagado: su enlace deja de anotar docentes nuevos (lo ya ganado se le paga igual). */
     activo: boolean().notNull().default(true),
+    /** Última vez que abrió su panel: lo que pasó después se le marca como nuevo. */
+    vistoPanel: timestamp({withTimezone: true}),
     creado: timestamp({withTimezone: true}).notNull().defaultNow(),
   },
   (t) => [uniqueIndex('referidores_codigo_unico').on(t.codigo), uniqueIndex('referidores_usuario_unico').on(t.usuarioId)]

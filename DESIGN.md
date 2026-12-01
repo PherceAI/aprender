@@ -51,3 +51,10 @@ Un momento con autor: la revelación del mapa de dominio tras el diagnóstico (b
   - opciones de 64 px con la letra en un cuadro;
   - el dibujo en una tarjeta grande a la izquierda;
   - abajo, «Consejo» y «Comprobar».
+
+## Panel de ventas y presentación (30 nov)
+
+- **Panel /ventas (opción A, elegida por el dueño entre tres bocetos):** primero el saldo en una tarjeta héroe naranja con la marca de agua; al lado (abajo en el teléfono) «Para tu visita» con tres acciones (demo, QR en pantalla completa, presentación); «Lo último» con lo nuevo resaltado en naranja suave; la lista de docentes pasa de filas a tabla según el ancho de su tarjeta (consulta de contenedor), con el avance en tres paradas (registro, diagnóstico, pago).
+- **Franja de la demo:** azul marino arriba de todo, con «Volver a mis ventas» en blanco.
+- **Presentación (/presentacion):** láminas 16:9 en el mundo de la portada, alternando azul marino y blanco, con la foto de la docente sobre el círculo naranja en la portada. Medidas en em sobre una base que escala con el ancho (globals.css, `.lamina`): márgenes de 5em a los lados y 4em arriba y abajo, logo arriba, pie con el vendedor y el número, y el cuerpo centrado en el alto que queda. Se imprime una lámina por hoja para guardarla en PDF.
+

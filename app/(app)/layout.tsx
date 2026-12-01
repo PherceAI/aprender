@@ -15,6 +15,7 @@ import {Marca} from '@/components/ui';
 import {NavInferior, type ItemNav} from '@/components/nav';
 import {BarraLateral, type ItemBarra} from '@/components/barra-lateral';
 import {BotonWhatsApp} from '@/components/whatsapp';
+import {FranjaDemo} from '@/components/franja-demo';
 
 // El cascarón de la plataforma: barra lateral plegable en computadora y barra inferior en el teléfono.
 // El docente estudia (y, si es del equipo de ventas, tiene «Mis ventas»); el administrador ve su panel;
@@ -72,6 +73,7 @@ export default async function LayoutApp({children}: {children: React.ReactNode})
       />
 
       <div className="min-w-0 transition-[padding] duration-200 lg:pl-[var(--barra)]">
+        {u.demoDe !== null && <FranjaDemo />}
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-line bg-surface/95 px-4 backdrop-blur-md sm:px-6 lg:hidden">
           <Link href={inicio} aria-label="Ir al inicio">
             <Marca grande />

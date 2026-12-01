@@ -76,8 +76,8 @@ export async function crearVendedor(db: Db, d: {nombre: string; usuarioId: strin
 export async function asignarReferido(db: Db, usuarioId: string, codigo: string, ahora: Date = new Date()): Promise<ResultadoAsignar> {
   const r = await referidorPorCodigo(db, codigo);
   if (!r || !r.activo || r.usuarioId === usuarioId) return 'invalido';
-  const [u] = await db.select({rol: usuarios.rol, plan: usuarios.plan}).from(usuarios).where(eq(usuarios.id, usuarioId));
-  if (!u || u.rol !== 'docente') return 'invalido';
+  const [u] = await db.select({rol: usuarios.rol, plan: usuarios.plan, demoDe: usuarios.demoDe}).from(usuarios).where(eq(usuarios.id, usuarioId));
+  if (!u || u.rol !== 'docente' || u.demoDe !== null) return 'invalido';
   const [previo] = await db.select({referidorId: referidos.referidorId}).from(referidos).where(eq(referidos.usuarioId, usuarioId));
   if (previo) return previo.referidorId === r.id ? 'ok' : 'ya-tiene';
   if (u.plan === 'completo') return 'ya-pago';
@@ -127,7 +127,7 @@ export async function marcarPagadas(db: Db, referidorId: number, ahora: Date = n
 
 // ── Cifras ──
 
-export type Cifras = {registrados: number; pagaron: number; ganado: number; pagado: number; porPagar: number};
+export type Cifras = {registrados: number; pagaron: number; ganado: number; pagado: number; porPagar: number; ultimoPago: Date | null};
 
 /**
  * Cómo va cada docente que trajo el vendedor:
@@ -135,9 +135,26 @@ export type Cifras = {registrados: number; pagaron: number; ganado: number; paga
  * activado = Pragma le abrió el acceso a mano (sin comisión); sin-pagar = solo tiene la cuenta gratis.
  */
 export type EstadoDocente = 'pago' | 'en-revision' | 'activado' | 'sin-pagar';
-export type DocenteTraido = {nombre: string; creado: Date; estado: EstadoDocente; diagnostico: boolean};
+export type DocenteTraido = {
+  nombre: string;
+  /** Cuándo se registró con el enlace o el código. */
+  creado: Date;
+  /** Lo más reciente entre registrarse, iniciar sesión y empezar una práctica, un diagnóstico o un simulacro. */
+  ultimaActividad: Date;
+  diagnosticoEn: Date | null;
+  estado: EstadoDocente;
+  /** Cuándo se aprobó su pago (y se anotó la comisión). */
+  pagoEn: Date | null;
+  /** Lo que el vendedor ganó por él, en centavos. */
+  ganado: number;
+  /** Cuándo mandó el comprobante que está en revisión. */
+  revisionDesde: Date | null;
+};
+/** Lo que pasó con sus docentes, lo más reciente primero. «nuevo» si pasó después de su última visita al panel. */
+export type Novedad = {tipo: 'registro' | 'diagnostico' | 'comprobante' | 'pago'; nombre: string; cuando: Date; monto: number; nuevo: boolean};
 
-const SIN_CIFRAS: Cifras = {registrados: 0, pagaron: 0, ganado: 0, pagado: 0, porPagar: 0};
+const SIN_CIFRAS: Cifras = {registrados: 0, pagaron: 0, ganado: 0, pagado: 0, porPagar: 0, ultimoPago: null};
+const comoFecha = (v: unknown): Date | null => (v === null || v === undefined ? null : new Date(v as string));
 
 async function cifrasDe(db: Db, ids: number[]): Promise<Map<number, Cifras>> {
   const mapa = new Map<number, Cifras>();
@@ -154,6 +171,7 @@ async function cifrasDe(db: Db, ids: number[]): Promise<Map<number, Cifras>> {
         n: sql<number>`count(*)::int`,
         ganado: sql<number>`coalesce(sum(${comisiones.monto}), 0)::int`,
         pagado: sql<number>`coalesce(sum(${comisiones.monto}) filter (where ${comisiones.estado} = 'pagada'), 0)::int`,
+        ultimoPago: sql`max(${comisiones.pagada})`.mapWith(comoFecha),
       })
       .from(comisiones)
       .where(inArray(comisiones.referidorId, ids))
@@ -161,12 +179,19 @@ async function cifrasDe(db: Db, ids: number[]): Promise<Map<number, Cifras>> {
   ]);
   for (const id of ids) mapa.set(id, {...SIN_CIFRAS});
   for (const r of regs) mapa.get(r.id)!.registrados = r.n;
-  for (const c of coms) Object.assign(mapa.get(c.id)!, {pagaron: c.n, ganado: c.ganado, pagado: c.pagado, porPagar: c.ganado - c.pagado});
+  for (const c of coms) Object.assign(mapa.get(c.id)!, {pagaron: c.n, ganado: c.ganado, pagado: c.pagado, porPagar: c.ganado - c.pagado, ultimoPago: c.ultimoPago});
   return mapa;
 }
 
-/** Lo que ve el vendedor en su panel: sus cifras y cada docente que trajo, con su nombre y cómo va. */
-export async function resumenReferidor(db: Db, referidorId: number): Promise<{cifras: Cifras; docentes: DocenteTraido[]}> {
+/**
+ * Lo que ve el vendedor en su panel: sus cifras, cada docente que trajo (nombre, fechas, avance y pago)
+ * y las novedades. Lo ocurrido después de vistoAntes (su visita anterior al panel) se marca como nuevo.
+ */
+export async function resumenReferidor(
+  db: Db,
+  referidorId: number,
+  vistoAntes: Date | null = null
+): Promise<{cifras: Cifras; docentes: DocenteTraido[]; novedades: Novedad[]}> {
   const [mapa, filas] = await Promise.all([
     cifrasDe(db, [referidorId]),
     db
@@ -174,9 +199,11 @@ export async function resumenReferidor(db: Db, referidorId: number): Promise<{ci
         nombre: usuarios.nombre,
         creado: referidos.creado,
         plan: usuarios.plan,
-        comision: comisiones.id,
-        enRevision: sql<boolean>`exists (select 1 from ${pagos} where ${pagos.usuarioId} = ${referidos.usuarioId} and ${pagos.estado} = 'pendiente')`,
-        diagnostico: sql<boolean>`exists (select 1 from ${intentos} where ${intentos.usuarioId} = ${referidos.usuarioId} and ${intentos.tipo} = 'diagnostico' and ${intentos.terminado} is not null)`,
+        pagoEn: comisiones.creada,
+        monto: comisiones.monto,
+        revisionDesde: sql`(select max(${pagos.creado}) from ${pagos} where ${pagos.usuarioId} = ${referidos.usuarioId} and ${pagos.estado} = 'pendiente')`.mapWith(comoFecha),
+        diagnosticoEn: sql`(select min(${intentos.terminado}) from ${intentos} where ${intentos.usuarioId} = ${referidos.usuarioId} and ${intentos.tipo} = 'diagnostico')`.mapWith(comoFecha),
+        ultimaActividad: sql`greatest(${referidos.creado}, ${usuarios.ultimoIngreso}, (select max(${intentos.iniciado}) from ${intentos} where ${intentos.usuarioId} = ${referidos.usuarioId}))`.mapWith(comoFecha),
       })
       .from(referidos)
       .innerJoin(usuarios, eq(usuarios.id, referidos.usuarioId))
@@ -185,15 +212,32 @@ export async function resumenReferidor(db: Db, referidorId: number): Promise<{ci
       .orderBy(desc(referidos.creado))
       .limit(500),
   ]);
-  return {
-    cifras: mapa.get(referidorId) ?? {...SIN_CIFRAS},
-    docentes: filas.map((f) => ({
-      nombre: f.nombre,
-      creado: f.creado,
-      diagnostico: Boolean(f.diagnostico),
-      estado: f.comision !== null ? 'pago' : f.plan === 'completo' ? 'activado' : f.enRevision ? 'en-revision' : 'sin-pagar',
-    })),
-  };
+  const docentes: DocenteTraido[] = filas.map((f) => ({
+    nombre: f.nombre,
+    creado: f.creado,
+    ultimaActividad: f.ultimaActividad ?? f.creado,
+    diagnosticoEn: f.diagnosticoEn,
+    estado: f.pagoEn !== null ? 'pago' : f.plan === 'completo' ? 'activado' : f.revisionDesde ? 'en-revision' : 'sin-pagar',
+    pagoEn: f.pagoEn,
+    ganado: f.monto ?? 0,
+    revisionDesde: f.pagoEn === null && f.plan !== 'completo' ? f.revisionDesde : null,
+  }));
+  const eventos: Omit<Novedad, 'nuevo'>[] = docentes.flatMap((d) => [
+    {tipo: 'registro' as const, nombre: d.nombre, cuando: d.creado, monto: 0},
+    ...(d.diagnosticoEn ? [{tipo: 'diagnostico' as const, nombre: d.nombre, cuando: d.diagnosticoEn, monto: 0}] : []),
+    ...(d.revisionDesde ? [{tipo: 'comprobante' as const, nombre: d.nombre, cuando: d.revisionDesde, monto: 0}] : []),
+    ...(d.pagoEn ? [{tipo: 'pago' as const, nombre: d.nombre, cuando: d.pagoEn, monto: d.ganado}] : []),
+  ]);
+  const novedades = eventos
+    .sort((a, b) => b.cuando.getTime() - a.cuando.getTime())
+    .slice(0, 8)
+    .map((e) => ({...e, nuevo: !vistoAntes || e.cuando > vistoAntes}));
+  return {cifras: mapa.get(referidorId) ?? {...SIN_CIFRAS}, docentes, novedades};
+}
+
+/** El vendedor abrió su panel: lo que pase desde ahora será lo nuevo de su próxima visita. */
+export async function marcarPanelVisto(db: Db, referidorId: number, ahora: Date = new Date()) {
+  await db.update(referidores).set({vistoPanel: ahora}).where(eq(referidores.id, referidorId));
 }
 
 export type ReferidorConCifras = Referidor & Cifras & {correo: string | null; esDocente: boolean};

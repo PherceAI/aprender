@@ -99,6 +99,13 @@
       "when": 1796088591120,
       "tag": "0013_vendedores",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796092435797,
+      "tag": "0014_demo_y_novedades",
+      "breakpoints": true
     }
   ]
 }
