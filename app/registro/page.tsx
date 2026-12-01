@@ -9,7 +9,6 @@ import {BotonGoogle} from '@/components/boton-google';
 import {BotonWhatsApp} from '@/components/whatsapp';
 import {UserCheck} from 'lucide-react';
 import {getDb} from '@/lib/db';
-import {nombreCorto} from '@/lib/referidos';
 import {referidorDeCookie} from '@/lib/referido-web';
 
 export const metadata: Metadata = {title: 'Empieza gratis'};
@@ -28,7 +27,7 @@ export default async function Registro() {
           {invito && (
             <p className="mb-4 inline-flex max-w-full items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1.5 text-[13.5px] font-semibold text-accent-ink">
               <UserCheck size={15} className="shrink-0" />
-              <span className="truncate">Te invitó {invito.tipo === 'docente' ? nombreCorto(invito.nombre) : invito.nombre}</span>
+              <span className="truncate">Te invitó {invito.nombre}</span>
             </p>
           )}
           <h1 className="text-[24px] font-semibold tracking-[-0.035em] text-ink">Empieza gratis</h1>

@@ -5,8 +5,8 @@ import {getDb} from '@/lib/db';
 import {URL_PUBLICA} from '@/lib/revision';
 import {asignarReferido, COOKIE_REF, DIAS_REF, referidorPorCodigo} from '@/lib/referidos';
 
-// El enlace de quien recomienda: /r/MARIA. Recuerda el código 30 días y lleva a crear la cuenta gratis.
-// Si ya tiene sesión (y no ha pagado), se anota la recomendación de una vez.
+// El enlace del vendedor: /r/MARIA. Recuerda el código 30 días y lleva a crear la cuenta gratis.
+// Si ya tiene sesión (y no ha pagado), se anota de una vez qué vendedor lo trajo.
 export async function GET(req: NextRequest, {params}: {params: Promise<{codigo: string}>}) {
   const {codigo} = await params;
   const db = await getDb();

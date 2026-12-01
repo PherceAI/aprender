@@ -6,7 +6,7 @@ import {URL_PUBLICA} from '@/lib/revision';
 import {aplicarReferidoGuardado} from '@/lib/referido-web';
 import {INICIO_DE} from '@/lib/auth/sesion';
 import {ErrorReferido} from '@/lib/referidos';
-import {aceptarInvitacion, COOKIE_INVITACION} from '@/lib/vendedoras';
+import {aceptarInvitacion, COOKIE_INVITACION, unirInvitacion} from '@/lib/vendedoras';
 import {usuarioPorCorreo, usuarioPorId} from '@/lib/usuarios';
 
 // Google vuelve aquí con ?code&state. Se revisa el estado, se crea o encuentra la cuenta y se abre la sesión.
@@ -21,10 +21,16 @@ export async function GET(req: NextRequest) {
   try {
     const perfil = await perfilDeCodigo(q.get('code')!, `${URL_PUBLICA}/api/auth/google/callback`);
     if (invitacion) {
-      // Una vendedora que acepta su invitación con Google. Si ya tenía cuenta de vendedora, solo entra.
+      // Acepta la invitación al equipo de ventas con Google: si ya vendía, solo entra; si ya estudia en Pragma,
+      // las ventas se suman a su cuenta de docente; si no tiene cuenta, se crea la de ventas.
       if (!perfil.verificado) throw new ErrorReferido('Tu correo de Google no está verificado');
       const ya = await usuarioPorCorreo(db, perfil.correo);
-      u = ya?.rol === 'vendedora' ? await usuarioPorId(db, ya.id) : await aceptarInvitacion(db, invitacion, {nombre: perfil.nombre, correo: perfil.correo});
+      u =
+        ya?.rol === 'vendedora'
+          ? await usuarioPorId(db, ya.id)
+          : ya?.rol === 'docente'
+            ? await unirInvitacion(db, invitacion, ya.id)
+            : await aceptarInvitacion(db, invitacion, {nombre: perfil.nombre, correo: perfil.correo});
       if (!u) throw new ErrorReferido('No encontramos tu cuenta');
     } else {
       u = await ingresarConGoogle(db, perfil);
@@ -40,7 +46,7 @@ export async function GET(req: NextRequest) {
   }
   await iniciarSesion({uid: u.id, rol: u.rol});
   if (u.rol === 'docente') await aplicarReferidoGuardado(db, u.id);
-  const destino = u.rol === 'docente' && !u.especialidadId ? '/bienvenida' : INICIO_DE[u.rol];
+  const destino = invitacion ? '/ventas' : u.rol === 'docente' && !u.especialidadId ? '/bienvenida' : INICIO_DE[u.rol];
   const r = NextResponse.redirect(new URL(destino, URL_PUBLICA));
   r.cookies.delete(COOKIE_ESTADO);
   r.cookies.delete(COOKIE_INVITACION);

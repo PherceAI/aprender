@@ -194,7 +194,7 @@ async function recorrido(n, ctx) {
     ['GET mi progreso', '/perfil'],
     ['GET repaso', '/repaso'],
     ['GET evaluación', '/evaluacion'],
-    ['GET recomienda', '/recomienda'],
+    ['GET acceso', '/acceso'],
   ]) {
     await pensar();
     await d.pagina(nombre, ruta);
@@ -283,9 +283,9 @@ function memoriaServidor() {
 }
 
 async function main() {
-  // Una vendedora para el enlace /r/CODIGO y las lecciones con práctica de la especialidad.
+  // Un vendedor para el enlace /r/CODIGO y las lecciones con práctica de la especialidad.
   const codigo = `CARGA${CORRIDA.toUpperCase()}`;
-  await db.query(`insert into referidores (codigo, tipo, nombre, comision, clave_panel) values ($1, 'vendedora', 'Vendedora de carga', 1000, $2)`, [codigo, `carga-${CORRIDA}`]);
+  await db.query(`insert into referidores (codigo, nombre) values ($1, 'Vendedor de carga')`, [codigo]);
   const {rows: lecciones} = await db.query(
     `select l.id, l.tema_id as tema from lecciones l
        join temas t on t.id = l.tema_id join unidades u on u.id = t.unidad_id

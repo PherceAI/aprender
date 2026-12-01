@@ -19,6 +19,14 @@ export function enlaceWhatsApp(usuario?: Props['usuario']) {
   return `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(texto)}`;
 }
 
+/** Para pedir entrar al equipo de ventas desde /equipo. */
+export function enlaceWhatsAppEquipo(usuario?: Props['usuario']) {
+  const texto = usuario
+    ? `Hola, soy ${usuario.nombre} (${usuario.correo}). Quiero formar parte del equipo de ventas de Pragma.`
+    : 'Hola, quiero formar parte del equipo de ventas de Pragma. ¿Cómo empiezo?';
+  return `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(texto)}`;
+}
+
 /** El logo de WhatsApp (no está en lucide). */
 export function IconoWhatsApp({size = 24}: {size?: number}) {
   return (

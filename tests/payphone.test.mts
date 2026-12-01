@@ -28,10 +28,9 @@ async function preparar() {
   return {db, u};
 }
 
-test('los montos de Payphone: $45 con el 15 % de IVA incluido, en centavos y sumando exacto', () => {
+test('los montos de Payphone: $45 cerrados, en centavos y sin IVA aparte', () => {
   const m = montosPayphone();
-  assert.deepEqual(m, {amount: 4500, amountWithTax: 3913, tax: 587});
-  assert.equal(m.amountWithTax + m.tax, m.amount);
+  assert.deepEqual(m, {amount: 4500, amountWithoutTax: 4500});
 });
 
 test('sin token y storeId la tarjeta no está activa', () => {

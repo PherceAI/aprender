@@ -3,7 +3,7 @@ import {COOKIE_ESTADO, googleListo, nuevoEstado, urlGoogle} from '@/lib/auth/goo
 import {URL_PUBLICA} from '@/lib/revision';
 import {COOKIE_INVITACION} from '@/lib/vendedoras';
 
-// Lleva a elegir la cuenta de Google. Con ?invitacion=<token>, la cuenta que vuelva será la de una vendedora.
+// Lleva a elegir la cuenta de Google. Con ?invitacion=<token>, la cuenta que vuelva acepta la invitación al equipo de ventas.
 export async function GET(req: NextRequest) {
   if (!googleListo()) return NextResponse.redirect(new URL('/ingresar', URL_PUBLICA));
   const estado = nuevoEstado();

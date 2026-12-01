@@ -33,7 +33,7 @@ export default async function Pagos() {
       <div>
         <h1 className="text-[30px] font-semibold tracking-[-0.04em] text-ink sm:text-[34px]">Pagos</h1>
         <p className="mt-1.5 text-[15.5px] text-ink-2">
-          <span className="num">{pendientes}</span> por revisar. Precio: {precioTexto()} con IVA, pago único. Al aprobar, se abre todo para el docente.
+          <span className="num">{pendientes}</span> por revisar. Precio: {precioTexto()}, pago único. Al aprobar, se abre todo para el docente.
         </p>
       </div>
 

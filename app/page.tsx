@@ -14,6 +14,7 @@ import {
   Dna,
   FileCheck,
   FlaskConical,
+  Handshake,
   Gauge,
   Globe,
   Info,
@@ -33,9 +34,12 @@ import {
 import {sesionActual} from '@/lib/auth/cookies';
 import {LECCIONES_GRATIS} from '@/lib/acceso';
 import {configPayphone} from '@/lib/payphone';
+import {precioTexto} from '@/lib/pagos';
+import {COMISION_VENDEDORA, dolares} from '@/lib/referidos';
 import {TemaToggle} from '@/components/tema-toggle';
 import {PreguntaMuestra, type Muestra} from '@/components/pregunta-muestra';
 import {BotonWhatsApp, IconoWhatsApp, enlaceWhatsApp} from '@/components/whatsapp';
+import {boton, contorno, Logo, MARINO, PiePortada, principal, tarjeta, tituloColumna, tituloSeccion} from '@/components/portada';
 import {CONTENIDO} from '@/contenido';
 import type {Bloque} from '@/contenido/tipos';
 import type {StaticImageData} from 'next/image';
@@ -49,7 +53,6 @@ import fotoCcnn from '@/public/landing/cursos/ccnn.jpg';
 // sin alumnos, profesores ni testimonios inventados. La foto es generada con IA (public/landing/CREDITOS.md).
 
 const REGISTRO = '/registro';
-const MARINO = 'bg-[#111a2e]';
 
 // ---------- Cifras reales, calculadas del contenido para que no se desactualicen ----------
 const bloque = (id: string) => CONTENIDO.bloques.find((b) => b.id === id) as Bloque;
@@ -167,31 +170,6 @@ const MUESTRA: Muestra = (() => {
   return {tema: 'Metodologías', enunciado: p.enunciado, opciones: p.opciones as string[], correcta: p.correcta, explicaciones: p.explicaciones as string[]};
 })();
 
-// ---------- Piezas de estilo ----------
-const boton = 'inline-flex h-12 items-center justify-center gap-2 rounded-[10px] px-6 text-[15px] font-semibold whitespace-nowrap transition-[transform,background-color] active:translate-y-px';
-const principal = `${boton} bg-[#d42d06] text-white hover:bg-[#b92705]`;
-const contorno = `${boton} border-[1.5px] border-[#111a2e] bg-surface text-[#111a2e] hover:bg-bg dark:border-line dark:text-ink`;
-const tarjeta = 'rounded-[16px] border border-line bg-surface';
-const tituloSeccion = 'text-[26px] leading-[1.15] font-bold tracking-[-0.03em] text-ink sm:text-[34px]';
-const tituloColumna = 'text-[22px] leading-tight font-bold tracking-[-0.03em] text-ink sm:text-[24px]';
-
-function Simbolo({className = 'h-[34px] w-[34px]'}: {className?: string}) {
-  const mascara = 'url(/marca/pragma-simbolo.png) center / contain no-repeat';
-  return <span aria-hidden className={`shrink-0 bg-accent ${className}`} style={{WebkitMask: mascara, mask: mascara}} />;
-}
-
-function Logo({oscuro = false}: {oscuro?: boolean}) {
-  return (
-    <span className="flex items-center gap-2.5">
-      <Simbolo />
-      <span className="leading-none">
-        <span className={`block text-[21px] font-bold tracking-[-0.03em] ${oscuro ? 'text-white' : 'text-ink'}`}>Pragma</span>
-        <span className={`mt-1 hidden text-[11.5px] min-[480px]:block ${oscuro ? 'text-[#9aa3b8]' : 'text-ink-3'}`}>Academia para docentes</span>
-      </span>
-    </span>
-  );
-}
-
 export default async function Portada() {
   if (await sesionActual()) redirect('/inicio');
   const conTarjeta = configPayphone() !== null;
@@ -209,6 +187,9 @@ export default async function Portada() {
             </span>
           </span>
           <div className="flex shrink-0 items-center gap-5">
+            <Link href="/equipo" className="hidden items-center gap-2 hover:text-white md:flex">
+              <Handshake size={15} className="text-[#ff8a5c]" /> Trabaja con nosotros
+            </Link>
             <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="hidden items-center gap-2 hover:text-white md:flex">
               <MessageCircle size={15} className="text-[#ff8a5c]" /> WhatsApp
             </a>
@@ -268,7 +249,7 @@ export default async function Portada() {
                 </a>
               </div>
               <ul className="mt-7 flex flex-wrap gap-x-[22px] gap-y-2.5 text-[14.5px] font-medium text-ink-2">
-                {['Diagnóstico gratis', 'Pago único de $45', 'En tu celular'].map((x) => (
+                {['Diagnóstico gratis', `Pago único de ${precioTexto()}`, 'En tu celular'].map((x) => (
                   <li key={x} className="flex items-center gap-[7px]">
                     <CircleCheck size={17} className="text-ok" /> {x}
                   </li>
@@ -476,8 +457,8 @@ export default async function Portada() {
               <Plan
                 destacado
                 nombre="Acceso completo"
-                precio="$45"
-                nota="pago único con IVA, hasta 2027"
+                precio={precioTexto()}
+                nota="pago único, hasta 2027"
                 incluye={['Todos los cursos y los temas nuevos', 'Práctica y prueba de cada tema', 'Simulacros como el examen real', 'Repaso y tutor con IA']}
                 boton={
                   <Link href={REGISTRO} className={`${principal} w-full`}>
@@ -501,7 +482,27 @@ export default async function Portada() {
           </div>
         </section>
 
-        {/* 8. Dudas: todo el contacto va directo a WhatsApp (decisión del dueño, sin formularios de correo). */}
+        {/* 8. Equipo de ventas: invita a vender Pragma y lleva a /equipo (decisión del 30 nov). */}
+        <section className="pt-14 sm:pt-20">
+          <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+            <div className={`${MARINO} grid grid-cols-[minmax(0,1fr)] items-center gap-6 rounded-[20px] px-5 py-7 text-white sm:px-9 md:grid-cols-[auto_minmax(0,1fr)_auto]`}>
+              <span className="grid h-14 w-14 place-items-center rounded-full bg-[#d42d06] text-white max-md:hidden">
+                <Handshake size={26} />
+              </span>
+              <div>
+                <h2 className="text-[22px] leading-tight font-bold tracking-[-0.02em] text-white sm:text-[24px]">Trabaja con nosotros</h2>
+                <p className="mt-1.5 text-[15px] leading-relaxed text-[#c4cadb]">
+                  ¿Conoces docentes? Forma parte del equipo de ventas y gana {dolares(COMISION_VENDEDORA)} por cada uno que se prepare con Pragma.
+                </p>
+              </div>
+              <Link href="/equipo" className={`${principal} max-md:w-full`}>
+                Conoce cómo funciona <ArrowRight size={18} />
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* 9. Dudas: todo el contacto va directo a WhatsApp (decisión del dueño, sin formularios de correo). */}
         <section className="pt-14 sm:pt-20">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
             <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-6 rounded-[20px] border border-[#ffd9c9] bg-accent-soft px-5 py-7 sm:px-9 md:grid-cols-[auto_minmax(0,1fr)_auto] dark:border-line">
@@ -520,26 +521,8 @@ export default async function Portada() {
         </section>
       </main>
 
-      {/* 9. Pie */}
-      <footer className={`${MARINO} mt-16 text-[#c4cadb]`}>
-        <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-          <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-8 py-14 lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
-            <div className="col-span-2 lg:col-span-1">
-              <Logo oscuro />
-              <p className="mt-3.5 max-w-[36ch] text-[14px] leading-relaxed">
-                Preparación para la Evaluación del Desempeño Docente 2027. Pragma no es el Ineval ni habla en su nombre: el temario sale de su ficha técnica pública.
-              </p>
-            </div>
-            <Columna titulo="Plataforma" enlaces={[['Cursos', '#cursos'], ['Cómo funciona', '#como-funciona'], ['Precio', '#planes'], ['Preguntas', '#preguntas']]} />
-            <Columna titulo="Fichas oficiales" enlaces={[['EGB 2.º a 7.º (PDF)', '/ficha-tecnica-egb.pdf'], ['Ciencias Naturales (PDF)', '/ficha-tecnica-ccnn.pdf']]} />
-            <Columna titulo="Tu cuenta" enlaces={[['Empieza gratis', REGISTRO], ['Ingresar', '/ingresar'], ['WhatsApp', whatsapp]]} />
-          </div>
-          <div className="flex flex-col gap-1.5 border-t border-white/10 py-[18px] text-[13px] sm:flex-row sm:justify-between">
-            <span>© 2026 Pragma. Todos los derechos reservados.</span>
-            <span>Hecho en Ecuador para sus docentes</span>
-          </div>
-        </div>
-      </footer>
+      {/* 10. Pie */}
+      <PiePortada whatsapp={whatsapp} />
       <BotonWhatsApp />
     </div>
   );
@@ -577,18 +560,5 @@ function Plan({nombre, precio, nota, incluye, boton, destacado = false}: {nombre
       </ul>
       {boton}
     </article>
-  );
-}
-
-function Columna({titulo, enlaces}: {titulo: string; enlaces: [string, string][]}) {
-  return (
-    <div>
-      <h4 className="mb-3.5 text-[15px] font-semibold text-white">{titulo}</h4>
-      {enlaces.map(([t, href]) => (
-        <a key={t} href={href} className="block py-[5px] text-[14px] hover:text-white" {...(href.startsWith('http') || href.endsWith('.pdf') ? {target: '_blank', rel: 'noopener noreferrer'} : {})}>
-          {t}
-        </a>
-      ))}
-    </div>
   );
 }

@@ -55,10 +55,3 @@ export async function requerirAdmin(): Promise<UsuarioPublico> {
   if (u.rol !== 'admin') redirect(INICIO_DE[u.rol]);
   return u;
 }
-
-/** Una vendedora con cuenta: los demás van a su propia pantalla. */
-export async function requerirVendedora(): Promise<UsuarioPublico> {
-  const u = await requerirUsuario();
-  if (u.rol !== 'vendedora') redirect(INICIO_DE[u.rol]);
-  return u;
-}

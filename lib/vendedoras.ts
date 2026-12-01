@@ -2,55 +2,53 @@ import {randomBytes} from 'node:crypto';
 import {and, desc, eq, gt, isNull} from 'drizzle-orm';
 import type {Db} from './db';
 import {invitacionesVendedora, referidores} from './db/schema';
-import {COMISION_MAXIMA, COMISION_VENDEDORA, crearVendedora, dolares, ErrorReferido, type Referidor} from './referidos';
-import {crearUsuario, usuarioPorCorreo, type UsuarioPublico} from './usuarios';
+import {crearVendedor, ErrorReferido, type Referidor} from './referidos';
+import {crearUsuario, usuarioPorCorreo, usuarioPorId, type UsuarioPublico} from './usuarios';
 
-// Cuentas de las vendedoras (decisión del 30 nov): el administrador le manda una invitación por WhatsApp,
-// ella crea su cuenta con Google o con correo y entra a la app como cualquier usuario; en vez de los cursos ve su panel.
+// Cómo se entra al equipo de ventas (decisión del 30 nov): la persona pide entrar por WhatsApp desde /equipo,
+// el administrador le manda una invitación y ella la acepta de una de dos formas:
+// - Sin cuenta en Pragma: crea su cuenta de ventas (rol vendedora) con Google o con correo, y solo ve su panel.
+// - Si ya estudia en Pragma: la acepta con su misma cuenta de docente; sigue estudiando y se le suma «Mis ventas».
+// (El rol se llama «vendedora» en la base por historia; en pantalla se dice «vendedor» o «equipo de ventas».)
 
 export const DIAS_INVITACION = 7;
 export const COOKIE_INVITACION = 'rd_invita';
 
 export type Invitacion = typeof invitacionesVendedora.$inferSelect;
 
-/** Crea la invitación: para una vendedora nueva (con su comisión) o para unir la cuenta de una que ya existe. */
-export async function crearInvitacion(db: Db, d: {comision?: number; referidorId?: number}, ahora: Date = new Date()): Promise<Invitacion> {
-  const comision = d.comision ?? COMISION_VENDEDORA;
-  if (!Number.isInteger(comision) || comision < 0 || comision > COMISION_MAXIMA) {
-    throw new ErrorReferido(`La comisión debe estar entre $0 y ${dolares(COMISION_MAXIMA)}`);
-  }
-  if (d.referidorId !== undefined) {
-    const [r] = await db.select().from(referidores).where(eq(referidores.id, d.referidorId));
-    if (!r || r.tipo !== 'vendedora') throw new ErrorReferido('Esa vendedora no existe');
-    if (r.usuarioId) throw new ErrorReferido('Esa vendedora ya tiene su cuenta');
-  }
+export async function crearInvitacion(db: Db, ahora: Date = new Date()): Promise<Invitacion> {
   const [inv] = await db
     .insert(invitacionesVendedora)
-    .values({
-      token: randomBytes(18).toString('base64url'),
-      referidorId: d.referidorId ?? null,
-      comision,
-      creada: ahora,
-      vence: new Date(ahora.getTime() + DIAS_INVITACION * 86400_000),
-    })
+    .values({token: randomBytes(18).toString('base64url'), creada: ahora, vence: new Date(ahora.getTime() + DIAS_INVITACION * 86400_000)})
     .returning();
   return inv!;
 }
 
-/** La invitación si todavía sirve: no se usó, no venció y, si era para una vendedora existente, ella aún no tiene cuenta. */
-export async function invitacionValida(db: Db, token: string, ahora: Date = new Date()): Promise<(Invitacion & {para: string | null}) | null> {
+/** La invitación si todavía sirve: no se usó y no venció. */
+export async function invitacionValida(db: Db, token: string, ahora: Date = new Date()): Promise<Invitacion | null> {
   if (!/^[A-Za-z0-9_-]{20,}$/.test(token)) return null;
   const [inv] = await db.select().from(invitacionesVendedora).where(eq(invitacionesVendedora.token, token));
-  if (!inv || inv.usada || inv.vence <= ahora) return null;
-  if (inv.referidorId === null) return {...inv, para: null};
-  const [r] = await db.select().from(referidores).where(eq(referidores.id, inv.referidorId));
-  if (!r || r.usuarioId) return null;
-  return {...inv, para: r.nombre};
+  return inv && !inv.usada && inv.vence > ahora ? inv : null;
 }
 
+/** Se marca usada antes de crear nada: si dos pestañas la aceptan a la vez, solo una sigue. */
+async function tomar(db: Db, token: string, ahora: Date) {
+  if (!(await invitacionValida(db, token, ahora))) throw new ErrorReferido('Esta invitación ya se usó o venció. Pide una nueva.');
+  const tomada = await db
+    .update(invitacionesVendedora)
+    .set({usada: ahora})
+    .where(and(eq(invitacionesVendedora.token, token), isNull(invitacionesVendedora.usada)))
+    .returning();
+  if (!tomada.length) throw new ErrorReferido('Esta invitación ya se usó.');
+}
+
+const soltar = (db: Db, token: string) => db.update(invitacionesVendedora).set({usada: null}).where(eq(invitacionesVendedora.token, token));
+const anotarCuenta = (db: Db, token: string, usuarioId: string) => db.update(invitacionesVendedora).set({usuarioId}).where(eq(invitacionesVendedora.token, token));
+
 /**
- * La vendedora acepta la invitación: se crea su cuenta (rol vendedora) y su enlace queda unido a ella.
- * Sin clave (entra con Google), la contraseña es al azar. Un correo que ya es de un docente no sirve: debe usar otro.
+ * Quien no tiene cuenta en Pragma acepta la invitación: se crea su cuenta de ventas y su código.
+ * Sin clave (entra con Google), la contraseña es al azar. Un correo que ya tiene cuenta no sirve aquí:
+ * el docente entra con su cuenta y la acepta con unirInvitacion.
  */
 export async function aceptarInvitacion(
   db: Db,
@@ -58,46 +56,55 @@ export async function aceptarInvitacion(
   d: {nombre: string; correo: string; clave?: string},
   ahora: Date = new Date()
 ): Promise<UsuarioPublico> {
-  const inv = await invitacionValida(db, token, ahora);
-  if (!inv) throw new ErrorReferido('Esta invitación ya se usó o venció. Pide una nueva.');
+  if (!(await invitacionValida(db, token, ahora))) throw new ErrorReferido('Esta invitación ya se usó o venció. Pide una nueva.');
   if (d.clave !== undefined && d.clave.length < 8) throw new ErrorReferido('La contraseña debe tener al menos 8 caracteres');
   const existente = await usuarioPorCorreo(db, d.correo);
   if (existente) {
     throw new ErrorReferido(
-      existente.rol === 'vendedora' ? 'Ese correo ya tiene su cuenta de vendedora: entra con él.' : 'Ese correo ya tiene una cuenta de docente. Usa otro correo.'
+      existente.rol === 'vendedora'
+        ? 'Ese correo ya es parte del equipo: entra con él.'
+        : existente.rol === 'docente'
+          ? 'Ese correo ya tiene cuenta en Pragma. Entra con ella y vuelve a abrir esta invitación: las ventas se suman a tu misma cuenta.'
+          : 'Ese correo no sirve para el equipo de ventas. Usa otro.'
     );
   }
-  // Se marca usada primero: si dos pestañas la aceptan a la vez, solo una sigue.
-  const tomada = await db
-    .update(invitacionesVendedora)
-    .set({usada: ahora})
-    .where(and(eq(invitacionesVendedora.token, token), isNull(invitacionesVendedora.usada)))
-    .returning();
-  if (!tomada.length) throw new ErrorReferido('Esta invitación ya se usó.');
+  await tomar(db, token, ahora);
   let u: UsuarioPublico;
   try {
     u = await crearUsuario(db, {nombre: d.nombre, correo: d.correo, clave: d.clave ?? randomBytes(24).toString('base64url'), rol: 'vendedora', plan: 'gratis'});
   } catch (e) {
-    await db.update(invitacionesVendedora).set({usada: null}).where(eq(invitacionesVendedora.token, token));
+    await soltar(db, token);
     throw new ErrorReferido((e as Error).message);
   }
-  const referidorId = inv.referidorId ?? (await crearVendedora(db, {nombre: u.nombre, comision: inv.comision})).id;
-  await db.update(referidores).set({usuarioId: u.id}).where(and(eq(referidores.id, referidorId), isNull(referidores.usuarioId)));
-  await db.update(invitacionesVendedora).set({usuarioId: u.id}).where(eq(invitacionesVendedora.token, token));
+  await crearVendedor(db, {nombre: u.nombre, usuarioId: u.id});
+  await anotarCuenta(db, token, u.id);
   return u;
 }
 
-/** El enlace de la vendedora con sesión. */
-export async function vendedoraDeUsuario(db: Db, usuarioId: string): Promise<Referidor | null> {
-  const [r] = await db
-    .select()
-    .from(referidores)
-    .where(and(eq(referidores.usuarioId, usuarioId), eq(referidores.tipo, 'vendedora')));
+/** Un docente con sesión (o que entró con Google) acepta la invitación con su misma cuenta. Si ya vendía, no gasta la invitación. */
+export async function unirInvitacion(db: Db, token: string, usuarioId: string, ahora: Date = new Date()): Promise<UsuarioPublico> {
+  const u = await usuarioPorId(db, usuarioId);
+  if (!u || u.rol !== 'docente') throw new ErrorReferido('Esta invitación es para una cuenta de docente.');
+  if (await vendedorDeUsuario(db, u.id)) return u;
+  await tomar(db, token, ahora);
+  try {
+    await crearVendedor(db, {nombre: u.nombre, usuarioId: u.id});
+  } catch (e) {
+    await soltar(db, token);
+    throw e;
+  }
+  await anotarCuenta(db, token, u.id);
+  return u;
+}
+
+/** El vendedor de esta cuenta (de ventas o de docente), o null si no está en el equipo. */
+export async function vendedorDeUsuario(db: Db, usuarioId: string): Promise<Referidor | null> {
+  const [r] = await db.select().from(referidores).where(eq(referidores.usuarioId, usuarioId));
   return r ?? null;
 }
 
 /** Sus datos: WhatsApp y dónde se le paga. */
-export async function guardarDatosVendedora(db: Db, referidorId: number, d: {contacto: string; cobro: string}) {
+export async function guardarDatosVendedor(db: Db, referidorId: number, d: {contacto: string; cobro: string}) {
   await db
     .update(referidores)
     .set({contacto: d.contacto.trim().slice(0, 120), cobro: d.cobro.trim().slice(0, 200)})
@@ -107,9 +114,8 @@ export async function guardarDatosVendedora(db: Db, referidorId: number, d: {con
 /** Para el panel del administrador: las invitaciones que siguen abiertas. */
 export async function invitacionesAbiertas(db: Db, ahora: Date = new Date()) {
   return db
-    .select({token: invitacionesVendedora.token, comision: invitacionesVendedora.comision, vence: invitacionesVendedora.vence, para: referidores.nombre})
+    .select({token: invitacionesVendedora.token, vence: invitacionesVendedora.vence})
     .from(invitacionesVendedora)
-    .leftJoin(referidores, eq(referidores.id, invitacionesVendedora.referidorId))
     .where(and(isNull(invitacionesVendedora.usada), gt(invitacionesVendedora.vence, ahora)))
     .orderBy(desc(invitacionesVendedora.creada));
 }

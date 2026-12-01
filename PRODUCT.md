@@ -1,6 +1,6 @@
 # Product
 
-> Usuarios desde el 30 nov: docentes (estudian), administración (panel) y **vendedoras** (solo ven su panel de ventas en /ventas).
+> Usuarios desde el 30 nov: docentes (estudian; si están en el equipo de ventas, también ven «Mis ventas»), administración (panel) y **vendedores** con cuenta solo de ventas (ven su panel en /ventas).
 
 <!-- impeccable:product-schema 1 -->
 
@@ -11,7 +11,7 @@ web
 ## Users
 
 - **Docentes de Ecuador en funciones** que van a rendir la Evaluación del Desempeño Docente del Ineval (ascensos y recategorización). Adultos y profesionales, con poco tiempo, que estudian de noche o en recreos, casi siempre desde el teléfono. Primera especialidad: Ciencias Naturales de Educación General Básica Superior (8.º a 10.º). Fuente: el dueño y su cuñado, docente de Ciencias Naturales en Riobamba.
-- **Administración (el dueño y el docente experto):** crean las cuentas, aprueban los pagos, invitan a las vendedoras y miran cómo van los docentes y qué temas se fallan. (Los videos están en pausa desde el 30 nov.) Usan más la computadora.
+- **Administración (el dueño y el docente experto):** crean las cuentas, aprueban los pagos, invitan al equipo de ventas y miran cómo van los docentes y qué temas se fallan. (Los videos están en pausa desde el 30 nov.) Usan más la computadora.
 
 ## Product Purpose
 

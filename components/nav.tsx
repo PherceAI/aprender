@@ -5,9 +5,9 @@ import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 import {BotonInstalar} from './instalar';
 import {TemaToggle} from './tema-toggle';
-import {ArrowLeftRight, CreditCard, FileText, Gift, LogOut, Menu, X, ChartLine, ChartNoAxesColumnIncreasing, ClipboardList, House, Repeat, Route, Timer, type LucideIcon} from 'lucide-react';
+import {ArrowLeftRight, BadgeDollarSign, CreditCard, FileText, LogOut, Menu, X, ChartLine, ChartNoAxesColumnIncreasing, ClipboardList, House, Repeat, Route, Timer, type LucideIcon} from 'lucide-react';
 
-export type ItemNav = {href: string; texto: string; corto?: string; icono: 'inicio' | 'ruta' | 'repaso' | 'simulacro' | 'progreso' | 'evaluacion' | 'recomienda' | 'admin'};
+export type ItemNav = {href: string; texto: string; corto?: string; icono: 'inicio' | 'ruta' | 'repaso' | 'simulacro' | 'progreso' | 'evaluacion' | 'ventas' | 'admin'};
 
 const ICONOS: Record<ItemNav['icono'], LucideIcon> = {
   inicio: House,
@@ -16,7 +16,7 @@ const ICONOS: Record<ItemNav['icono'], LucideIcon> = {
   simulacro: Timer,
   progreso: ChartNoAxesColumnIncreasing,
   evaluacion: ClipboardList,
-  recomienda: Gift,
+  ventas: BadgeDollarSign,
   admin: ChartLine,
 };
 
@@ -55,7 +55,7 @@ export function NavLateral({items, insignias = {}}: {items: ItemNav[]; insignias
 }
 
 /** Lo que en la computadora está en la barra lateral y en el teléfono va en «Más». */
-export type MenuMas = {nombre: string; curso: string | null; gratis: boolean; precio: string; fichaUrl: string | null; salir: () => void};
+export type MenuMas = {nombre: string; curso: string | null; gratis: boolean; precio: string; fichaUrl: string | null; ventas: boolean; salir: () => void};
 
 export function NavInferior({items, insignias = {}, mas}: {items: ItemNav[]; insignias?: Record<string, number>; mas?: MenuMas}) {
   const path = usePathname();
@@ -124,9 +124,11 @@ function HojaMas({mas}: {mas: MenuMas}) {
         <Link href="/evaluacion" className={fila}>
           <ClipboardList size={20} className="text-ink-2" /> Tu evaluación
         </Link>
-        <Link href="/recomienda" className={fila}>
-          <Gift size={20} className="text-ink-2" /> Recomienda y gana
-        </Link>
+        {mas.ventas && (
+          <Link href="/ventas" className={fila}>
+            <BadgeDollarSign size={20} className="text-ink-2" /> Mis ventas
+          </Link>
+        )}
         {mas.fichaUrl && (
           <a href={mas.fichaUrl} target="_blank" rel="noopener noreferrer" className={fila}>
             <FileText size={20} className="text-ink-2" /> Ficha técnica oficial

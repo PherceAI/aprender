@@ -92,6 +92,13 @@
       "when": 1796059275902,
       "tag": "0012_invitaciones_vendedora",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796088591120,
+      "tag": "0013_vendedores",
+      "breakpoints": true
     }
   ]
 }

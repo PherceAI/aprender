@@ -7,7 +7,7 @@ Cada docente simulado hace el recorrido completo:
 2. Se registra; uno de cada tres llega por el enlace `/r/CODIGO`.
 3. Elige su especialidad.
 4. Hace el diagnóstico completo de 40 preguntas.
-5. Recorre Inicio, Ruta, Mi progreso, Repaso, Tu evaluación y Recomienda.
+5. Recorre Inicio, Ruta, Mi progreso, Repaso, Tu evaluación y Acceso.
 6. Elige una lección gratis, la marca como vista y hace su práctica.
 7. La mitad hace el simulacro.
 8. Uno de cada cinco avisa un pago.

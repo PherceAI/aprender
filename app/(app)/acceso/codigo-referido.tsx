@@ -5,7 +5,7 @@ import {LoaderCircle} from 'lucide-react';
 import {accionCodigoReferido} from '@/app/acciones';
 import {btn, field} from '@/components/ui';
 
-/** Si un colega o una asesora le recomendó Pragma y no entró con su enlace, escribe su código aquí. */
+/** Si alguien del equipo de ventas lo inscribió y no entró con su enlace, escribe su código aquí. */
 export function CodigoReferido() {
   const [estado, enviar, enviando] = useActionState(accionCodigoReferido, undefined);
   return (
@@ -13,7 +13,7 @@ export function CodigoReferido() {
       <div className="flex min-w-0 flex-wrap gap-2">
         <input
           name="codigo"
-          aria-label="Código de quien te recomendó"
+          aria-label="Código del vendedor que te inscribió"
           placeholder="Ej.: MARIA"
           autoCapitalize="characters"
           autoComplete="off"

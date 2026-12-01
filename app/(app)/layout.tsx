@@ -10,12 +10,15 @@ import {precioTexto} from '@/lib/pagos';
 import {contarPendientes} from '@/lib/repaso';
 import {enlaceFicha} from '@/lib/ficha';
 import {especialidadInfo} from '@/lib/evaluacion';
+import {vendedorDeUsuario} from '@/lib/vendedoras';
 import {Marca} from '@/components/ui';
 import {NavInferior, type ItemNav} from '@/components/nav';
 import {BarraLateral, type ItemBarra} from '@/components/barra-lateral';
 import {BotonWhatsApp} from '@/components/whatsapp';
 
 // El cascarón de la plataforma: barra lateral plegable en computadora y barra inferior en el teléfono.
+// El docente estudia (y, si es del equipo de ventas, tiene «Mis ventas»); el administrador ve su panel;
+// la cuenta solo de ventas ve únicamente su panel de ventas.
 
 const DOCENTE: ItemBarra[] = [
   {href: '/inicio', texto: 'Inicio', icono: 'inicio', grupo: 'Aprender'},
@@ -23,8 +26,8 @@ const DOCENTE: ItemBarra[] = [
   {href: '/simulacro', texto: 'Simulacros', icono: 'simulacro', grupo: 'Aprender'},
   {href: '/perfil', texto: 'Mi progreso', icono: 'progreso', grupo: 'Seguimiento'},
   {href: '/evaluacion', texto: 'Tu evaluación', icono: 'evaluacion', grupo: 'Seguimiento'},
-  {href: '/recomienda', texto: 'Recomienda y gana', icono: 'recomienda', grupo: 'Seguimiento'},
 ];
+const VENTAS: ItemBarra = {href: '/ventas', texto: 'Mis ventas', icono: 'ventas', grupo: 'Seguimiento'};
 const ADMIN: ItemBarra[] = [{href: '/admin', texto: 'Panel', icono: 'admin', grupo: 'Aprender'}];
 const CORTOS: Record<string, string> = {'/curso': 'Ruta', '/simulacro': 'Simulacro', '/perfil': 'Progreso'};
 
@@ -39,15 +42,19 @@ function iniciales(nombre: string) {
 
 export default async function LayoutApp({children}: {children: React.ReactNode}) {
   const u = await requerirUsuario();
-  if (u.rol === 'vendedora') redirect('/ventas');
   if (u.rol === 'docente' && !u.especialidadId) redirect('/bienvenida');
   const esDocente = u.rol === 'docente';
-  const items = esDocente ? DOCENTE : ADMIN;
   const db = await getDb();
-  const [plan, pendientes] = esDocente ? await Promise.all([planDe(db, u.id), contarPendientes(db, u.id, new Date())]) : ['completo' as const, 0];
+  const [plan, pendientes, vendedor] = esDocente
+    ? await Promise.all([planDe(db, u.id), contarPendientes(db, u.id, new Date()), vendedorDeUsuario(db, u.id)])
+    : (['completo', 0, null] as const);
+  const items = esDocente ? (vendedor ? [...DOCENTE, VENTAS] : DOCENTE) : u.rol === 'vendedora' ? [{...VENTAS, grupo: 'Aprender' as const}] : ADMIN;
   const insignias = {'/repaso': Math.min(pendientes, 10)};
   const mini = (await cookies()).get('barra')?.value === 'mini';
-  const itemsMovil: ItemNav[] = items.filter((i) => i.href !== '/evaluacion' && i.href !== '/recomienda').map((i) => ({href: i.href, texto: i.texto, corto: CORTOS[i.href], icono: i.icono}));
+  const itemsMovil: ItemNav[] = items
+    .filter((i) => !esDocente || (i.href !== '/evaluacion' && i.href !== '/ventas'))
+    .map((i) => ({href: i.href, texto: i.texto, corto: CORTOS[i.href], icono: i.icono}));
+  const inicio = esDocente ? '/inicio' : u.rol === 'vendedora' ? '/ventas' : '/admin';
 
   return (
     <div id="cascaron" className="min-h-dvh bg-bg" style={{'--barra': mini ? '84px' : '264px'} as React.CSSProperties}>
@@ -56,13 +63,17 @@ export default async function LayoutApp({children}: {children: React.ReactNode})
         insignias={insignias}
         fichaUrl={esDocente ? enlaceFicha(1, u.especialidadId) : null}
         plan={plan}
-        usuario={{nombre: u.nombre, iniciales: iniciales(u.nombre), detalle: esDocente ? (especialidadInfo(u.especialidadId)?.nombre ?? 'Docente') : 'Administración'}}
+        usuario={{
+          nombre: u.nombre,
+          iniciales: iniciales(u.nombre),
+          detalle: esDocente ? (especialidadInfo(u.especialidadId)?.nombre ?? 'Docente') : u.rol === 'vendedora' ? 'Equipo de ventas' : 'Administración',
+        }}
         inicialMini={mini}
       />
 
       <div className="min-w-0 transition-[padding] duration-200 lg:pl-[var(--barra)]">
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-line bg-surface/95 px-4 backdrop-blur-md sm:px-6 lg:hidden">
-          <Link href={esDocente ? '/inicio' : '/admin'} aria-label="Ir al inicio">
+          <Link href={inicio} aria-label="Ir al inicio">
             <Marca grande />
           </Link>
           {esDocente && plan === 'gratis' ? (
@@ -84,11 +95,19 @@ export default async function LayoutApp({children}: {children: React.ReactNode})
         insignias={insignias}
         mas={
           esDocente
-            ? {nombre: u.nombre, curso: especialidadInfo(u.especialidadId)?.nombre ?? null, gratis: plan === 'gratis', precio: precioTexto(), fichaUrl: enlaceFicha(1, u.especialidadId), salir: accionSalir}
+            ? {
+                nombre: u.nombre,
+                curso: especialidadInfo(u.especialidadId)?.nombre ?? null,
+                gratis: plan === 'gratis',
+                precio: precioTexto(),
+                fichaUrl: enlaceFicha(1, u.especialidadId),
+                ventas: Boolean(vendedor),
+                salir: accionSalir,
+              }
             : undefined
         }
       />
-      {esDocente && <BotonWhatsApp sobreBarra usuario={{nombre: u.nombre, correo: u.correo}} />}
+      {u.rol !== 'admin' && <BotonWhatsApp sobreBarra usuario={{nombre: u.nombre, correo: u.correo}} />}
     </div>
   );
 }

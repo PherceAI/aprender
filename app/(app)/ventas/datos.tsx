@@ -2,15 +2,15 @@
 
 import {useActionState} from 'react';
 import {LoaderCircle} from 'lucide-react';
-import {accionDatosVendedora} from '@/app/acciones';
+import {accionDatosVendedor} from '@/app/acciones';
 import {btn, field} from '@/components/ui';
 
-/** WhatsApp y dónde se le paga a la vendedora. Si faltan, se le pide completarlos. */
-export function DatosVendedora({contacto, cobro}: {contacto: string; cobro: string}) {
-  const [estado, enviar, enviando] = useActionState(accionDatosVendedora, undefined);
+/** WhatsApp y dónde se le paga al vendedor. Si faltan, se le pide completarlos. */
+export function DatosVendedor({contacto, cobro}: {contacto: string; cobro: string}) {
+  const [estado, enviar, enviando] = useActionState(accionDatosVendedor, undefined);
   const falta = !contacto.trim() || !cobro.trim();
   return (
-    <section className={`card p-5 sm:p-6 ${falta ? 'border-accent' : ''}`}>
+    <section className={`card h-fit p-5 sm:p-6 ${falta ? 'border-accent' : ''}`}>
       <h2 className="text-[17px] font-semibold text-ink">Tus datos</h2>
       <p className="mt-1 text-[14.5px] text-ink-2">{falta ? 'Complétalos para que podamos pagarte tus comisiones.' : 'Con estos datos te pagamos tus comisiones.'}</p>
       <form action={enviar} className="mt-4 flex flex-col gap-3">

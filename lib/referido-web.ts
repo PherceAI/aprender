@@ -4,30 +4,27 @@ import type {Db} from './db';
 import {URL_PUBLICA} from './revision';
 import {asignarReferido, COOKIE_REF, referidorPorCodigo, type Referidor} from './referidos';
 
-// La parte web de los referidos: la cookie que deja el enlace /r/CODIGO, el enlace para compartir y su QR.
+// La parte web de los vendedores: la cookie que deja el enlace /r/CODIGO, el enlace para compartir y su QR.
 
 export const enlaceReferido = (codigo: string) => `${URL_PUBLICA}/r/${codigo}`;
 
-export function textoCompartir(r: Pick<Referidor, 'codigo' | 'tipo'>) {
-  const enlace = enlaceReferido(r.codigo);
-  return r.tipo === 'docente'
-    ? `Estoy preparando la Evaluación Docente del Ineval con Pragma: diagnóstico, lecciones cortas y simulacros como el examen. Entra gratis con mi enlace: ${enlace}`
-    : `Prepara la Evaluación Docente del Ineval con Pragma: diagnóstico, lecciones cortas y simulacros como el examen. Entra gratis con este enlace: ${enlace}`;
-}
+const textoCompartir = (codigo: string) =>
+  `Prepara la Evaluación Docente del Ineval con Pragma: diagnóstico, lecciones cortas y simulacros como el examen. Entra gratis con este enlace: ${enlaceReferido(codigo)}`;
 
-/** La invitación para que una vendedora cree su cuenta, y el mensaje listo para mandarle por WhatsApp. */
+export const enlaceWhatsAppCompartir = (codigo: string) => `https://wa.me/?text=${encodeURIComponent(textoCompartir(codigo))}`;
+
+/** La invitación para entrar al equipo de ventas, y el mensaje listo para mandarla por WhatsApp. */
 export const enlaceInvitacion = (token: string) => `${URL_PUBLICA}/vendedora/${token}`;
-export const whatsAppInvitacion = (token: string) =>
-  `https://wa.me/?text=${encodeURIComponent(`Hola, te invito a ser vendedora de Pragma. Crea tu cuenta aquí (puedes entrar con Google): ${enlaceInvitacion(token)}`)}`;
-
-export const enlaceWhatsAppCompartir = (r: Pick<Referidor, 'codigo' | 'tipo'>) => `https://wa.me/?text=${encodeURIComponent(textoCompartir(r))}`;
+export const mensajeInvitacion = (token: string) =>
+  `Hola, te invito al equipo de ventas de Pragma. Abre este enlace para activar tu panel (puedes entrar con Google; si ya estudias en Pragma, entra con tu misma cuenta): ${enlaceInvitacion(token)}`;
+export const whatsAppInvitacion = (token: string) => `https://wa.me/?text=${encodeURIComponent(mensajeInvitacion(token))}`;
 
 /** El QR del enlace, en SVG, para que lo escaneen en el colegio. */
 export function qrSvg(texto: string): Promise<string> {
   return QRCode.toString(texto, {type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: {dark: '#16161a', light: '#ffffff'}});
 }
 
-/** Quien dejó la cookie del enlace, si sigue activo (para mostrar «Te invitó…» en el registro). */
+/** El vendedor que dejó la cookie del enlace, si sigue activo (para mostrar «Te invitó…» en el registro). */
 export async function referidorDeCookie(db: Db): Promise<Referidor | null> {
   const codigo = (await cookies()).get(COOKIE_REF)?.value;
   if (!codigo) return null;
@@ -35,7 +32,7 @@ export async function referidorDeCookie(db: Db): Promise<Referidor | null> {
   return r?.activo ? r : null;
 }
 
-/** Tras registrarse o entrar: si llegó por un enlace, se anota quién lo recomendó y se borra la cookie. */
+/** Tras registrarse o entrar: si llegó por un enlace, se anota qué vendedor lo trajo y se borra la cookie. */
 export async function aplicarReferidoGuardado(db: Db, usuarioId: string) {
   const jar = await cookies();
   const codigo = jar.get(COOKIE_REF)?.value;

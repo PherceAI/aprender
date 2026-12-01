@@ -16,6 +16,8 @@ import {visualDeUnidad} from '@/lib/visual';
 import {Anillo} from '@/components/ui';
 import {BotonIniciar} from '@/components/boton-iniciar';
 import {RutaModulos} from '@/components/ruta-modulos';
+import {AvisoEquipo} from '@/components/aviso-equipo';
+import {vendedorDeUsuario} from '@/lib/vendedoras';
 
 export const metadata: Metadata = {title: 'Inicio'};
 
@@ -27,7 +29,7 @@ const marca = {WebkitMask: 'url(/marca/pragma-simbolo.png) center / contain no-r
 export default async function Inicio() {
   const u = await requerirDocente();
   const db = await getDb();
-  const [hoy, ruta, perfil, mapa, plan, semana, meta, [diag]] = await Promise.all([
+  const [hoy, ruta, perfil, mapa, plan, semana, meta, vendedor, [diag]] = await Promise.all([
     hoyDe(db, u.id),
     rutaDe(db, u.id),
     perfilDe(db, u.id),
@@ -35,6 +37,7 @@ export default async function Inicio() {
     planDe(db, u.id),
     actividadSemana(db, u.id),
     metaDeHoy(db, u.id),
+    vendedorDeUsuario(db, u.id),
     db
       .select({puntaje: intentos.puntaje})
       .from(intentos)
@@ -235,6 +238,8 @@ export default async function Inicio() {
         </section>
         </div>
       </div>
+      {/* Ya pagó y todavía no vende: se le invita al equipo de ventas. */}
+      {plan === 'completo' && !vendedor && <AvisoEquipo />}
     </div>
   );
 }

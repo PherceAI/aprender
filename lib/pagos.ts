@@ -7,12 +7,12 @@ import {ajustes, pagos, referidores, referidos, usuarios, type METODOS_PAGO} fro
 import {cambiarPlan, planDe} from './acceso';
 import {registrarComision} from './referidos';
 
-// Pago único: $45 con IVA incluido, acceso completo hasta el examen de 2027.
+// Pago único de $45 cerrados (decisión del 30 nov: sin IVA aparte ni descuentos, igual por cualquier medio),
+// acceso completo hasta el examen de 2027.
 // Deuna y transferencia: el docente avisa con su comprobante y el administrador aprueba desde el panel.
-// Tarjeta (Payphone) se agrega cuando estén las credenciales.
+// Tarjeta: Payphone (lib/payphone.ts), que abre todo al instante.
 
 export const PRECIO_CENTAVOS = 4500;
-export const IVA_PORCENTAJE = 15;
 export const ACCESO_HASTA = 'el examen de 2027';
 export const precioTexto = () => `$${(PRECIO_CENTAVOS / 100).toFixed(0)}`;
 
@@ -126,7 +126,7 @@ export async function pagosParaRevisar(db: Db): Promise<PagoConDocente[]> {
   return [...lista.filter((p) => p.estado === 'pendiente'), ...lista.filter((p) => p.estado !== 'pendiente')];
 }
 
-/** Aprueba el pago y abre todo para el docente. Si llegó recomendado, se anota la comisión. */
+/** Aprueba el pago y abre todo para el docente. Si llegó con un vendedor, se le anota su comisión. */
 export async function aprobarPago(db: Db, id: number, ahora: Date = new Date()) {
   const [p] = await db
     .update(pagos)

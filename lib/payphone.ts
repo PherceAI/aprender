@@ -4,7 +4,7 @@ import type {Db} from './db';
 import {pagos} from './db/schema';
 import {cambiarPlan, planDe} from './acceso';
 import {registrarComision} from './referidos';
-import {ACCESO_HASTA, IVA_PORCENTAJE, PRECIO_CENTAVOS} from './pagos';
+import {ACCESO_HASTA, PRECIO_CENTAVOS} from './pagos';
 
 // Pago con tarjeta por la Cajita de Pagos de Payphone (docs.payphone.app/cajita-de-pagos).
 // 1. La página de acceso muestra la Cajita con el token y el storeId de la app WEB de Payphone.
@@ -25,11 +25,9 @@ export function configPayphone(env: Record<string, string | undefined> = process
   return token && storeId ? {token, storeId} : null;
 }
 
-/** El precio en centavos, separado como lo pide Payphone: base gravada + IVA = total (el IVA ya está incluido). */
-export function montosPayphone(total = PRECIO_CENTAVOS, iva = IVA_PORCENTAJE) {
-  const amountWithTax = Math.round((total * 100) / (100 + iva));
-  const tax = total - amountWithTax;
-  return {amount: total, amountWithTax, tax};
+/** El precio en centavos como lo pide Payphone. Son $45 cerrados, sin IVA aparte: todo va como monto sin impuesto. */
+export function montosPayphone(total = PRECIO_CENTAVOS) {
+  return {amount: total, amountWithoutTax: total};
 }
 
 /** Un id único por intento de pago, que empieza con el id del docente: así se sabe de quién es al volver. */

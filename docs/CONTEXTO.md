@@ -18,11 +18,11 @@ Lee esto antes de trabajar. Después lee `CLAUDE.md`, `VISION.md`, `PRODUCT.md`,
 - **Coolify:** panel.automationpherce.cloud, proyecto «Ruta Docente», app `awqesizwrfjoonek78fkjgwo`.
   - Para desplegar: push a `main` y luego `source ~/.coolify-api.sh; api POST /deploy -d '{"uuid":"awqesizwrfjoonek78fkjgwo"}'`.
 - **Secretos:** la clave de Gemini y las contraseñas viven solo en las variables de Coolify y en `data-local/` (ignorado por git). Nunca van al chat ni al repo.
-- **Local:** `npm run dev` en el puerto 3200. Pruebas: `npm test`; hoy pasan 114. Prueba de carga: `npm run carga` (ver `docs/prueba-de-carga.md`).
+- **Local:** `npm run dev` en el puerto 3200. Pruebas: `npm test`; hoy pasan 113. Prueba de carga: `npm run carga` (ver `docs/prueba-de-carga.md`).
 - **Stack:** Next.js 15, Drizzle, Postgres (PGlite en local), Tailwind v4 y Gemini (`gemini-3.8-flash`) para el tutor.
 
 ## Cómo funciona la plataforma
-1. **Entrada:** la landing lleva a registrarse gratis, con correo o con Google. La app instalada entra por `/entrar`, que manda a cada rol a su pantalla (docente → /inicio, admin → /admin, vendedora → /ventas). La cuenta gratis trae el diagnóstico y 3 lecciones que el docente elige de cualquier tema (tabla `lecciones_elegidas`). Con el pago no hay ningún orden obligatorio: todo tema abierto se estudia libremente. Lo demás se desbloquea con el **pago único de $45**: Deuna o transferencia (el admin aprueba el comprobante en Panel → Pagos) o tarjeta con Payphone (`lib/acceso.ts`, `lib/pagos.ts`, `lib/payphone.ts`).
+1. **Entrada:** la landing lleva a registrarse gratis, con correo o con Google. La app instalada entra por `/entrar`, que manda a cada rol a su pantalla (docente → /inicio, admin → /admin, vendedora → /ventas). La cuenta gratis trae el diagnóstico y 3 lecciones que el docente elige de cualquier tema (tabla `lecciones_elegidas`). Con el pago no hay ningún orden obligatorio: todo tema abierto se estudia libremente. Lo demás se desbloquea con el **pago único de $45 cerrados** (sin IVA aparte ni descuentos): Deuna o transferencia (el admin aprueba el comprobante en Panel → Pagos) o tarjeta con Payphone (`lib/acceso.ts`, `lib/pagos.ts`, `lib/payphone.ts`).
 2. **Diagnóstico:** el docente elige su especialidad (su curso) y hace un diagnóstico con al menos una pregunta por tema: 40 en Ciencias Naturales (31 temas) y 47 en EGB (44 temas). Al final ve un informe tema por tema.
 3. **Inicio:** muestra un solo «siguiente paso», «Tu meta de hoy», los pasos del método y la actividad de la semana.
 4. **Cada tema:**
@@ -38,7 +38,7 @@ Lee esto antes de trabajar. Después lee `CLAUDE.md`, `VISION.md`, `PRODUCT.md`,
 7. **Ficha oficial:** un PDF por curso (`public/ficha-tecnica-ccnn.pdf`, `public/ficha-tecnica-egb.pdf`) y cada tema enlaza a su página exacta (`lib/ficha.ts`).
 8. **App instalable (PWA):** service worker (`public/sw.js`, no guarda íconos ni manifiesto), página sin conexión y el botón «Instalar la app». Íconos de `scripts/iconos.py` con versión en el nombre.
 
-10. **Referidos y vendedoras:** ver CLAUDE.md. Panel → Referidos invita vendedoras; ellas entran a /ventas con su cuenta.
+10. **Equipo de ventas:** ver CLAUDE.md. Solo los vendedores ganan ($10 por docente que paga). «Trabaja con nosotros» (/equipo) lleva a pedir entrar por WhatsApp; Panel → Vendedores manda la invitación; el panel está en /ventas (cuenta de ventas o la misma del docente).
 11. **Prueba de carga (30 nov):** 300 docentes simultáneos sin errores (`npm run carga`, `docs/prueba-de-carga.md`).
 
 9. **Modo revisión (temporal, antes del lanzamiento):**
@@ -73,8 +73,8 @@ Lee esto antes de trabajar. Después lee `CLAUDE.md`, `VISION.md`, `PRODUCT.md`,
 - **Revisión del docente experto** de todo el contenido escrito el 30 nov (Ciencias Naturales EGB Superior, Lengua, Ciencias Naturales y Ciencias Sociales de EGB) y de las 22 preguntas del diagnóstico ampliado.
 - **Reparto de las 60 preguntas de EGB** entre las 4 asignaturas: la ficha no lo dice; hoy pesa igual cada tema. Preguntar al cuñado.
 - **Payphone:** las variables están en Coolify, pero falta confirmar que son de la cuenta de Pragma y hacer un pago real de prueba.
-- **Logo que «salta» al abrir la app instalada en Android:** se corrigieron los íconos (v5, medido con un video del dueño). Falta que el dueño confirme en su teléfono tras reinstalar. Si sigue, la salida segura es publicar la app en Play Store (TWA), donde se controla la pantalla de inicio.
-- **Ingreso con Google desde la invitación de vendedora:** probado con correo; con una cuenta de Google real, falta.
+- **Logo que «salta» al abrir la app instalada en Android:** el 30 nov se probó sin ícono enmascarable (commit 7faf03f) y el dueño dice que sigue saltando. Las tres pantallas de inicio son de Android y Chrome, no nuestras. Falta que elija: acceso directo sin logo (con la barra de Chrome), volver a poner el ícono enmascarable, o Play Store (TWA).
+- **Ingreso con Google desde la invitación al equipo de ventas:** probado con correo y con la cuenta de docente abierta; con una cuenta de Google real, falta.
 - **Detalles menores que quedaron anotados:**
   - dos pestañas terminando la misma prueba;
   - una cuenta sin especialidad;

@@ -339,7 +339,7 @@ export const pagos = pgTable(
       .notNull()
       .references(() => usuarios.id, {onDelete: 'cascade'}),
     metodo: text({enum: METODOS_PAGO}).notNull(),
-    /** En centavos, IVA incluido. */
+    /** En centavos. */
     monto: integer().notNull(),
     estado: text({enum: ESTADOS_PAGO}).notNull().default('pendiente'),
     /** Número de comprobante o referencia que escribe el docente (o el id de Payphone). */
@@ -367,14 +367,14 @@ export const ajustes = pgTable('ajustes', {
   valor: text().notNull(),
 });
 
-// ───────────── Referidos: vendedoras y docentes que recomiendan Pragma ─────────────
+// ───────────── Vendedores: el equipo que lleva Pragma a los docentes ─────────────
 
-export const TIPOS_REFERIDOR = ['vendedora', 'docente'] as const;
 export const ESTADOS_COMISION = ['por-pagar', 'pagada'] as const;
 
 /**
- * Quien recomienda Pragma con su enlace (/r/CODIGO). La vendedora entra por la invitación del administrador (lib/vendedoras.ts)
- * y gana más; cada docente que pagó tiene el suyo. Se gana solo cuando el recomendado paga.
+ * Cada vendedor del equipo, con su enlace (/r/CODIGO). Entra por la invitación del administrador (lib/vendedoras.ts):
+ * con una cuenta solo de ventas (rol vendedora) o con su misma cuenta de docente. Gana cuando el docente que trajo paga.
+ * (La tabla conserva el nombre «referidores»: los docentes que trae son sus «referidos».)
  */
 export const referidores = pgTable(
   'referidores',
@@ -382,30 +382,21 @@ export const referidores = pgTable(
     id: serial().primaryKey(),
     /** El código del enlace, en mayúsculas: /r/MARIA. */
     codigo: text().notNull(),
-    tipo: text({enum: TIPOS_REFERIDOR}).notNull(),
     nombre: text().notNull(),
-    /** Su cuenta: la del docente, o la de la vendedora que aceptó su invitación. */
+    /** Su cuenta: la de ventas o la de docente con la que aceptó la invitación. */
     usuarioId: text().references(() => usuarios.id, {onDelete: 'cascade'}),
-    /** Lo que gana por cada recomendado que paga, en centavos. */
-    comision: integer().notNull(),
-    /** WhatsApp o correo de la vendedora, para el administrador. */
+    /** Su WhatsApp, para el administrador. */
     contacto: text().notNull().default(''),
     /** Dónde se le paga (número de Deuna o cuenta). */
     cobro: text().notNull().default(''),
-    /** Clave del panel privado de la vendedora (/ventas/<clave>), sin contraseña. */
-    clavePanel: text(),
-    /** Apagado: su enlace deja de asignar recomendados nuevos (lo ya ganado se le paga igual). */
+    /** Apagado: su enlace deja de anotar docentes nuevos (lo ya ganado se le paga igual). */
     activo: boolean().notNull().default(true),
     creado: timestamp({withTimezone: true}).notNull().defaultNow(),
   },
-  (t) => [
-    uniqueIndex('referidores_codigo_unico').on(t.codigo),
-    uniqueIndex('referidores_usuario_unico').on(t.usuarioId),
-    uniqueIndex('referidores_panel_unico').on(t.clavePanel),
-  ]
+  (t) => [uniqueIndex('referidores_codigo_unico').on(t.codigo), uniqueIndex('referidores_usuario_unico').on(t.usuarioId)]
 );
 
-/** Quién recomendó a cada docente. La primera recomendación es la que vale y no se cambia. */
+/** Qué vendedor trajo a cada docente. El primero es el que vale y no se cambia. */
 export const referidos = pgTable(
   'referidos',
   {
@@ -420,22 +411,16 @@ export const referidos = pgTable(
   (t) => [index('referidos_referidor').on(t.referidorId)]
 );
 
-/**
- * Invitación del administrador para que una vendedora cree su cuenta (con Google o con correo).
- * Sirve una sola vez y vence. Si trae referidorId, es para una vendedora creada antes: se le une la cuenta.
- */
+/** Invitación del administrador para entrar al equipo de ventas. Sirve una sola vez y vence. */
 export const invitacionesVendedora = pgTable('invitaciones_vendedora', {
   token: text().primaryKey(),
-  referidorId: integer().references(() => referidores.id, {onDelete: 'cascade'}),
-  /** Comisión por venta, en centavos (solo para una vendedora nueva). */
-  comision: integer().notNull(),
   creada: timestamp({withTimezone: true}).notNull().defaultNow(),
   vence: timestamp({withTimezone: true}).notNull(),
   usada: timestamp({withTimezone: true}),
   usuarioId: text().references(() => usuarios.id, {onDelete: 'set null'}),
 });
 
-/** Lo que se le debe a quien recomendó: una comisión por cada docente que pagó, y una sola vez. */
+/** Lo que se le debe al vendedor: una comisión por cada docente que pagó, y una sola vez. */
 export const comisiones = pgTable(
   'comisiones',
   {

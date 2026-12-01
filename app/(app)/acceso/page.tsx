@@ -1,6 +1,6 @@
 import type {Metadata} from 'next';
 import Link from 'next/link';
-import {Building2, Check, Clock, CreditCard, ExternalLink, Gift, MessageCircle, QrCode, UserCheck, XCircle} from 'lucide-react';
+import {BadgeDollarSign, Building2, Check, Clock, CreditCard, ExternalLink, MessageCircle, QrCode, UserCheck, XCircle} from 'lucide-react';
 import {requerirDocente} from '@/lib/auth/cookies';
 import {getDb} from '@/lib/db';
 import {LECCIONES_GRATIS, planDe} from '@/lib/acceso';
@@ -10,7 +10,9 @@ import {CAJITA_CSS, CAJITA_JS, configPayphone, datosCajita} from '@/lib/payphone
 import {AvisoPago} from './aviso-pago';
 import {CajitaPayphone} from './cajita-payphone';
 import {CodigoReferido} from './codigo-referido';
-import {COMISION_DOCENTE, dolares, nombreCorto, referidoDe} from '@/lib/referidos';
+import {referidoDe} from '@/lib/referidos';
+import {vendedorDeUsuario} from '@/lib/vendedoras';
+import {AvisoEquipo} from '@/components/aviso-equipo';
 
 export const metadata: Metadata = {title: 'Acceso completo'};
 
@@ -30,19 +32,27 @@ export default async function Acceso() {
   const whatsapp = enlaceAcceso();
 
   if (plan === 'completo') {
+    // Ya pagó: le dio valor a Pragma. Si todavía no vende, se le invita al equipo; si ya vende, va a su panel.
+    const vendedor = await vendedorDeUsuario(db, u.id);
     return (
-      <div className="rise mx-auto max-w-[640px]">
-        <h1 className="text-[30px] font-semibold tracking-[-0.04em] text-ink sm:text-[36px]">Tienes el acceso completo</h1>
-        <p className="mt-1.5 text-[16px] text-ink-2">Todo Pragma está abierto para ti hasta {ACCESO_HASTA}.</p>
-        <Link href="/recomienda" className="card mt-5 flex items-center gap-4 p-4 hover:bg-surface-2 sm:p-5">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
-            <Gift size={20} />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[16px] font-semibold text-ink">Recomienda y gana</span>
-            <span className="text-[14px] text-ink-2">{dolares(COMISION_DOCENTE)} por cada colega que pague con tu enlace.</span>
-          </span>
-        </Link>
+      <div className="rise mx-auto flex max-w-[640px] flex-col gap-5">
+        <div>
+          <h1 className="text-[30px] font-semibold tracking-[-0.04em] text-ink sm:text-[36px]">Tienes el acceso completo</h1>
+          <p className="mt-1.5 text-[16px] text-ink-2">Todo Pragma está abierto para ti hasta {ACCESO_HASTA}.</p>
+        </div>
+        {vendedor ? (
+          <Link href="/ventas" className="card flex items-center gap-4 p-4 hover:bg-surface-2 sm:p-5">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
+              <BadgeDollarSign size={20} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[16px] font-semibold text-ink">Mis ventas</span>
+              <span className="text-[14px] text-ink-2">Tu enlace, tus docentes y tu saldo.</span>
+            </span>
+          </Link>
+        ) : (
+          <AvisoEquipo />
+        )}
       </div>
     );
   }
@@ -60,7 +70,7 @@ export default async function Acceso() {
         <p className="mt-1 text-[15.5px] text-white">Hoy tienes el diagnóstico, {LECCIONES_GRATIS} lecciones a tu elección y un simulacro. Con un solo pago se abre todo.</p>
         <div className="mt-5 flex flex-wrap items-end gap-x-4 gap-y-1">
           <p className="num text-[52px] leading-none font-semibold tracking-[-0.04em]">{precioTexto()}</p>
-          <p className="pb-1.5 text-[15px] font-medium text-white">Pago único, IVA incluido. Acceso hasta {ACCESO_HASTA}.</p>
+          <p className="pb-1.5 text-[15px] font-medium text-white">Pago único. Acceso hasta {ACCESO_HASTA}.</p>
         </div>
         <ul className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-2.5 sm:grid-cols-2">
           {INCLUYE.map((x) => (
@@ -159,12 +169,12 @@ export default async function Acceso() {
 
       {recomendo ? (
         <p className="flex items-center gap-2 px-1 text-[14.5px] text-ink-2">
-          <UserCheck size={17} className="shrink-0 text-ok" /> Te recomendó {recomendo.tipo === 'docente' ? nombreCorto(recomendo.nombre) : recomendo.nombre}.
+          <UserCheck size={17} className="shrink-0 text-ok" /> Te inscribió {recomendo.nombre}, del equipo Pragma.
         </p>
       ) : (
         <section className="card p-5 sm:p-6">
-          <h2 className="text-[16px] font-semibold text-ink">¿Te recomendó alguien?</h2>
-          <p className="mt-1 text-[14.5px] text-ink-2">Escribe su código para que reciba el reconocimiento. Tu precio no cambia.</p>
+          <h2 className="text-[16px] font-semibold text-ink">¿Te inscribió alguien del equipo Pragma?</h2>
+          <p className="mt-1 text-[14.5px] text-ink-2">Escribe su código antes de pagar para que la venta quede a su nombre. Tu precio no cambia.</p>
           <CodigoReferido />
         </section>
       )}
