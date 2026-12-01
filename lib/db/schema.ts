@@ -119,6 +119,26 @@ export const preguntas = pgTable(
   (t) => [index('preguntas_tema').on(t.temaId)]
 );
 
+/** Las tarjetas de repaso de cada tema (el mazo «Repasa las ideas clave»). Se generan de las lecciones: contenido/tarjetas.ts. */
+export const tarjetas = pgTable(
+  'tarjetas',
+  {
+    id: text().primaryKey(),
+    temaId: text()
+      .notNull()
+      .references(() => temas.id, {onDelete: 'cascade'}),
+    leccionId: text()
+      .notNull()
+      .references(() => lecciones.id, {onDelete: 'cascade'}),
+    contexto: text().notNull(),
+    frente: text().notNull(),
+    /** Una línea, o dos con etiqueta (las columnas de una comparación). */
+    reverso: jsonb().$type<{etiqueta?: string; texto: string}[]>().notNull(),
+    orden: integer().notNull(),
+  },
+  (t) => [index('tarjetas_tema').on(t.temaId)]
+);
+
 // ───────────── Docentes y su avance ─────────────
 
 export const usuarios = pgTable(
@@ -240,6 +260,22 @@ export const repaso = pgTable(
     fallos: integer().notNull().default(0),
   },
   (t) => [primaryKey({columns: [t.usuarioId, t.preguntaId]}), index('repaso_proxima').on(t.usuarioId, t.proxima)]
+);
+
+/** Las tarjetas que al docente le costaron: vuelven con las mismas cajas que las preguntas (1, 3, 7, 14 y 30 días). */
+export const repasoTarjetas = pgTable(
+  'repaso_tarjetas',
+  {
+    usuarioId: text()
+      .notNull()
+      .references(() => usuarios.id, {onDelete: 'cascade'}),
+    tarjetaId: text()
+      .notNull()
+      .references(() => tarjetas.id, {onDelete: 'cascade'}),
+    caja: smallint().notNull().default(0),
+    proxima: date().notNull(),
+  },
+  (t) => [primaryKey({columns: [t.usuarioId, t.tarjetaId]}), index('repaso_tarjetas_proxima').on(t.usuarioId, t.proxima)]
 );
 
 export const progresoLecciones = pgTable(

@@ -1,6 +1,7 @@
 import {and, asc, eq, inArray} from 'drizzle-orm';
 import {VIDEOS_ACTIVOS} from './videos';
 import type {Seccion} from '../contenido/tipos';
+import {mapaDeTema, type Mapa} from '../contenido/actividades';
 import type {Db} from './db';
 import {especialidades, intentos, lecciones, notas, progresoLecciones, temas, unidades, usuarios} from './db/schema';
 import {marcarAprendiendo, nivelesDe, temasConPeso, type EstadoDominio} from './dominio';
@@ -174,4 +175,14 @@ export async function guardarNota(db: Db, usuarioId: string, leccionId: string, 
     .insert(notas)
     .values({usuarioId, leccionId, texto: limpio})
     .onConflictDoUpdate({target: [notas.usuarioId, notas.leccionId], set: {texto: limpio, actualizado: new Date()}});
+}
+
+/** El mapa del tema (para ver y para completar): sale de sus lecciones, en su orden (contenido/actividades.ts). */
+export async function mapaDelTema(db: Db, temaId: string): Promise<Mapa> {
+  const ls = await db
+    .select({id: lecciones.id, titulo: lecciones.titulo, contenido: lecciones.contenido})
+    .from(lecciones)
+    .where(eq(lecciones.temaId, temaId))
+    .orderBy(asc(lecciones.orden));
+  return mapaDeTema({lecciones: ls.map((l) => ({id: l.id, titulo: l.titulo, contenido: (l.contenido as Seccion[] | null) ?? undefined}))});
 }

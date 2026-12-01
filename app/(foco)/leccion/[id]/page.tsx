@@ -14,6 +14,7 @@ import {ElegirLeccion} from '@/components/elegir-leccion';
 import {estadoAcceso} from '@/lib/acceso';
 import {precioDe, textoPrecio} from '@/lib/pagos';
 import {Reproductor, type Control} from '@/components/leccion/reproductor';
+import {actividadDeLeccion} from '@/contenido/actividades';
 
 export const metadata: Metadata = {title: 'Lección'};
 
@@ -68,6 +69,7 @@ export default async function Leccion({params}: {params: Promise<{id: string}>})
       siguiente={l.siguiente}
       fichaPagina={pagina ? {pagina, url: enlaceFicha(pagina, u.especialidadId)} : null}
       control={control}
+      actividad={actividadDeLeccion({contenido: l.contenido})}
       nota={l.nota}
       historial={historial}
       tutorActivo={tutorDisponible()}

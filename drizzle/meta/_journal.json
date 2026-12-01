@@ -106,6 +106,13 @@
       "when": 1796092435797,
       "tag": "0014_demo_y_novedades",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796097133603,
+      "tag": "0015_tarjetas",
+      "breakpoints": true
     }
   ]
 }

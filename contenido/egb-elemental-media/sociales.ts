@@ -156,20 +156,20 @@ export const LECCIONES_SOCIALES: Record<string, TemaAbierto> = {
           tipo: 'puntos',
           titulo: 'Sus características',
           puntos: [
-            'Nació en el Congreso de Angostura (1819) y su Constitución se dictó en Cúcuta (1821).',
-            'Gobierno centralista desde Bogotá: Bolívar presidente y Francisco de Paula Santander vicepresidente.',
-            'Nuestro territorio fue el Distrito del Sur, con los departamentos de Quito, Guayaquil y Azuay.',
-            'El Distrito del Sur aportó soldados, dinero e impuestos para la campaña de liberación del Perú.',
+            'Origen: nació en el Congreso de Angostura (1819) y su Constitución se dictó en Cúcuta (1821).',
+            'Gobierno: centralista desde Bogotá, con Bolívar de presidente y Francisco de Paula Santander de vicepresidente.',
+            'Distrito del Sur: así se llamó nuestro territorio, con los departamentos de Quito, Guayaquil y Azuay.',
+            'Aporte a la guerra: el Distrito del Sur dio soldados, dinero e impuestos para la campaña de liberación del Perú.',
           ],
         },
         {
           tipo: 'puntos',
           titulo: 'Por qué se desintegró',
           puntos: [
-            'El centralismo de Bogotá chocaba con los intereses de cada región.',
-            'Los caudillos regionales, como Páez en Venezuela, buscaban el poder.',
-            'Las enormes distancias y la crisis económica por los gastos de la guerra.',
-            'En 1830 Venezuela se separó, Sucre fue asesinado en Berruecos y Bolívar murió.',
+            'Centralismo: el gobierno de Bogotá chocaba con los intereses de cada región.',
+            'Caudillos: los jefes regionales, como Páez en Venezuela, buscaban el poder.',
+            'Distancias y crisis: las regiones estaban muy lejos entre sí y los gastos de la guerra dejaron una crisis económica.',
+            'El final, en 1830: Venezuela se separó, Sucre fue asesinado en Berruecos y Bolívar murió.',
           ],
         },
         {

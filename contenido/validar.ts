@@ -1,4 +1,5 @@
 import {LABORATORIOS, zonasDe} from './laboratorios';
+import {MIN_TARJETAS, tarjetasDeTema} from './tarjetas';
 import type {Contenido, Pregunta} from './tipos';
 
 // Revisa que el contenido de una especialidad esté completo y coherente antes de sembrarlo.
@@ -91,6 +92,11 @@ export function validarContenido(c: Contenido): string[] {
     const prueba = propias.filter((p) => p.usos.includes('prueba')).length;
     if (diag < MIN_DIAGNOSTICO_TEMA) err(`Tema «${t.id}»: necesita al menos ${MIN_DIAGNOSTICO_TEMA} preguntas de diagnostico-tema y tiene ${diag}`);
     if (prueba < MIN_PRUEBA_TEMA) err(`Tema «${t.id}»: necesita al menos ${MIN_PRUEBA_TEMA} preguntas de prueba y tiene ${prueba}`);
+    // El mazo «Repasa las ideas clave» sale de las lecciones (contenido/tarjetas.ts): listas «término: explicación»,
+    // comparaciones y ejemplos. Si no alcanza, falta escribir alguna de esas piezas en el tema.
+    const mazo = tarjetasDeTema(t).length;
+    if (new Set(tarjetasDeTema(t).map((x) => x.id)).size !== mazo) err(`Tema «${t.id}»: dos tarjetas de repaso salen con el mismo id`);
+    if (mazo < MIN_TARJETAS) err(`Tema «${t.id}»: sus lecciones dan ${mazo} tarjetas de repaso y se necesitan ${MIN_TARJETAS} (listas «término: explicación», comparaciones o ejemplos)`);
   }
 
   return errores;

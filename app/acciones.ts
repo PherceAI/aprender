@@ -8,6 +8,7 @@ import {bloqueado, limpiarFallos, registrarFallo} from '@/lib/auth/clave';
 import {firmarToken, INICIO_DE, leerToken} from '@/lib/auth/sesion';
 import {getDb} from '@/lib/db';
 import {completarLeccion, guardarNota} from '@/lib/curso';
+import {calificarTarjeta} from '@/lib/tarjetas';
 import {saltarTema} from '@/lib/dominio';
 import {ErrorAcademia, iniciarIntento, responder, terminarIntento, type Respuesta, type Retro, type TipoIntento} from '@/lib/intentos';
 import {porQueMeEquivoque, preguntarTutor, type RespuestaTutor} from '@/lib/tutor';
@@ -139,6 +140,20 @@ export async function accionElegirLeccion(leccionId: string) {
   await elegirLeccion(await getDb(), u.id, leccionId);
   revalidatePath('/', 'layout');
   redirect(`/leccion/${leccionId}`);
+}
+
+/** «La sabía» o «Me costó» en una tarjeta de repaso: decide cuándo vuelve. Repetirla da lo mismo (lib/tarjetas.ts). */
+export async function accionCalificarTarjeta(tarjetaId: string, sabia: boolean): Promise<{ok: true} | {error: string; codigo: ErrorAcademia['codigo']}> {
+  const u = await requerirUsuario();
+  if (typeof tarjetaId !== 'string' || typeof sabia !== 'boolean') return {error: 'Respuesta no válida', codigo: 'invalida'};
+  try {
+    await calificarTarjeta(await getDb(), u.id, tarjetaId, sabia, new Date());
+  } catch (e) {
+    if (e instanceof ErrorAcademia) return {error: e.message, codigo: e.codigo};
+    throw e;
+  }
+  revalidatePath('/repaso');
+  return {ok: true};
 }
 
 export async function accionGuardarNota(leccionId: string, texto: string) {

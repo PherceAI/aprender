@@ -17,6 +17,15 @@
         ],
         "createdAt": "2026-11-26T23:20:42.642Z",
         "reason": "La referencia que mandó el dueño (plantilla Eduma, 26 nov) tiene esta misma línea sobre el titular de la portada"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "components/mapa.tsx"
+        ],
+        "createdAt": "2026-12-01T04:20:59.633Z",
+        "reason": "Claude: L39 y L123 son el conector gris en L del árbol del mapa (border-line, 2 px), no un borde de acento sobre una tarjeta"
       }
     ]
   }

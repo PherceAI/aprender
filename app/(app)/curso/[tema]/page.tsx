@@ -1,13 +1,15 @@
 import type {Metadata} from 'next';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
-import {ArrowLeft, Check, CheckCircle2, Circle, FileText, Gift, Lock, Play, Target, Trophy} from 'lucide-react';
+import {ArrowLeft, Check, CheckCircle2, Circle, FileText, Gift, Layers, Lock, Network, Play, Target, Trophy} from 'lucide-react';
 import {requerirDocente} from '@/lib/auth/cookies';
 import {getDb} from '@/lib/db';
-import {temaDetalle} from '@/lib/curso';
+import {mapaDelTema, temaDetalle} from '@/lib/curso';
+import {MapaVer} from '@/components/mapa';
 import {LECCIONES_GRATIS, estadoAcceso} from '@/lib/acceso';
 import {enlaceFicha, paginaDeTema} from '@/lib/ficha';
 import {ErrorAcademia} from '@/lib/intentos';
+import {tamanoMazo} from '@/lib/tarjetas';
 import {Anillo, btn} from '@/components/ui';
 import {BotonIniciar} from '@/components/boton-iniciar';
 
@@ -27,7 +29,7 @@ export default async function Tema({params}: {params: Promise<{tema: string}>}) 
     if (e instanceof ErrorAcademia) notFound();
     throw e;
   }
-  const acceso = await estadoAcceso(db, u.id);
+  const [acceso, mazo, mapa] = await Promise.all([estadoAcceso(db, u.id), tamanoMazo(db, t.id), mapaDelTema(db, t.id)]);
   const plan = acceso.plan;
   const hechas = t.lecciones.filter((l) => l.completada).length;
   const todas = hechas === t.lecciones.length;
@@ -90,6 +92,9 @@ export default async function Tema({params}: {params: Promise<{tema: string}>}) 
         </section>
       ) : (
         <>
+          {/* El tema de un vistazo: una rama por lección (se genera de las lecciones). */}
+          <MapaVer tema={t.nombre} mapa={mapa} />
+
           {/* Paso 1: lecciones */}
           <section className={`card p-5 sm:p-7 ${paso === 1 ? 'border-2 border-accent' : ''}`}>
             <div className="flex items-center justify-between gap-3">
@@ -164,6 +169,31 @@ export default async function Tema({params}: {params: Promise<{tema: string}>}) 
               <PasoNum n={2} hecho={paso > 2} /> Haz la prueba del tema
             </h2>
             <p className="mt-2 max-w-[60ch] text-[15px] leading-relaxed text-ink-2">10 preguntas en los formatos del Ineval, con la explicación de cada una al final. Con 80 % el tema queda dominado.</p>
+            {(mazo > 0 || mapa.huecos.length > 0) && (
+              <div className="mt-4 flex flex-col gap-2">
+                <p className="text-[13.5px] font-semibold text-ink-3">Antes de la prueba</p>
+                {mazo > 0 && (
+                  <Preparacion
+                    icono={<Layers size={19} />}
+                    titulo="Repasa las ideas clave"
+                    detalle={`${mazo} tarjetas · unos ${Math.max(2, Math.round(mazo / 3))} minutos`}
+                    href={`/tarjetas/${t.id}`}
+                    accion="Repasar las tarjetas"
+                    bloqueado={plan === 'gratis'}
+                  />
+                )}
+                {mapa.huecos.length > 0 && (
+                  <Preparacion
+                    icono={<Network size={19} />}
+                    titulo="Completa el mapa del tema"
+                    detalle={`${mapa.huecos.length} espacios · unos 2 minutos`}
+                    href={`/mapa/${t.id}`}
+                    accion="Completar el mapa"
+                    bloqueado={plan === 'gratis'}
+                  />
+                )}
+              </div>
+            )}
             <div className="mt-4">
               {plan === 'gratis' ? (
                 <Link href="/acceso" className={`${btn.secondary} rounded-full px-5`}>
@@ -195,6 +225,28 @@ export default async function Tema({params}: {params: Promise<{tema: string}>}) 
             </p>
           </section>
         </>
+      )}
+    </div>
+  );
+}
+
+/** Una forma de prepararse antes de la prueba (tarjetas, mapa): fila con su acción, o el candado con la cuenta gratis. */
+function Preparacion({icono, titulo, detalle, href, accion, bloqueado}: {icono: React.ReactNode; titulo: string; detalle: string; href: string; accion: string; bloqueado: boolean}) {
+  return (
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3.5 gap-y-3 rounded-[14px] bg-surface-2 px-4 py-3.5 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-accent-soft text-accent">{icono}</span>
+      <span className="min-w-0">
+        <span className="block text-[15px] font-semibold text-ink">{titulo}</span>
+        <span className="num block text-[13.5px] text-ink-2">{detalle}</span>
+      </span>
+      {bloqueado ? (
+        <span className="col-span-2 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-ink-3 sm:col-span-1">
+          <Lock size={15} /> Acceso completo
+        </span>
+      ) : (
+        <Link href={href} className="col-span-2 inline-flex h-11 items-center justify-center rounded-full border border-line bg-surface px-5 text-[14.5px] font-semibold text-ink hover:border-accent sm:col-span-1">
+          {accion}
+        </Link>
       )}
     </div>
   );

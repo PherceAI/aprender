@@ -173,7 +173,7 @@ export const LECCIONES_SERES_VIVOS: Record<string, TemaAbierto> = {
         {tipo: 'clave', texto: 'Trampa típica: las plantas también respiran. De día hacen fotosíntesis y respiración; de noche, solo respiración.'},
       ],
       3: [
-        {tipo: 'texto', texto: 'El ciclo celular es la vida de una célula desde que se forma hasta que se divide. Tiene dos grandes etapas: la interfase, la más larga, y la fase M o de división (mitosis y citocinesis).'},
+        {tipo: 'texto', texto: 'El ciclo celular es la vida de una célula desde que se forma hasta que se divide. Tiene dos grandes etapas: la interfase, la más larga, y la fase M o de división (mitosis y citocinesis). Las células que dejan de dividirse, como las neuronas, salen del ciclo y quedan en G0.'},
         {
           tipo: 'puntos',
           titulo: 'Las etapas en orden',
@@ -182,7 +182,6 @@ export const LECCIONES_SERES_VIVOS: Record<string, TemaAbierto> = {
             'S: se replica (copia) el ADN; cada cromosoma queda con dos cromátidas.',
             'G2: la célula se prepara para dividirse.',
             'M: mitosis (se reparte el núcleo) y citocinesis (se divide el citoplasma).',
-            'G0: las células que dejan de dividirse, como las neuronas, salen del ciclo.',
           ],
         },
         {

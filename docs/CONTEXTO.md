@@ -18,7 +18,7 @@ Lee esto antes de trabajar. Después lee `CLAUDE.md`, `VISION.md`, `PRODUCT.md`,
 - **Coolify:** panel.automationpherce.cloud, proyecto «Ruta Docente», app `awqesizwrfjoonek78fkjgwo`.
   - Para desplegar: push a `main` y luego `source ~/.coolify-api.sh; api POST /deploy -d '{"uuid":"awqesizwrfjoonek78fkjgwo"}'`.
 - **Secretos:** la clave de Gemini y las contraseñas viven solo en las variables de Coolify y en `data-local/` (ignorado por git). Nunca van al chat ni al repo.
-- **Local:** `npm run dev` en el puerto 3200. Pruebas: `npm test`; hoy pasan 116. Prueba de carga: `npm run carga` (ver `docs/prueba-de-carga.md`).
+- **Local:** `npm run dev` en el puerto 3200. Pruebas: `npm test`; hoy pasan 131. Prueba de carga: `npm run carga` (ver `docs/prueba-de-carga.md`).
 - **Stack:** Next.js 15, Drizzle, Postgres (PGlite en local), Tailwind v4. El tutor con Gemini (`gemini-3.8-flash`) está apagado desde el 30 nov (`TUTOR_ACTIVO` en lib/tutor-activo.ts).
 
 ## Cómo funciona la plataforma
@@ -26,13 +26,15 @@ Lee esto antes de trabajar. Después lee `CLAUDE.md`, `VISION.md`, `PRODUCT.md`,
 2. **Diagnóstico:** el docente elige su especialidad (su curso) y hace un diagnóstico con al menos una pregunta por tema: 40 en Ciencias Naturales (31 temas) y 47 en EGB (44 temas). Al final ve un informe tema por tema.
 3. **Inicio:** muestra un solo «siguiente paso», «Tu meta de hoy», los pasos del método y la actividad de la semana.
 4. **Cada tema:**
-   - lecciones por pantallas: una idea a la vez, tarjetas, comparaciones, laboratorio de la célula, ejemplos de la vida real y una pregunta de control. **No hay videos** (apagados con `VIDEOS_ACTIVOS` en lib/videos.ts);
+   - «Mira el tema completo»: el mapa del tema, una rama por lección;
+   - lecciones por pantallas: una idea a la vez, tarjetas, comparaciones, laboratorio de la célula, ejemplos de la vida real resueltos paso a paso, una actividad (ordenar, clasificar o unir) y una pregunta de control. **No hay videos** (apagados con `VIDEOS_ACTIVOS` en lib/videos.ts);
    - práctica;
+   - antes de la prueba (acceso completo): tarjetas de repaso «Repasa las ideas clave» y «Completa el mapa del tema». Todo se genera solo de las lecciones; ver CLAUDE.md;
    - prueba del tema: con 80 % queda dominado.
 5. **Retroalimentación:**
    - inmediata en cada pregunta, con la explicación escrita de cada opción (sin tutor de IA: está apagado);
    - «Tu avance» (nivel antes y después) en cada resultado;
-   - **Repaso** espaciado: lo fallado vuelve a 1, 3, 7, 14 y 30 días;
+   - **Repaso** espaciado: lo fallado vuelve a 1, 3, 7, 14 y 30 días; también las tarjetas marcadas «Me costó» (`/repaso/tarjetas`);
    - **Mi progreso**, con su evolución diaria.
 6. **Simulacros:** como el examen real.
 7. **Ficha oficial:** un PDF por curso (`public/ficha-tecnica-ccnn.pdf`, `public/ficha-tecnica-egb.pdf`) y cada tema enlaza a su página exacta (`lib/ficha.ts`).
@@ -70,7 +72,16 @@ Lee esto antes de trabajar. Después lee `CLAUDE.md`, `VISION.md`, `PRODUCT.md`,
 - **Al terminar:** probar en PC y teléfono, publicar y mostrarle capturas.
 
 ## Pendiente (30 nov)
-- **Revisión del docente experto** de todo el contenido escrito el 30 nov (Ciencias Naturales EGB Superior, Lengua, Ciencias Naturales y Ciencias Sociales de EGB) y de las 22 preguntas del diagnóstico ampliado.
+**Estado:** las 4 piezas didácticas están desplegadas (30 nov). El dueño probó en local tarjetas, paso a paso, clasificar y ordenar y le gustaron. El ejemplo paso a paso no trae la «predicción con opciones» del boceto: no se puede generar sin escribir la pregunta; hoy pide pensarlo antes de abrir cada paso. Los bocetos quedaron en `public/bocetos/` (ignorado por git).
+
+**Antes de vender (bloquea el lanzamiento):**
+- **Revisión del docente experto** de todo el contenido escrito el 30 nov (Ciencias Naturales EGB Superior, Lengua, Ciencias Naturales y Ciencias Sociales de EGB) y de las 22 preguntas del diagnóstico ampliado. Como las piezas didácticas salen de las lecciones, revisar las lecciones revisa también tarjetas, actividades y mapas. Además: las dos listas de «La Independencia» (EGB), reescritas en formato «término: explicación» con los mismos datos, y «Las etapas en orden» del ciclo celular (G0 pasó al texto de introducción porque no es una etapa que siga a M).
+- **Cobrar de verdad:** un pago real de prueba con Payphone (confirmar que las variables son de la cuenta de Pragma) y revisar que el QR de Deuna no tenga monto fijo (hay dos precios: $50 y $45).
+- **Apagar el modo revisión** (`REVISION_CLAVE` en Coolify) cuando el cuñado termine de comentar.
+
+**Después (no bloquea):**
+- **Espacios en la plataforma:** el dueño notó que el contenido queda pegado arriba con un hueco abajo (el mazo ya se centró). Revisar la lección y las demás pantallas.
+- **Los cursos que faltan:** se cargan sobre el mismo núcleo (`contenido/`); las tarjetas, actividades y mapas salen solos si las lecciones usan listas «término: explicación», comparaciones y ejemplos.
 - **Reparto de las 60 preguntas de EGB** entre las 4 asignaturas: la ficha no lo dice; hoy pesa igual cada tema. Preguntar al cuñado.
 - **Payphone:** las variables están en Coolify, pero falta confirmar que son de la cuenta de Pragma y hacer un pago real de prueba.
 - **Logo que «salta» al abrir la app instalada en Android:** el 30 nov se probó sin ícono enmascarable (commit 7faf03f) y el dueño dice que sigue saltando. Las tres pantallas de inicio son de Android y Chrome, no nuestras. Falta que elija: acceso directo sin logo (con la barra de Chrome), volver a poner el ícono enmascarable, o Play Store (TWA).

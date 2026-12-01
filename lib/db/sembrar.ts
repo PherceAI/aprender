@@ -1,14 +1,16 @@
-import {count, eq, inArray, isNotNull, and, sql} from 'drizzle-orm';
+import {count, eq, inArray, isNotNull, and, notInArray, sql} from 'drizzle-orm';
 import {CONTENIDO} from '../../contenido';
 import type {Contenido} from '../../contenido/tipos';
 import {validarContenido} from '../../contenido/validar';
+import {tarjetasDeTema} from '../../contenido/tarjetas';
 import type {Db} from './index';
-import {bloques, especialidadBloques, especialidades, lecciones, preguntas, respuestas, temas, unidades} from './schema';
+import {bloques, especialidadBloques, especialidades, lecciones, preguntas, respuestas, tarjetas, temas, unidades} from './schema';
 
 /**
  * Carga (o actualiza) el contenido en la base. Valida primero: si hay un solo error, no toca nada.
- * Actualiza por id, así que se puede correr cada vez que cambia el contenido. No borra nada
- * (borrar un tema se llevaría el avance de los docentes) y no pisa el video subido de cada tema.
+ * Actualiza por id, así que se puede correr cada vez que cambia el contenido. No borra temas ni preguntas
+ * (se llevaría el avance de los docentes) y no pisa el video subido de cada tema. Las tarjetas de repaso
+ * se generan de las lecciones; la que ya no se genera se borra, con su repaso.
  */
 export async function sembrar(db: Db, c: Contenido = CONTENIDO) {
   const errores = validarContenido(c);
@@ -49,6 +51,18 @@ export async function sembrar(db: Db, c: Contenido = CONTENIDO) {
           .onConflictDoUpdate({target: [especialidadBloques.especialidadId, especialidadBloques.bloqueId], set: {orden: i + 1}});
       }
     }
+    // Tarjetas de repaso: salen de las lecciones de cada tema abierto. Las que ya no salen se borran (con su repaso).
+    const mazos = c.bloques.flatMap((b) => b.unidades.flatMap((u) => u.temas.filter((t) => t.abierto).flatMap((t) => tarjetasDeTema(t).map((x, i) => ({...x, temaId: t.id, orden: i + 1})))));
+    if (mazos.length) {
+      await tx
+        .insert(tarjetas)
+        .values(mazos.map((x) => ({id: x.id, temaId: x.temaId, leccionId: x.leccionId, contexto: x.contexto, frente: x.frente, reverso: x.reverso, orden: x.orden})))
+        .onConflictDoUpdate({
+          target: tarjetas.id,
+          set: {temaId: sql`excluded.tema_id`, leccionId: sql`excluded.leccion_id`, contexto: sql`excluded.contexto`, frente: sql`excluded.frente`, reverso: sql`excluded.reverso`, orden: sql`excluded.orden`},
+        });
+    }
+    await tx.delete(tarjetas).where(mazos.length ? notInArray(tarjetas.id, mazos.map((x) => x.id)) : undefined);
     // Si una pregunta cambió el orden de sus opciones (mismos textos), las respuestas ya dadas se reacomodan
     // para seguir apuntando a la opción que el docente eligió: su historial y su revisión no cambian.
     const antes = new Map(

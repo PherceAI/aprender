@@ -8,6 +8,7 @@ import {getDb} from '@/lib/db';
 import {planDe} from '@/lib/acceso';
 import {precioDe, textoPrecio} from '@/lib/pagos';
 import {contarPendientes} from '@/lib/repaso';
+import {contarTarjetasPendientes} from '@/lib/tarjetas';
 import {enlaceFicha} from '@/lib/ficha';
 import {especialidadInfo} from '@/lib/evaluacion';
 import {vendedorDeUsuario} from '@/lib/vendedoras';
@@ -46,11 +47,12 @@ export default async function LayoutApp({children}: {children: React.ReactNode})
   if (u.rol === 'docente' && !u.especialidadId) redirect('/bienvenida');
   const esDocente = u.rol === 'docente';
   const db = await getDb();
-  const [plan, pendientes, vendedor, precio] = esDocente
-    ? await Promise.all([planDe(db, u.id), contarPendientes(db, u.id, new Date()), vendedorDeUsuario(db, u.id), precioDe(db, u.id)])
-    : (['completo', 0, null, 0] as const);
+  const [plan, pendientes, tarjetasHoy, vendedor, precio] = esDocente
+    ? await Promise.all([planDe(db, u.id), contarPendientes(db, u.id, new Date()), contarTarjetasPendientes(db, u.id, new Date()), vendedorDeUsuario(db, u.id), precioDe(db, u.id)])
+    : (['completo', 0, 0, null, 0] as const);
   const items = esDocente ? (vendedor ? [...DOCENTE, VENTAS] : DOCENTE) : u.rol === 'vendedora' ? [{...VENTAS, grupo: 'Aprender' as const}] : ADMIN;
-  const insignias = {'/repaso': Math.min(pendientes, 10)};
+  // Preguntas y tarjetas que vuelven hoy (las tarjetas solo cuentan con el acceso completo).
+  const insignias = {'/repaso': pendientes + (plan === 'completo' ? tarjetasHoy : 0)};
   const mini = (await cookies()).get('barra')?.value === 'mini';
   const itemsMovil: ItemNav[] = items
     .filter((i) => !esDocente || (i.href !== '/evaluacion' && i.href !== '/ventas'))

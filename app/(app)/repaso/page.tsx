@@ -1,11 +1,13 @@
 import type {Metadata} from 'next';
 import Link from 'next/link';
 import {and, eq, lte, sql} from 'drizzle-orm';
-import {CalendarClock, CheckCircle2, Lightbulb} from 'lucide-react';
+import {CalendarClock, CheckCircle2, Layers, Lightbulb} from 'lucide-react';
 import {requerirDocente} from '@/lib/auth/cookies';
 import {getDb} from '@/lib/db';
 import {preguntas, repaso, temas} from '@/lib/db/schema';
 import {contarPendientes, MAX_REPASO_DIA} from '@/lib/repaso';
+import {contarTarjetasPendientes} from '@/lib/tarjetas';
+import {planDe} from '@/lib/acceso';
 import {hoyEc} from '@/lib/util';
 import {ILUSTRACION} from '@/lib/visual';
 import {BotonIniciar} from '@/components/boton-iniciar';
@@ -20,8 +22,10 @@ export default async function Repaso() {
   const u = await requerirDocente();
   const db = await getDb();
   const ahora = new Date();
-  const [pendientes, porTema] = await Promise.all([
+  const [pendientes, plan, tarjetasHoy, porTema] = await Promise.all([
     contarPendientes(db, u.id, ahora),
+    planDe(db, u.id),
+    contarTarjetasPendientes(db, u.id, ahora),
     db
       .select({tema: temas.nombre, n: sql<number>`count(*)`.mapWith(Number)})
       .from(repaso)
@@ -91,6 +95,27 @@ export default async function Repaso() {
           )}
         </section>
       </div>
+
+      {plan === 'completo' && (
+        <section className="card flex flex-wrap items-center gap-x-4 gap-y-3 p-5 sm:p-6">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[14px] bg-accent-soft text-accent">
+            <Layers size={22} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-[18px] font-semibold tracking-[-0.02em] text-ink">
+              {tarjetasHoy ? `${tarjetasHoy} ${tarjetasHoy === 1 ? 'tarjeta' : 'tarjetas'} por repasar` : 'Tarjetas de repaso'}
+            </h2>
+            <p className="mt-0.5 text-[14.5px] text-ink-2">
+              {tarjetasHoy ? 'Las que marcaste «Me costó» en el mazo de un tema.' : 'Las que marques «Me costó» en el mazo de un tema vuelven aquí desde el día siguiente.'}
+            </p>
+          </div>
+          {tarjetasHoy > 0 && (
+            <Link href="/repaso/tarjetas" className="inline-flex h-11 items-center rounded-full bg-accent px-5 text-[14.5px] font-semibold text-white">
+              Repasar tarjetas
+            </Link>
+          )}
+        </section>
+      )}
 
       <section className="card p-5 sm:p-7">
         <h2 className="flex items-center gap-2.5 text-[18px] font-semibold text-ink">

@@ -9,6 +9,8 @@ import {Explorar} from '@/components/laboratorio/explorar';
 import {BotonIniciar} from '@/components/boton-iniciar';
 import {Notas, Tutor} from './panel';
 import {TUTOR_ACTIVO} from '@/lib/tutor-activo';
+import {pasosDeEjemplo, type Actividad} from '@/contenido/actividades';
+import {PantallaActividad} from './actividades';
 
 // La lección por pantallas: una idea a la vez, algo que hacer en cada una y una pregunta de control
 // con su explicación. Arriba se ve cuánto falta; abajo, Atrás y Continuar. El tutor y las notas van al costado.
@@ -18,8 +20,11 @@ export type Control = {enunciado: string; opciones: string[]; correcta: number; 
 
 type Pantalla =
   | {tipo: 'seccion'; s: Seccion}
+  | {tipo: 'actividad'; a: Actividad}
   | {tipo: 'control'; p: Control}
   | {tipo: 'final'};
+
+const VERBO: Record<Actividad['tipo'], string> = {ordenar: 'Ordena', clasificar: 'Clasifica', unir: 'Une'};
 
 const RETO: Record<string, string[]> = {'celula-vegetal': ['pared', 'cloroplasto', 'vacuola']};
 const LETRAS = 'ABCD';
@@ -30,17 +35,20 @@ export function Reproductor(props: {
   siguiente: {id: string; titulo: string} | null;
   fichaPagina: {pagina: number; url: string} | null;
   control: Control | null;
+  /** La actividad que se genera de esta lección (contenido/actividades.ts), antes de la pregunta de control. */
+  actividad: Actividad | null;
   nota: string;
   historial: Msg[];
   tutorActivo: boolean;
 }) {
-  const {leccion, tema, siguiente, fichaPagina, control} = props;
+  const {leccion, tema, siguiente, fichaPagina, control, actividad} = props;
   const pantallas = useMemo<Pantalla[]>(() => {
     const ps: Pantalla[] = leccion.contenido.map((s) => ({tipo: 'seccion', s}));
+    if (actividad) ps.push({tipo: 'actividad', a: actividad});
     if (control) ps.push({tipo: 'control', p: control});
     ps.push({tipo: 'final'});
     return ps;
-  }, [leccion.contenido, control]);
+  }, [leccion.contenido, control, actividad]);
 
   const clave = `leccion:${leccion.id}`;
   const [i, setI] = useState(0);
@@ -174,6 +182,17 @@ export function Reproductor(props: {
       <main className="mx-auto w-full max-w-[1080px] flex-1 px-4 pt-8 pb-36 sm:px-6 lg:pt-12">
         <div key={i} className="rise">
           {p.tipo === 'seccion' && <PantallaSeccion s={p.s} n={i + 1} total={total} titulo={leccion.titulo} onListo={() => marcarListo(i)} />}
+          {p.tipo === 'actividad' && (
+            <PantallaActividad
+              a={p.a}
+              etiqueta={
+                <Etiqueta>
+                  Pantalla {i + 1} de {total} · {VERBO[p.a.tipo]}
+                </Etiqueta>
+              }
+              onListo={() => marcarListo(i)}
+            />
+          )}
           {p.tipo === 'control' && <PantallaControl p={p.p} n={i + 1} total={total} onListo={() => marcarListo(i)} />}
           {p.tipo === 'final' && (
             <PantallaFinal
@@ -228,16 +247,17 @@ export function Reproductor(props: {
 }
 
 function requiereAccion(p: Pantalla) {
-  if (p.tipo === 'control') return true;
+  if (p.tipo === 'control' || p.tipo === 'actividad') return true;
   if (p.tipo === 'seccion') return p.s.tipo === 'laboratorio' || p.s.tipo === 'puntos' || p.s.tipo === 'ejemplo';
   return false;
 }
 
 function pistaDe(p: Pantalla) {
   if (p.tipo === 'control') return 'Responde para seguir';
+  if (p.tipo === 'actividad') return 'Completa la actividad';
   if (p.tipo === 'seccion' && p.s.tipo === 'laboratorio') return 'Explora la célula';
   if (p.tipo === 'seccion' && p.s.tipo === 'puntos') return 'Toca las tarjetas';
-  if (p.tipo === 'seccion' && p.s.tipo === 'ejemplo') return 'Mira la explicación';
+  if (p.tipo === 'seccion' && p.s.tipo === 'ejemplo') return 'Sigue los pasos';
   return '';
 }
 
@@ -395,40 +415,65 @@ function Laboratorio({s, n, total, onListo}: {s: Extract<Seccion, {tipo: 'labora
 }
 
 /** Ejemplo de la vida real: primero piensa por qué pasa; después ve la explicación. */
+/**
+ * Ejemplo resuelto paso a paso: primero la situación y «piénsalo»; después la explicación se abre de a un paso
+ * (cada frase es un paso: contenido/actividades.ts), con los cálculos resaltados.
+ */
 function Ejemplo({s, n, total, onListo}: {s: Extract<Seccion, {tipo: 'ejemplo'}>; n: number; total: number; onListo: () => void}) {
-  const [visto, setVisto] = useState(false);
+  const pasos = useMemo(() => pasosDeEjemplo(s.explicacion), [s.explicacion]);
+  const [vistos, setVistos] = useState(0);
+  const varios = pasos.length > 1;
+  const terminado = vistos >= pasos.length;
+
+  function verSiguiente() {
+    if (terminado) return; // doble toque
+    const v = vistos + 1;
+    setVistos(v);
+    if (v >= pasos.length) onListo();
+  }
+
   return (
     <div className="mx-auto max-w-[720px]">
       <Etiqueta>
-        Pantalla {n} de {total} · Ejemplo
+        Pantalla {n} de {total} · {varios ? 'Resuelve paso a paso' : 'Ejemplo'}
       </Etiqueta>
-      <h1 className="mt-4 text-[28px] leading-tight font-semibold tracking-[-0.035em] text-ink sm:text-[34px]">{s.titulo ?? 'Míralo en la vida real'}</h1>
-      <div className="mt-6 rounded-[22px] border border-line bg-surface p-6 sm:p-8">
+      <h1 className="mt-4 text-[28px] leading-tight font-semibold tracking-[-0.035em] text-balance text-ink sm:text-[34px]">{s.titulo ?? 'Míralo en la vida real'}</h1>
+      <div className="mt-6 rounded-[20px] border border-line bg-surface-2 p-5 sm:p-6">
         <p className="flex items-center gap-2 text-[14px] font-semibold text-accent-ink">
           <Lightbulb size={17} /> La situación
         </p>
-        <p className="mt-2 text-[18px] leading-[1.65] text-ink">{s.situacion}</p>
-        {!visto ? (
-          <div className="mt-6 border-t border-line pt-5">
-            <p className="text-[15.5px] font-medium text-ink-2">¿Por qué crees que pasa? Piénsalo un momento.</p>
-            <button
-              type="button"
-              onClick={() => {
-                setVisto(true);
-                onListo();
-              }}
-              className="mt-4 inline-flex h-12 items-center gap-2 rounded-full bg-accent px-6 text-[15px] font-semibold text-white"
-            >
-              Ver la explicación
-            </button>
-          </div>
-        ) : (
-          <div className="subir mt-6 rounded-[16px] bg-ok-soft p-5">
-            <p className="text-[15px] font-semibold text-ok">La explicación</p>
-            <p className="mt-1.5 text-[16.5px] leading-[1.65] text-ink">{s.explicacion}</p>
-          </div>
-        )}
+        <p className="mt-2 text-[18px] leading-[1.6] text-ink">{s.situacion}</p>
       </div>
+
+      {vistos === 0 && <p className="mt-6 text-[16px] font-medium text-ink-2">¿Por qué crees que pasa? Piénsalo antes de ver {varios ? 'el primer paso' : 'la explicación'}.</p>}
+
+      {vistos > 0 && (
+        <ol className="mt-6 flex flex-col" aria-live="polite">
+          {pasos.slice(0, vistos).map((p, k) => (
+            <li key={k} className="subir relative grid grid-cols-[32px_minmax(0,1fr)] gap-3.5 pb-5 last:pb-0">
+              {k < vistos - 1 && <span aria-hidden className="absolute top-9 bottom-1 left-[15px] w-0.5 rounded-full bg-line" />}
+              <span className={`num grid h-8 w-8 place-items-center rounded-full text-[14px] font-semibold text-white ${terminado && k === pasos.length - 1 ? 'bg-ok' : 'bg-accent'}`}>
+                {varios ? k + 1 : <Check size={16} strokeWidth={3} />}
+              </span>
+              <div className="min-w-0 pt-1">
+                {p.titulo && <p className="text-[15px] font-semibold text-ink">{p.titulo}</p>}
+                <p className={p.calculo ? 'mt-1 inline-block rounded-[10px] bg-accent-soft px-3 py-1.5 text-[16.5px] leading-snug font-semibold text-accent-ink' : 'text-[16.5px] leading-[1.6] text-ink'}>{p.texto}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      {!terminado && (
+        <button
+          type="button"
+          onClick={verSiguiente}
+          className={`mt-6 inline-flex h-12 items-center gap-2 rounded-full px-6 text-[15px] font-semibold ${vistos === 0 ? 'bg-accent text-white' : 'border border-line bg-surface text-ink hover:border-accent'}`}
+        >
+          {varios ? (vistos === 0 ? 'Ver el primer paso' : `Ver el paso ${vistos + 1} de ${pasos.length}`) : 'Ver la explicación'}
+          <ArrowRight size={17} />
+        </button>
+      )}
     </div>
   );
 }

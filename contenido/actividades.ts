@@ -1,0 +1,199 @@
+import type {Leccion, Seccion} from './tipos';
+
+// Piezas didácticas que salen solas de lo que ya enseñan las lecciones (como las tarjetas: contenido/tarjetas.ts).
+// No se escriben a mano: si el docente experto corrige una lección, cambian solas.
+// - pasosDeEjemplo: la explicación de un ejemplo, frase por frase, para revelarla paso a paso.
+// - actividadDeLeccion: una actividad por lección (ordenar, clasificar o unir), al final, antes de la pregunta de control.
+// - mapaDeTema: el tema completo en un esquema (para ver) y con huecos (para completar).
+
+// ───────────── Ejemplo paso a paso ─────────────
+
+export interface Paso {
+  /** «Distancia» en «Distancia: 400 m». */
+  titulo?: string;
+  texto: string;
+  /** Lleva un cálculo (tiene «=»): se resalta. */
+  calculo: boolean;
+}
+
+const MAX_TITULO_PASO = 40;
+
+/** Parte la explicación en frases. Un punto seguido de mayúscula o número corta; «9,8» o «1.ª» no. */
+export function pasosDeEjemplo(explicacion: string): Paso[] {
+  return explicacion
+    .trim()
+    .split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡0-9])/u)
+    .map((f) => f.trim())
+    .filter(Boolean)
+    .map((f) => {
+      const corte = f.indexOf(': ');
+      const conTitulo = corte > 0 && corte <= MAX_TITULO_PASO;
+      return {
+        ...(conTitulo ? {titulo: f.slice(0, corte)} : {}),
+        texto: conTitulo ? mayuscula(f.slice(corte + 2)) : f,
+        calculo: f.includes('='),
+      };
+    });
+}
+
+// ───────────── Actividades de la lección ─────────────
+
+export type Actividad =
+  | {tipo: 'ordenar'; titulo: string; elementos: string[]}
+  | {tipo: 'clasificar'; titulo: string; grupos: [string, string]; fichas: {texto: string; grupo: 0 | 1}[]}
+  | {tipo: 'unir'; titulo: string; izquierda: string[]; derecha: string[]};
+
+/** Solo una lista que el título presenta como secuencia se ordena: el orden de la lista es la respuesta. */
+const SECUENCIA = /\b(fases?|etapas?|pasos?|secuencia|orden)\b/i;
+const MAX_ELEMENTO = 70;
+const MAX_FICHA = 90;
+const MAX_TERMINO = 40;
+const MAX_EXPLICACION = 110;
+const MAX_FICHAS = 8;
+const MAX_PAREJAS = 4;
+
+const terminos = (s: Extract<Seccion, {tipo: 'puntos'}>) =>
+  s.puntos.flatMap((p) => {
+    const corte = p.indexOf(': ');
+    return corte > 0 ? [{termino: p.slice(0, corte).trim(), explicacion: mayuscula(p.slice(corte + 2).trim())}] : [];
+  });
+
+function ordenar(s: Seccion): Actividad | null {
+  if (s.tipo !== 'puntos' || !s.titulo || !SECUENCIA.test(s.titulo)) return null;
+  if (s.puntos.length < 3 || s.puntos.length > 6) return null;
+  // Sin el número de orden («1.º Agrupación» → «Agrupación»): si no, se regala la respuesta.
+  const elementos = s.puntos.map((p) => {
+    const corte = p.indexOf(': ');
+    const e = corte > 0 && corte <= MAX_TERMINO ? p.slice(0, corte) : p;
+    return mayuscula(e.replace(/^\s*\d+\s*\.?\s*[ºª°]?\s*[,.)-]?\s*/u, '').trim());
+  });
+  if (elementos.some((e) => e.length > MAX_ELEMENTO) || new Set(elementos).size !== elementos.length) return null;
+  return {tipo: 'ordenar', titulo: s.titulo, elementos};
+}
+
+function clasificar(s: Seccion): Actividad | null {
+  if (s.tipo !== 'comparacion' || s.filas.length < 2) return null;
+  const fichas = s.filas
+    .flatMap((f) => [
+      {texto: `${f.aspecto}: ${minuscula(f.a)}`, grupo: 0 as const},
+      {texto: `${f.aspecto}: ${minuscula(f.b)}`, grupo: 1 as const},
+    ])
+    .filter((x) => x.texto.length <= MAX_FICHA)
+    .slice(0, MAX_FICHAS);
+  const porGrupo = [0, 1].map((g) => fichas.filter((x) => x.grupo === g).length);
+  if (porGrupo.some((n) => n < 2) || new Set(fichas.map((x) => x.texto)).size !== fichas.length) return null;
+  return {tipo: 'clasificar', titulo: s.titulo ?? `${s.columnas[0]} o ${s.columnas[1]}`, grupos: s.columnas, fichas};
+}
+
+function unir(s: Seccion): Actividad | null {
+  if (s.tipo !== 'puntos') return null;
+  const pares = terminos(s)
+    .filter((x) => x.termino.length <= MAX_TERMINO && x.explicacion.length <= MAX_EXPLICACION)
+    .slice(0, MAX_PAREJAS);
+  if (pares.length < 3 || new Set(pares.map((x) => x.termino)).size !== pares.length || new Set(pares.map((x) => x.explicacion)).size !== pares.length) return null;
+  return {tipo: 'unir', titulo: s.titulo ?? 'Une cada idea con lo que significa', izquierda: pares.map((x) => x.termino), derecha: pares.map((x) => x.explicacion)};
+}
+
+/** La actividad de una lección: ordenar si hay una secuencia, si no clasificar una comparación, si no unir una lista. */
+export function actividadDeLeccion(l: Pick<Leccion, 'contenido'>): Actividad | null {
+  const secciones = l.contenido ?? [];
+  for (const generar of [ordenar, clasificar, unir]) {
+    for (const s of secciones) {
+      const a = generar(s);
+      if (a) return a;
+    }
+  }
+  return null;
+}
+
+// ───────────── Mapa del tema ─────────────
+
+export interface RamaMapa {
+  leccionId: string;
+  titulo: string;
+  /** Los términos y aspectos que enseña la lección. */
+  ideas: string[];
+  /** Lo más importante de la lección (su pantalla «Para el examen»). */
+  clave?: string;
+}
+
+export interface HuecoMapa {
+  rama: number;
+  /** La explicación que se muestra; el docente pone el término que le corresponde. */
+  pista: string;
+  respuesta: string;
+}
+
+export interface Mapa {
+  ramas: RamaMapa[];
+  /** Para completar el mapa: vacío si el tema no da suficientes huecos. */
+  huecos: HuecoMapa[];
+}
+
+const MAX_IDEAS = 6;
+const MAX_HUECOS_RAMA = 2;
+const MAX_HUECOS = 6;
+const MAX_PISTA = 160;
+export const MIN_HUECOS = 3;
+
+export function mapaDeTema(t: {lecciones: Pick<Leccion, 'id' | 'titulo' | 'contenido'>[]}): Mapa {
+  const ramas: RamaMapa[] = [];
+  const huecos: HuecoMapa[] = [];
+  const usadas = new Set<string>();
+  for (const [r, l] of t.lecciones.entries()) {
+    const secciones = l.contenido ?? [];
+    const ideas = [
+      ...new Set(
+        secciones.flatMap((s) => (s.tipo === 'puntos' ? terminos(s).map((x) => x.termino) : s.tipo === 'comparacion' ? s.filas.map((f) => f.aspecto.trim()) : []))
+      ),
+    ]
+      .filter((x) => x.length <= MAX_TERMINO)
+      .slice(0, MAX_IDEAS);
+    const clave = secciones.find((s): s is Extract<Seccion, {tipo: 'clave'}> => s.tipo === 'clave')?.texto;
+    ramas.push({leccionId: l.id, titulo: l.titulo, ideas, ...(clave ? {clave} : {})});
+
+    const candidatos = secciones
+      .flatMap((s) => (s.tipo === 'puntos' ? terminos(s) : []))
+      .filter((x) => x.termino.length <= MAX_TERMINO && x.explicacion.length <= MAX_PISTA && !usadas.has(x.termino.toLowerCase()));
+    for (const x of candidatos.slice(0, MAX_HUECOS_RAMA)) {
+      usadas.add(x.termino.toLowerCase());
+      huecos.push({rama: r, pista: x.explicacion, respuesta: x.termino});
+    }
+  }
+  const elegidos = repartir(huecos, MAX_HUECOS);
+  return {ramas, huecos: elegidos.length >= MIN_HUECOS ? elegidos : []};
+}
+
+/** Toma hasta n huecos, uno de cada rama por turno, para que el mapa entero participe. */
+function repartir(hs: HuecoMapa[], n: number): HuecoMapa[] {
+  const porRama = new Map<number, HuecoMapa[]>();
+  for (const h of hs) porRama.set(h.rama, [...(porRama.get(h.rama) ?? []), h]);
+  const out: HuecoMapa[] = [];
+  for (let ronda = 0; out.length < n && [...porRama.values()].some((x) => x.length > ronda); ronda++) {
+    for (const x of porRama.values()) if (x[ronda] && out.length < n) out.push(x[ronda]);
+  }
+  return out.sort((a, b) => a.rama - b.rama);
+}
+
+/**
+ * Mezcla fija para las fichas de las actividades: sale de la cantidad y una semilla, así que es igual
+ * en el servidor y en el teléfono y al recargar; nunca deja el orden correcto.
+ */
+export function mezclaFija(xs: number[], semilla = 3): number[] {
+  const out = [...xs];
+  let s = (out.length * 2654435761 + semilla) >>> 0;
+  for (let i = out.length - 1; i > 0; i--) {
+    s = (Math.imul(s, 1103515245) + 12345) >>> 0;
+    const j = s % (i + 1);
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  if (out.length > 1 && out.every((x, i) => x === xs[i])) out.push(out.shift()!);
+  return out;
+}
+
+const mayuscula = (s: string) => s.charAt(0).toLocaleUpperCase('es') + s.slice(1);
+/** Baja la primera letra salvo que sea una sigla o un nombre propio evidente (dos mayúsculas seguidas). */
+const minuscula = (s: string) => {
+  const t = s.trim();
+  return /^[A-ZÁÉÍÓÚÑ]{2}/u.test(t) ? t : t.charAt(0).toLocaleLowerCase('es') + t.slice(1);
+};

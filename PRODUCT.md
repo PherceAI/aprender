@@ -21,7 +21,7 @@ Preparar a los docentes para la Dimensión 1 (saberes disciplinares) de la evalu
 
 ## Positioning
 
-No es un curso de videos ni un banco de preguntas: es un método. Diagnóstico con «¿qué tan seguro estás?», ruta personal, práctica de recuperación, repaso espaciado, prueba hasta dominar y simulacro igual al real. Enseña con las mismas metodologías que el Ineval le pregunta al docente (evaluación diagnóstica/formativa/sumativa, gamificación, DUA), así que el docente las vive mientras estudia.
+No es un curso de videos ni un banco de preguntas: es un método. Diagnóstico con «¿qué tan seguro estás?», ruta personal, práctica de recuperación, tarjetas de repaso de las ideas clave, ejemplos resueltos paso a paso, actividades de ordenar, clasificar y unir, el mapa de cada tema, repaso espaciado, prueba hasta dominar y simulacro igual al real. Enseña con las mismas metodologías que el Ineval le pregunta al docente (evaluación diagnóstica/formativa/sumativa, gamificación, DUA), así que el docente las vive mientras estudia.
 
 ## Operating Context
 
