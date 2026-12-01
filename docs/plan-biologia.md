@@ -1,6 +1,7 @@
 # Plan: Biología (Bachillerato)
 
 > **Terminado el 1 dic 2026:** los 22 temas escritos, diagnóstico de entrada, curso activo y en la portada. Lo de abajo queda como receta para los cursos que siguen.
+> **Química (Bachillerato) se hizo con esta misma receta el 1 dic:** 14 temas y 41 lecciones en `contenido/quimica-bgu/` (`atomos.ts`, `disoluciones.ts`, `estequiometria.ts`, `gases.ts`, `inorganica.ts`, `organica.ts` y `diagnostico.ts`), activa y en la portada. Siguiente: Filosofía.
 
 > Empezado el 1 dic 2026, a pedido del dueño («los cursos que faltan, Biología primero»). Va primero porque el cuñado, docente de Ciencias Naturales, puede revisarlo.
 > Fuente: `fuentes/Ficha Biologia Bachillerato.pdf` (Ineval 2026, Fase 1), copiada en `public/ficha-tecnica-biologia.pdf`. Páginas en `lib/ficha.ts`.
@@ -33,7 +34,7 @@ Estructura completa en `contenido/biologia-bgu/estructura.ts` (ids con «bio-»)
 
 ## Cómo se escribe cada tema (mismo estándar que los otros cursos)
 
-- Cada lección: 4 pantallas o más, a nivel de Bachillerato, con listas «término: explicación», una comparación y un ejemplo resuelto. De ahí salen solas las tarjetas, la actividad (ordenar, clasificar o unir) y el mapa del tema (`contenido/tarjetas.ts`, `contenido/actividades.ts`). Para que haya **clasificar**, las columnas de la comparación deben ser dos cosas comparables («Mitosis | Meiosis»), no preguntas («Qué es | Ejemplos»). Para **ordenar**, el título de la lista debe decir fases, etapas, pasos u orden y la lista ir en su orden real.
+- Cada lección: 4 pantallas o más, a nivel de Bachillerato, con listas «término: explicación», una comparación y un ejemplo resuelto. De ahí salen solas las tarjetas, la actividad (ordenar, clasificar o unir) y el mapa del tema (`contenido/tarjetas.ts`, `contenido/actividades.ts`). Para que haya **clasificar**, las columnas de la comparación deben ser dos cosas comparables («Mitosis | Meiosis»), no preguntas («Qué es | Ejemplos»). Para **ordenar**, el título de la lista debe decir fases, etapas, pasos u orden y la lista ir en su orden real; si cada elemento empieza con un número que delata el orden («1s», «2s y 2p»), no sirve para ordenar: se escribe como lista «término: explicación». Antes de activar, revisar qué actividad sale en cada lección (si una clasificación queda trivial, cambiar las columnas).
 - Preguntas por tema: 3 o más de «¿Ya lo sabes?» (`D`) y 10 o más para la prueba; 3 de práctica por lección (`PP`). Mezclar los cinco formatos del Ineval. Cada opción con su explicación.
 - Lo exige el validador y `npm test`.
 
@@ -42,5 +43,5 @@ Estructura completa en `contenido/biologia-bgu/estructura.ts` (ids con «bio-»)
 1. Diagnóstico de entrada: una pregunta con uso `diagnostico` por tema (`contenido/biologia-bgu/diagnostico.ts`).
 2. Pasar `estado` a `'activa'` en la `estructura.ts` del curso. La elección de curso, el diagnóstico, la ruta y el simulacro lo toman solos.
 3. A mano, porque no salen del contenido: la ficha y sus páginas (`public/ficha-tecnica-…pdf` y `lib/ficha.ts`), el color e ilustración de cada unidad (`lib/visual.ts`), la tarjeta de la portada (`CURSOS` en `app/page.tsx`), el enlace a la ficha en el pie (`components/portada.tsx`) y la foto de la presentación del vendedor (`FOTOS` en `lib/presentacion.ts`).
-4. Pruebas: una de punta a punta como `tests/biologia.test.mts`, y ajustar los conteos de `tests/sembrar.test.mts`.
+4. Pruebas: una de punta a punta como `tests/biologia.test.mts` (Química: `tests/quimica.test.mts`), ajustar los conteos de `tests/sembrar.test.mts` y, si el curso era el ejemplo de «próximamente» de `tests/egb.test.mts`, cambiarlo por otro que siga cerrado. Con un curso más en la portada, revisar que la grilla de tarjetas no deje una sola en su fila.
 5. Revisión del cuñado antes de vender.

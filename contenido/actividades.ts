@@ -77,7 +77,7 @@ function ordenar(s: Seccion): Actividad | null {
  * columnas son cosas comparables (Diamante y Grafito, Lamarck y Darwin, Saturadas e Insaturadas).
  */
 const COLUMNA_ATRIBUTO =
-  /^(qu[eé]|c[oó]mo|qui[eé]n(es)?|a qui[eé]n|cu[aá]ndo|d[oó]nde|cu[aá]l(es)?|cu[aá]nt[oa]s?|para qu[eé]|por qu[eé]|funci[oó]n|funciones|ejemplos?|caracter[ií]sticas?|definici[oó]n|descripci[oó]n|significado|unidad|causas?|consecuencias?|fuentes?|tipos?|usos?|ventajas?|desventajas?|riesgos?|s[ií]ntomas?|prevenci[oó]n|tratamiento|importancia|fecha|altura|clima|lugar|[eé]poca|edad|duraci[oó]n|atribuciones|[oó]rganos?|cubierta|reproducci[oó]n)(?=[\s,:(]|$)/iu;
+  /^(qu[eé]|c[oó]mo|qui[eé]n(es)?|a qui[eé]n|cu[aá]ndo|d[oó]nde|cu[aá]l(es)?|cu[aá]nt[oa]s?|para qu[eé]|por qu[eé]|funci[oó]n|funciones|ejemplos?|caracter[ií]sticas?|definici[oó]n|descripci[oó]n|significado|unidad|causas?|consecuencias?|fuentes?|tipos?|usos?|ventajas?|desventajas?|riesgos?|s[ií]ntomas?|prevenci[oó]n|tratamiento|importancia|fecha|altura|clima|lugar|[eé]poca|edad|duraci[oó]n|atribuciones|[oó]rganos?|cubierta|reproducci[oó]n|electrones|orbitales|n[uú]mero)(?=[\s,:(]|$)/iu;
 
 function clasificar(s: Seccion): Actividad | null {
   if (s.tipo !== 'comparacion' || s.filas.length < 2) return null;
@@ -214,9 +214,13 @@ export function mezclaFija(xs: number[], semilla = 3): number[] {
   return out;
 }
 
-const mayuscula = (s: string) => s.charAt(0).toLocaleUpperCase('es') + s.slice(1);
-/** Baja la primera letra salvo que sea una sigla o un nombre propio evidente (dos mayúsculas seguidas). */
+/**
+ * Una sigla, una fórmula o una unidad no cambia de mayúscula: después de la inicial, su primera palabra lleva
+ * otra mayúscula, un número, un subíndice o un paréntesis (ADN, CO₂, Na₂O, Mg(OH)Cl, pH, sp³).
+ */
+const esSiglaOFormula = (s: string) => /^\S+?[A-ZÁÉÍÓÚÑ0-9₀-₉⁰-⁹²³()]/u.test(s.trim().split(/[\s,.;:]/u)[0] ?? '');
+const mayuscula = (s: string) => (esSiglaOFormula(s) ? s : s.charAt(0).toLocaleUpperCase('es') + s.slice(1));
 const minuscula = (s: string) => {
   const t = s.trim();
-  return /^[A-ZÁÉÍÓÚÑ]{2}/u.test(t) ? t : t.charAt(0).toLocaleLowerCase('es') + t.slice(1);
+  return esSiglaOFormula(t) ? t : t.charAt(0).toLocaleLowerCase('es') + t.slice(1);
 };

@@ -63,6 +63,7 @@ const GEN = bloque('generales');
 const CCNN = bloque('ccnn-disciplinares');
 const EGB = bloque('egb-disciplinares');
 const BIO = bloque('bio-disciplinares');
+const QUI = bloque('qui-disciplinares');
 const PEDAGOGICOS = ['gen-fundamentos', 'gen-curriculo', 'gen-ensenanza'];
 const DIGITALES = ['gen-digitales', 'gen-internet'];
 
@@ -123,6 +124,17 @@ const CURSOS: Curso[] = [
     alt: 'Ilustración de una molécula de ADN',
     partes: [
       {nombre: 'Biología', detalle: `${BIO.preguntasExamen} preguntas · ${BIO.unidades.length} unidades de la ficha`, listos: abiertos(BIO), total: temasDe(BIO).length},
+      ...PARTES_GENERALES,
+    ],
+  },
+  {
+    nombre: 'Química',
+    nivel: 'Bachillerato',
+    foto: null,
+    ilustracion: {src: '/ilustraciones/atom_symbol.png', fondo: 'linear-gradient(135deg,#e3edff,#a9c3f5)'},
+    alt: 'Ilustración de un átomo',
+    partes: [
+      {nombre: 'Química', detalle: `${QUI.preguntasExamen} preguntas · ${QUI.unidades.length} unidades de la ficha`, listos: abiertos(QUI), total: temasDe(QUI).length},
       ...PARTES_GENERALES,
     ],
   },
@@ -312,16 +324,16 @@ export default async function Portada() {
               <h2 className={tituloSeccion}>Cursos de la academia</h2>
               <p className="mt-2.5 text-[16px] leading-relaxed text-ink-2">Elige el de tu nombramiento. Cada curso ya trae los conocimientos pedagógicos y digitales del examen. Con el pago único tienes todos.</p>
             </div>
-            <div className="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-[22px] lg:grid-cols-[repeat(3,minmax(0,1fr))]">
+            <div className="mx-auto grid max-w-[1000px] grid-cols-[minmax(0,1fr)] gap-[22px] md:grid-cols-[repeat(2,minmax(0,1fr))]">
               {CURSOS.map((c) => (
                 <article key={c.nombre} className={`${tarjeta} group flex flex-col overflow-hidden transition-[transform,box-shadow] duration-200 hover:-translate-y-[3px] hover:shadow-[0_18px_36px_-24px_rgba(17,26,46,0.35)]`}>
                   <div className="relative h-[200px] overflow-hidden bg-bg">
                     {c.foto ? (
-                      <Image src={c.foto} alt={c.alt} fill placeholder="blur" sizes="(min-width: 1024px) 380px, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+                      <Image src={c.foto} alt={c.alt} fill placeholder="blur" sizes="(min-width: 768px) 490px, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
                     ) : c.ilustracion ? (
                       <div className="absolute inset-0 grid place-items-center" style={{background: c.ilustracion.fondo}}>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={c.ilustracion.src} alt={c.alt} className="h-[150px] w-auto drop-shadow-[0_18px_28px_rgba(76,29,149,0.28)] transition-transform duration-500 group-hover:scale-[1.06]" />
+                        <img src={c.ilustracion.src} alt={c.alt} className="h-[150px] w-auto drop-shadow-[0_18px_28px_rgba(17,26,46,0.22)] transition-transform duration-500 group-hover:scale-[1.06]" />
                       </div>
                     ) : null}
                     <span className="absolute bottom-3 left-3.5 inline-flex h-[26px] items-center rounded-[6px] bg-ok px-2.5 text-[12.5px] font-semibold text-white">Disponible</span>

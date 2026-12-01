@@ -47,6 +47,18 @@ const FICHAS: Record<string, Ficha> = {
       ...de(['bio-enfermedades-alimentacion', 'bio-biotecnologia', 'bio-crecimiento-poblacional'], 8),
     },
   },
+  // Química, Bachillerato (revisado contra el PDF el 1 dic).
+  'quimica-bgu': {
+    url: '/ficha-tecnica-quimica.pdf',
+    paginas: {componentes: 2, temario: 3, generales: 4, disciplinares: 5},
+    temas: {
+      ...de(GENERALES_PEDAGOGICOS, 4),
+      ...de(['rea', 'medios-digitales', 'herramientas-digitales', 'riesgos-digitales'], 5),
+      ...de(['qui-atomos', 'qui-enlaces', 'qui-reacciones', 'qui-dispersos', 'qui-acido-base', 'qui-estequiometria'], 6),
+      ...de(['qui-conservacion', 'qui-cinetica', 'qui-gases', 'qui-inorganicos', 'qui-carbono', 'qui-oxigenados', 'qui-nitrogenados'], 7),
+      ...de(['qui-isomeros'], 8),
+    },
+  },
 };
 
 /** La ficha de la especialidad (la de Ciencias Naturales si aún no eligió o no tiene una propia). */

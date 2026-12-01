@@ -61,7 +61,7 @@ export function PiePortada({whatsapp}: {whatsapp: string}) {
               ['Trabaja con nosotros', '/equipo'],
             ]}
           />
-          <Columna titulo="Fichas oficiales" enlaces={[['EGB 2.º a 7.º (PDF)', '/ficha-tecnica-egb.pdf'], ['Ciencias Naturales (PDF)', '/ficha-tecnica-ccnn.pdf'], ['Biología (PDF)', '/ficha-tecnica-biologia.pdf']]} />
+          <Columna titulo="Fichas oficiales" enlaces={[['EGB 2.º a 7.º (PDF)', '/ficha-tecnica-egb.pdf'], ['Ciencias Naturales (PDF)', '/ficha-tecnica-ccnn.pdf'], ['Biología (PDF)', '/ficha-tecnica-biologia.pdf'], ['Química (PDF)', '/ficha-tecnica-quimica.pdf']]} />
           <Columna titulo="Tu cuenta" enlaces={[['Empieza gratis', '/registro'], ['Ingresar', '/ingresar'], ['WhatsApp', whatsapp]]} />
         </div>
         <div className="flex flex-col gap-1.5 border-t border-white/10 py-[18px] text-[13px] sm:flex-row sm:justify-between">

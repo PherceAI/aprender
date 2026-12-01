@@ -14,7 +14,7 @@ import fotoCcnn from '@/public/landing/cursos/ccnn.jpg';
 // calculadas del contenido (nunca escritas a mano). Los usan /presentacion y la vista previa de «Mis ventas».
 
 // Biología usa la foto del microscopio (ciencias) hasta tener una propia.
-const FOTOS: Record<string, DatosPresentacion['cursos'][number]['foto']> = {'egb-elemental-media': fotoEgb, 'ccnn-egb-superior': fotoCcnn, 'biologia-bgu': fotoCcnn};
+const FOTOS: Record<string, DatosPresentacion['cursos'][number]['foto']> = {'egb-elemental-media': fotoEgb, 'ccnn-egb-superior': fotoCcnn, 'biologia-bgu': fotoCcnn, 'quimica-bgu': fotoCcnn};
 const bloque = (id: string) => CONTENIDO.bloques.find((b) => b.id === id) as Bloque;
 const temasDe = (b: Bloque) => b.unidades.flatMap((u) => u.temas);
 const leccionesDe = (b: Bloque) => temasDe(b).flatMap((t) => t.lecciones).filter((l) => l.contenido?.length).length;

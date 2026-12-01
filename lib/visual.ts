@@ -37,6 +37,10 @@ const UNIDAD: Record<string, Visual> = {
   'bio-animal-vegetal': V('seedling', '#15803d', '#e9f8ef', 'linear-gradient(135deg,#ccf3dc,#7fd8a4)'),
   'bio-cuerpo-humano': V('anatomical_heart', '#c81e1e', '#fdeeee', 'linear-gradient(135deg,#ffd9d9,#f59a9a)'),
   'bio-accion': V('microbe', '#b45309', '#fff6e5', 'linear-gradient(135deg,#ffe9c2,#f8c26b)'),
+  // Química (Bachillerato): un color por unidad.
+  'qui-general': V('atom_symbol', '#2563eb', '#ecf2ff', 'linear-gradient(135deg,#dbe7ff,#93b4f8)'),
+  'qui-inorganica': V('volcano', '#c2410c', '#fff1eb', 'linear-gradient(135deg,#ffe0cf,#fbab83)'),
+  'qui-organica': V('seedling', '#15803d', '#e9f8ef', 'linear-gradient(135deg,#ccf3dc,#7fd8a4)'),
 };
 
 const POR_DEFECTO = V('books', '#f0360a', '#fff1eb', 'linear-gradient(135deg,#ffd9c8,#ff9d77)');
