@@ -55,6 +55,10 @@ const UNIDAD: Record<string, Visual> = {
   'emp-economia': V('globe_showing_americas', '#2563eb', '#ecf2ff', 'linear-gradient(135deg,#dbe7ff,#93b4f8)'),
   'emp-formulacion': V('light_bulb', '#b45309', '#fff6e5', 'linear-gradient(135deg,#ffe9c2,#f8c26b)'),
   'emp-evaluacion': V('diana', '#c2410c', '#fff1eb', 'linear-gradient(135deg,#ffe0cf,#fbab83)'),
+  // Estudios Sociales (EGB Superior): un color por unidad.
+  'soc-historia': V('scroll', '#b45309', '#fff6e5', 'linear-gradient(135deg,#ffe9c2,#f8c26b)'),
+  'soc-espacio': V('world_map', '#0e7490', '#e8f8fb', 'linear-gradient(135deg,#cdf1f8,#7fd0e2)'),
+  'soc-convivencia': V('balance_scale', '#7c3aed', '#f4efff', 'linear-gradient(135deg,#e6dcff,#b79cf7)'),
 };
 
 const POR_DEFECTO = V('books', '#f0360a', '#fff1eb', 'linear-gradient(135deg,#ffd9c8,#ff9d77)');

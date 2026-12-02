@@ -1,11 +1,11 @@
 # Plan: Biología (Bachillerato)
 
 > **Terminado el 1 dic 2026:** los 22 temas escritos, diagnóstico de entrada, curso activo y en la portada. Lo de abajo queda como receta para los cursos que siguen.
-> **Química, Filosofía y Emprendimiento y Gestión (Bachillerato) se hicieron con esta misma receta el 1 dic:** Química, 14 temas y 41 lecciones en `contenido/quimica-bgu/`; Filosofía, 18 temas y 55 lecciones en `contenido/filosofia-bgu/` (`antigua.ts`, `moderna.ts`, `contemporanea.ts`, `logica.ts`, `conocimiento.ts` y `diagnostico.ts`). Emprendimiento, 15 temas y 50 lecciones en `contenido/emprendimiento-bgu/` (`finanzas.ts`, `legal.ts`, `mercado.ts`, `economia.ts`, `formulacion.ts`, `evaluacion.ts` y `diagnostico.ts`). Las tres activas y en la portada. Siguiente: Estudios Sociales EGB Superior.
+> **Química, Filosofía y Emprendimiento y Gestión (Bachillerato) se hicieron con esta misma receta el 1 dic:** Química, 14 temas y 41 lecciones en `contenido/quimica-bgu/`; Filosofía, 18 temas y 55 lecciones en `contenido/filosofia-bgu/` (`antigua.ts`, `moderna.ts`, `contemporanea.ts`, `logica.ts`, `conocimiento.ts` y `diagnostico.ts`). Emprendimiento, 15 temas y 50 lecciones en `contenido/emprendimiento-bgu/` (`finanzas.ts`, `legal.ts`, `mercado.ts`, `economia.ts`, `formulacion.ts`, `evaluacion.ts` y `diagnostico.ts`). Estudios Sociales (EGB Superior), 17 temas y 59 lecciones en `contenido/estudios-sociales-egb-superior/` (`antigua.ts`, `america.ts`, `moderna.ts`, `contemporanea.ts`, `espacio.ts`, `convivencia.ts` y `diagnostico.ts`); como Filosofía ya exporta `PREGUNTAS_ANTIGUA`, `PREGUNTAS_MODERNA` y `PREGUNTAS_CONTEMPORANEA`, en `contenido/index.ts` se importan con alias (`SOC_ANTIGUA`…). Las cuatro activas y en la portada. Ya no quedan fichas sin curso; el ejemplo de «próximamente» en `tests/egb.test.mts` pasó a Matemática.
 
 > Empezado el 1 dic 2026, a pedido del dueño («los cursos que faltan, Biología primero»). Va primero porque el cuñado, docente de Ciencias Naturales, puede revisarlo.
 > Fuente: `fuentes/Ficha Biologia Bachillerato.pdf` (Ineval 2026, Fase 1), copiada en `public/ficha-tecnica-biologia.pdf`. Páginas en `lib/ficha.ts`.
-> Una especialidad a la vez: las demás fichas (Química, Filosofía, Emprendimiento y Estudios Sociales) esperan su turno.
+> Una especialidad a la vez: las demás fichas (Química, Filosofía, Emprendimiento y Estudios Sociales) se hicieron después, en ese orden.
 
 ## Qué se prepara
 

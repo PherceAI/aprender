@@ -66,6 +66,7 @@ const BIO = bloque('bio-disciplinares');
 const QUI = bloque('qui-disciplinares');
 const FIL = bloque('fil-disciplinares');
 const EMP = bloque('emp-disciplinares');
+const SOC = bloque('soc-disciplinares');
 const PEDAGOGICOS = ['gen-fundamentos', 'gen-curriculo', 'gen-ensenanza'];
 const DIGITALES = ['gen-digitales', 'gen-internet'];
 
@@ -159,6 +160,17 @@ const CURSOS: Curso[] = [
     alt: 'Ilustración de un foco encendido',
     partes: [
       {nombre: 'Emprendimiento y Gestión', detalle: `${EMP.preguntasExamen} preguntas · ${EMP.unidades.length} unidades de la ficha`, listos: abiertos(EMP), total: temasDe(EMP).length},
+      ...PARTES_GENERALES,
+    ],
+  },
+  {
+    nombre: 'Estudios Sociales',
+    nivel: 'EGB Superior (8.º a 10.º)',
+    foto: null,
+    ilustracion: {src: '/ilustraciones/globe_showing_americas.png', fondo: 'linear-gradient(135deg,#dbe7ff,#93b4f8)'},
+    alt: 'Ilustración de un globo terráqueo con América',
+    partes: [
+      {nombre: 'Estudios Sociales', detalle: `${SOC.preguntasExamen} preguntas · ${SOC.unidades.length} unidades de la ficha`, listos: abiertos(SOC), total: temasDe(SOC).length},
       ...PARTES_GENERALES,
     ],
   },

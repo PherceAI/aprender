@@ -2,8 +2,8 @@
 
 > Documento vivo. Aquí queda lo que se decidió y lo que falta decidir. Antes de construir cualquier parte, se lee esto.
 > Empezado el 15 de noviembre de 2026.
-> **Estado al 30 nov 2026 (manda sobre lo que diga más abajo):**
-> - Seis cursos activos y completos: **Ciencias Naturales EGB Superior** (31 temas con generales), **EGB 2.º a 7.º** (44 temas), y de Bachillerato **Biología** (32 temas con generales), **Química** (24), **Filosofía** (28) y **Emprendimiento y Gestión** (25), estos cuatro desde el 1 dic. Los Conocimientos generales van dentro de cada curso. En total 134 temas, 333 lecciones y 1754 preguntas.
+> **Estado al 1 dic 2026 (manda sobre lo que diga más abajo):**
+> - Siete cursos activos y completos: **Ciencias Naturales EGB Superior** (31 temas con generales), **Estudios Sociales EGB Superior** (27), **EGB 2.º a 7.º** (44 temas), y de Bachillerato **Biología** (32 temas con generales), **Química** (24), **Filosofía** (28) y **Emprendimiento y Gestión** (25); Estudios Sociales y los cuatro de Bachillerato, desde el 1 dic. Son todas las especialidades con ficha en `fuentes/`; Matemática y Lengua esperan la suya. Los Conocimientos generales van dentro de cada curso. En total 151 temas, 392 lecciones y 2009 preguntas.
 > - **Tutor con IA apagado** (`TUTOR_ACTIVO = false` en lib/tutor-activo.ts) para no gastar en IA con un pago único: cada pregunta trae su explicación escrita. Lo que este documento dice del tutor más abajo queda como plan, igual que los videos.
 > - **Videos en pausa:** la app funciona como Duolingo, sin videos (`VIDEOS_ACTIVOS = false` en lib/videos.ts). Las secciones de videos de este documento (4d y otras) quedan como plan para cuando el dueño los tenga.
 > - Entrada con correo o **Google**. Cuenta gratis: diagnóstico, 3 lecciones y un simulacro. **Pago único: $50 en la página y $45 con el enlace o el código de un vendedor**, sin IVA aparte (Deuna, transferencia o tarjeta con Payphone).

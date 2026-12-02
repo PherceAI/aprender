@@ -84,6 +84,18 @@ const FICHAS: Record<string, Ficha> = {
       ...de(['emp-viabilidad'], 8),
     },
   },
+  // Estudios Sociales, EGB Superior (revisado contra el PDF el 1 dic).
+  'estudios-sociales-egb-superior': {
+    url: '/ficha-tecnica-sociales.pdf',
+    paginas: {componentes: 2, temario: 3, generales: 4, disciplinares: 5},
+    temas: {
+      ...de(GENERALES_PEDAGOGICOS, 4),
+      rea: 4, 'medios-digitales': 4, 'herramientas-digitales': 5, 'riesgos-digitales': 5,
+      ...de(['soc-antigua', 'soc-medieval', 'soc-aborigen', 'soc-conquista'], 6),
+      ...de(['soc-cambios', 'soc-independencia', 'soc-republica', 'soc-siglo-xx', 'soc-latam', 'soc-geografia', 'soc-economia'], 7),
+      ...de(['soc-poblacion', 'soc-mundo', 'soc-geopolitica', 'soc-diversidad', 'soc-democracia', 'soc-estado'], 8),
+    },
+  },
 };
 
 /** La ficha de la especialidad (la de Ciencias Naturales si aún no eligió o no tiene una propia). */
