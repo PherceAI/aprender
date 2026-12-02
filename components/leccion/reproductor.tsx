@@ -178,8 +178,8 @@ export function Reproductor(props: {
         </div>
       </header>
 
-      {/* Pantalla */}
-      <main className="mx-auto w-full max-w-[1080px] flex-1 px-4 pt-8 pb-36 sm:px-6 lg:pt-12">
+      {/* Pantalla: centrada en el alto que queda entre las barras, como el mazo (sin hueco abajo) */}
+      <main className="mx-auto flex w-full max-w-[1080px] flex-1 flex-col justify-center px-4 pt-8 pb-36 sm:px-6 lg:pt-12">
         <div key={i} className="rise">
           {p.tipo === 'seccion' && <PantallaSeccion s={p.s} n={i + 1} total={total} titulo={leccion.titulo} onListo={() => marcarListo(i)} />}
           {p.tipo === 'actividad' && (

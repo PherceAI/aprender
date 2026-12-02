@@ -165,15 +165,21 @@ export function Runner({intento, titulo, salir}: {intento: IntentoUI; titulo: st
         </p>
       </div>
 
-      {/* La pregunta */}
-      <div key={p.id} className={`rise mx-auto w-full flex-1 pt-4 pb-48 sm:pt-8 ${p.dibujo ? '' : 'max-w-[780px]'} ${efecto}`}>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-[13.5px] font-semibold text-accent-ink">
-          <BookOpen size={15} /> Pregunta {idx + 1}
-        </span>
-        {p.formato !== 'completamiento' && <h1 className="mt-3 mb-6 text-[23px] leading-snug font-semibold tracking-[-0.025em] text-ink sm:text-[30px]">{p.enunciado}</h1>}
-        {p.formato === 'completamiento' && <p className="mt-3 mb-2 text-[14px] font-medium text-ink-2">Completa el enunciado.</p>}
-        <Formato p={p} marcado={marcado} setMarcado={setMarcado} bloqueado={Boolean(retro) || enviando} correccion={correccion} comoExamen={comoExamen} />
-        {esInteractiva(p, comoExamen) && !retro && <p className="mt-4 text-[12.5px] text-ink-3">En el examen real esta pregunta trae 4 opciones; aquí la resuelves con tus manos.</p>}
+      {/* La pregunta: centrada en el alto que queda entre la cabecera y el panel de abajo (sin hueco abajo).
+          Al salir la explicación, que es más alta, el espacio de abajo crece y la pregunta sube para no quedar tapada. */}
+      <div
+        key={p.id}
+        className={`rise mx-auto flex w-full flex-1 flex-col justify-center pt-4 transition-[padding] duration-300 ease-out motion-reduce:transition-none sm:pt-8 ${retro ? 'pb-[calc(22rem+env(safe-area-inset-bottom))]' : 'pb-[calc(8.5rem+env(safe-area-inset-bottom))]'} ${p.dibujo ? '' : 'max-w-[780px]'} ${efecto}`}
+      >
+        <div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-[13.5px] font-semibold text-accent-ink">
+            <BookOpen size={15} /> Pregunta {idx + 1}
+          </span>
+          {p.formato !== 'completamiento' && <h1 className="mt-3 mb-6 text-[23px] leading-snug font-semibold tracking-[-0.025em] text-ink sm:text-[30px]">{p.enunciado}</h1>}
+          {p.formato === 'completamiento' && <p className="mt-3 mb-2 text-[14px] font-medium text-ink-2">Completa el enunciado.</p>}
+          <Formato p={p} marcado={marcado} setMarcado={setMarcado} bloqueado={Boolean(retro) || enviando} correccion={correccion} comoExamen={comoExamen} />
+          {esInteractiva(p, comoExamen) && !retro && <p className="mt-4 text-[12.5px] text-ink-3">En el examen real esta pregunta trae 4 opciones; aquí la resuelves con tus manos.</p>}
+        </div>
       </div>
 
       {/* Panel inferior: comprobar, seguridad o retroalimentación */}
