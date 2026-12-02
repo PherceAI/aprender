@@ -32,7 +32,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import {sesionActual} from '@/lib/auth/cookies';
-import {LECCIONES_GRATIS} from '@/lib/acceso';
+import {LECCIONES_GRATIS_TEXTO} from '@/lib/acceso';
 import {configPayphone} from '@/lib/payphone';
 import {precioTexto} from '@/lib/pagos';
 import {COMISION_VENDEDORA, dolares} from '@/lib/referidos';
@@ -524,7 +524,7 @@ export default async function Portada() {
                 nombre="Cuenta gratis"
                 precio="$0"
                 nota="para conocer Pragma"
-                incluye={['Diagnóstico completo y tu puntaje', `${LECCIONES_GRATIS} lecciones a tu elección`, 'Un simulacro para conocerlo']}
+                incluye={['Diagnóstico completo y tu puntaje', 'Tu ruta y el repaso de lo que fallaste', `${LECCIONES_GRATIS_TEXTO[0].toUpperCase()}${LECCIONES_GRATIS_TEXTO.slice(1)} a tu elección`]}
                 boton={
                   <Link href={REGISTRO} className={`${contorno} w-full`}>
                     Crear cuenta gratis

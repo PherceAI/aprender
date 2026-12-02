@@ -6,7 +6,7 @@ import {requerirDocente} from '@/lib/auth/cookies';
 import {getDb} from '@/lib/db';
 import {mapaDelTema, temaDetalle} from '@/lib/curso';
 import {MapaVer} from '@/components/mapa';
-import {LECCIONES_GRATIS, estadoAcceso} from '@/lib/acceso';
+import {LECCIONES_GRATIS_TEXTO, estadoAcceso} from '@/lib/acceso';
 import {enlaceFicha, paginaDeTema} from '@/lib/ficha';
 import {ErrorAcademia} from '@/lib/intentos';
 import {tamanoMazo} from '@/lib/tarjetas';
@@ -110,8 +110,8 @@ export default async function Tema({params}: {params: Promise<{tema: string}>}) 
               <p className="mt-3 flex items-start gap-2 rounded-[12px] bg-accent-soft px-3.5 py-2.5 text-[14px] leading-snug text-accent-ink">
                 <Gift size={17} className="mt-px shrink-0" />
                 {acceso.restantes > 0
-                  ? `Con tu cuenta gratis eliges ${LECCIONES_GRATIS} lecciones de cualquier tema. Te ${acceso.restantes === 1 ? 'queda 1' : `quedan ${acceso.restantes}`}.`
-                  : `Ya usaste tus ${LECCIONES_GRATIS} lecciones gratis. Con el acceso completo se abre todo.`}
+                  ? `Con tu cuenta gratis eliges ${LECCIONES_GRATIS_TEXTO} de cualquier tema. Te ${acceso.restantes === 1 ? 'queda 1' : `quedan ${acceso.restantes}`}.`
+                  : 'Ya usaste tu prueba gratis. Con el acceso completo se abre todo.'}
               </p>
             )}
 

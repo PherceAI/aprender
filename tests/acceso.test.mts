@@ -5,7 +5,7 @@ import {sembrar} from '../lib/db/sembrar.ts';
 import {crearUsuario, elegirEspecialidad, registrar} from '../lib/usuarios.ts';
 import {cambiarPlan, elegirLeccion, estadoAcceso, LECCIONES_GRATIS, planDe} from '../lib/acceso.ts';
 import {completarLeccion, leccion} from '../lib/curso.ts';
-import {ErrorAcademia, iniciarIntento, terminarIntento} from '../lib/intentos.ts';
+import {ErrorAcademia, iniciarIntento} from '../lib/intentos.ts';
 import {eq} from 'drizzle-orm';
 import {temas} from '../lib/db/schema.ts';
 import {CONTENIDO} from '../contenido/index.ts';
@@ -31,7 +31,7 @@ test('quien se registra solo empieza con cuenta gratis; las cuentas del administ
   await assert.rejects(registrar(db, {nombre: 'Otra', correo: 'ANA@correo.ec', clave: 'clave-segura'}), /Ya existe/);
 });
 
-test('la cuenta gratis elige 3 lecciones de cualquier tema y bloquea las demás y las pruebas; el simulacro, una sola vez', async () => {
+test('la cuenta gratis hace el diagnóstico y elige 1 lección de cualquier tema; las demás, las pruebas y los simulacros se bloquean', async () => {
   const {db, ids} = await preparar();
   assert.ok(ids.length > LECCIONES_GRATIS, 'hacen falta más lecciones que las gratis');
   const u = await registrar(db, {nombre: 'Ana Ruiz', correo: 'ana@correo.ec', clave: 'clave-segura'});
@@ -43,25 +43,22 @@ test('la cuenta gratis elige 3 lecciones de cualquier tema y bloquea las demás 
   await assert.rejects(completarLeccion(db, u.id, ultima), (e) => e instanceof ErrorAcademia && e.codigo === 'bloqueado');
   await assert.rejects(iniciarIntento(db, u.id, 'practica', ultima), (e) => e instanceof ErrorAcademia && e.codigo === 'bloqueado');
 
-  // Elige 3 sin seguir el orden del curso.
+  // Elige sin seguir el orden del curso (la última lección).
   const elegidas = [ultima, ids[1], ids[0]].slice(0, LECCIONES_GRATIS);
   for (const id of elegidas) assert.equal(await elegirLeccion(db, u.id, id), true);
   for (const id of elegidas) assert.equal(typeof (await leccion(db, u.id, id)), 'object');
   await completarLeccion(db, u.id, ultima);
-  // La práctica de una lección elegida también es gratis (la de Anatomía celular ya tiene preguntas).
-  assert.ok((await iniciarIntento(db, u.id, 'practica', ids[0])).id);
+  // La práctica de la lección elegida también es gratis.
+  assert.ok((await iniciarIntento(db, u.id, 'practica', elegidas[0])).id);
   assert.equal((await estadoAcceso(db, u.id)).restantes, 0);
 
-  // Volver a elegir una suya no gasta nada; una cuarta ya no se puede.
+  // Volver a elegir la suya no gasta nada; otra ya no se puede.
   assert.equal(await elegirLeccion(db, u.id, ultima), true);
   const otra = ids.find((id) => !elegidas.includes(id))!;
   assert.equal(await elegirLeccion(db, u.id, otra), false);
   assert.equal(await leccion(db, u.id, otra), 'bloqueada');
 
-  // Un simulacro gratis: se puede empezar (y retomar), pero al terminarlo ya no hay otro.
-  const sim = await iniciarIntento(db, u.id, 'simulacro');
-  assert.equal((await iniciarIntento(db, u.id, 'simulacro')).id, sim.id);
-  await terminarIntento(db, u.id, sim.id);
+  // Los simulacros y las pruebas de tema son del acceso completo.
   await assert.rejects(iniciarIntento(db, u.id, 'simulacro'), (e) => e instanceof ErrorAcademia && e.codigo === 'bloqueado');
   await assert.rejects(iniciarIntento(db, u.id, 'prueba-tema', ids[0].replace(/-\d+$/, '')), (e) => e instanceof ErrorAcademia && e.codigo === 'bloqueado');
   // El diagnóstico sí es gratis.

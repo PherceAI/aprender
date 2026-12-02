@@ -150,7 +150,7 @@ export const usuarios = pgTable(
     claveHash: text().notNull(),
     /** vendedora: entra solo a su panel de ventas (/ventas). */
     rol: text({enum: ['docente', 'admin', 'vendedora']}).notNull().default('docente'),
-    /** «gratis»: se registró solo y elige 3 lecciones de cualquier tema. «completo»: pagó o la cuenta la creó el administrador. */
+    /** «gratis»: se registró solo; hace el diagnóstico y elige LECCIONES_GRATIS lección de cualquier tema. «completo»: pagó o la cuenta la creó el administrador. */
     plan: text({enum: ['gratis', 'completo']}).notNull().default('completo'),
     especialidadId: text().references(() => especialidades.id),
     creado: timestamp({withTimezone: true}).notNull().defaultNow(),

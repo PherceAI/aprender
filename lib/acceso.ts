@@ -1,14 +1,17 @@
-import {and, eq, isNotNull} from 'drizzle-orm';
+import {and, eq} from 'drizzle-orm';
 import type {Db} from './db';
-import {intentos, lecciones, leccionesElegidas, temas, usuarios} from './db/schema';
+import {lecciones, leccionesElegidas, temas, usuarios} from './db/schema';
 
-// Cuenta gratis: el docente se registra solo, hace el diagnóstico y elige LECCIONES_GRATIS lecciones
-// de cualquier tema abierto para probar. Lo demás (el resto de lecciones, las pruebas de tema y los
-// simulacros) se desbloquea con el pago único, que el administrador activa desde el panel.
+// Cuenta gratis (2 dic, a pedido del cuñado: «solo una probadita» de 10 a 15 minutos): el docente se
+// registra, hace el diagnóstico con su resultado y su repaso, y elige LECCIONES_GRATIS lección de
+// cualquier tema abierto. Lo demás (el resto de lecciones, las pruebas de tema y los simulacros) se
+// desbloquea con el pago único.
 // Con el acceso completo no hay ningún orden obligatorio: todo tema abierto se puede estudiar.
 
 export type Plan = 'gratis' | 'completo';
-export const LECCIONES_GRATIS = 3;
+export const LECCIONES_GRATIS = 1;
+/** Para los textos: «una lección» o «N lecciones». */
+export const LECCIONES_GRATIS_TEXTO = LECCIONES_GRATIS === 1 ? 'una lección' : `${LECCIONES_GRATIS} lecciones`;
 
 /** libre: puede estudiarla. por-elegir: aún le quedan lecciones gratis y esta sería una. bloqueada: necesita el acceso completo. */
 export type AccesoLeccion = 'libre' | 'por-elegir' | 'bloqueada';
@@ -60,17 +63,6 @@ export async function elegirLeccion(db: Db, usuarioId: string, leccionId: string
     return false;
   }
   return true;
-}
-
-/** Con la cuenta gratis se puede hacer un simulacro completo una vez, para conocerlo. */
-export async function simulacroGratisDisponible(db: Db, usuarioId: string): Promise<boolean> {
-  if ((await planDe(db, usuarioId)) === 'completo') return true;
-  const [hecho] = await db
-    .select({id: intentos.id})
-    .from(intentos)
-    .where(and(eq(intentos.usuarioId, usuarioId), eq(intentos.tipo, 'simulacro'), isNotNull(intentos.terminado)))
-    .limit(1);
-  return !hecho;
 }
 
 export async function cambiarPlan(db: Db, usuarioId: string, plan: Plan) {

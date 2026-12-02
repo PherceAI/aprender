@@ -3,7 +3,7 @@ import Link from 'next/link';
 import {ArrowRight, BookOpen, CircleCheck, Handshake, Plus, QrCode, Users, Wallet, type LucideIcon} from 'lucide-react';
 import {sesionActual} from '@/lib/auth/cookies';
 import {getDb} from '@/lib/db';
-import {LECCIONES_GRATIS} from '@/lib/acceso';
+import {LECCIONES_GRATIS_TEXTO} from '@/lib/acceso';
 import {ACCESO_HASTA, precioConCodigoTexto, precioTexto} from '@/lib/pagos';
 import {COMISION_VENDEDORA, dolares} from '@/lib/referidos';
 import {vendedorDeUsuario} from '@/lib/vendedoras';
@@ -41,7 +41,7 @@ const PANEL: {icono: LucideIcon; titulo: string; texto: string}[] = [
 ];
 
 const OFRECES = [
-  `Entrar gratis: diagnóstico, ${LECCIONES_GRATIS} lecciones a su elección y un simulacro`,
+  `Entrar gratis: diagnóstico y ${LECCIONES_GRATIS_TEXTO} a su elección`,
   `Acceso completo por ${precioConCodigoTexto()} con tu código (en la página cuesta ${precioTexto()}), pago único hasta ${ACCESO_HASTA}`,
   `Cursos de ${CURSOS.join(' y ')}, con los Conocimientos generales incluidos`,
   'Lecciones cortas, práctica, repaso y simulacros como el examen',

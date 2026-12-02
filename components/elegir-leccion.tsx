@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import {ArrowLeft, Gift, Play} from 'lucide-react';
 import {accionElegirLeccion} from '@/app/acciones';
-import {LECCIONES_GRATIS} from '@/lib/acceso';
+import {LECCIONES_GRATIS, LECCIONES_GRATIS_TEXTO} from '@/lib/acceso';
 import {btn} from './ui';
 
 /** Antes de abrir una lección nueva con la cuenta gratis: el docente confirma que es una de las suyas. */
@@ -26,7 +26,7 @@ export function ElegirLeccion({
         </span>
         <h1 className="mt-5 text-[24px] leading-tight font-semibold tracking-[-0.03em] text-ink">¿Abres esta lección gratis?</h1>
         <p className="mt-2 text-[15.5px] leading-relaxed text-ink-2">
-          Con tu cuenta gratis eliges {LECCIONES_GRATIS} lecciones de cualquier tema. Esta sería la {usadas + 1} de {LECCIONES_GRATIS}.
+          Con tu cuenta gratis eliges {LECCIONES_GRATIS_TEXTO} de cualquier tema{LECCIONES_GRATIS > 1 ? `. Esta sería la ${usadas + 1} de ${LECCIONES_GRATIS}` : ': elige bien cuál quieres probar'}.
         </p>
 
         <div className="mt-5 rounded-[12px] bg-surface-2 px-4 py-3">

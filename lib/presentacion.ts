@@ -1,5 +1,5 @@
 import type {Db} from './db';
-import {LECCIONES_GRATIS} from './acceso';
+import {LECCIONES_GRATIS_TEXTO} from './acceso';
 import {ACCESO_HASTA, datosCobro, precioConCodigoTexto, precioTexto} from './pagos';
 import {configPayphone} from './payphone';
 import {enlaceReferido, qrSvg} from './referido-web';
@@ -62,7 +62,7 @@ export async function datosPresentacion(db: Db, v: Referidor): Promise<DatosPres
     precio: precioConCodigoTexto(),
     precioPagina: precioTexto(),
     accesoHasta: ACCESO_HASTA,
-    leccionesGratis: LECCIONES_GRATIS,
+    leccionesGratis: LECCIONES_GRATIS_TEXTO,
     medios: await mediosDePago(db),
     generales: {preguntas: GENERALES.preguntasExamen, minutos: GENERALES.minutosExamen},
     especialidad: {preguntas: ESPECIALIDAD.preguntasExamen, minutos: ESPECIALIDAD.minutosExamen},

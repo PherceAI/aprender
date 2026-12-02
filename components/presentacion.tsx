@@ -18,7 +18,8 @@ export type DatosPresentacion = {
   /** Lo que cuesta en la página, sin código. */
   precioPagina: string;
   accesoHasta: string;
-  leccionesGratis: number;
+  /** «una lección» o «N lecciones». */
+  leccionesGratis: string;
   medios: string[];
   generales: {preguntas: number; minutos: number};
   especialidad: {preguntas: number; minutos: number};
@@ -220,7 +221,7 @@ export function laminasPresentacion(d: DatosPresentacion): React.ReactNode[] {
               <span className="text-[1.05em] text-[#737373]">para conocer Pragma</span>
             </p>
             <ul className="mt-[1.2em] flex flex-col gap-[0.6em] border-t border-[#e5e5e5] pt-[1.1em]">
-              {['Diagnóstico completo y tu puntaje', `${d.leccionesGratis} lecciones a tu elección`, 'Un simulacro para conocerlo'].map((t) => (
+              {['Diagnóstico completo y tu puntaje', 'Tu ruta y el repaso de lo que fallaste', `${d.leccionesGratis[0].toUpperCase()}${d.leccionesGratis.slice(1)} a tu elección`].map((t) => (
                 <li key={t} className="flex gap-[0.6em] text-[1.12em] text-[#171717]">
                   <CircleCheck className="mt-[0.12em] h-[1.15em] w-[1.15em] shrink-0 text-[#15803d]" />
                   {t}

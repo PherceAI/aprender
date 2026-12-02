@@ -3,7 +3,7 @@ import Link from 'next/link';
 import {BadgeDollarSign, Building2, Check, Clock, CreditCard, ExternalLink, MessageCircle, QrCode, UserCheck, XCircle} from 'lucide-react';
 import {requerirDocente} from '@/lib/auth/cookies';
 import {getDb} from '@/lib/db';
-import {LECCIONES_GRATIS, planDe} from '@/lib/acceso';
+import {LECCIONES_GRATIS_TEXTO, planDe} from '@/lib/acceso';
 import {enlaceAcceso} from '@/lib/ficha';
 import {ACCESO_HASTA, datosCobro, PRECIO_CENTAVOS, PRECIO_CON_CODIGO_CENTAVOS, precioConCodigoTexto, precioTexto, textoPrecio, ultimoPago} from '@/lib/pagos';
 import {CAJITA_CSS, CAJITA_JS, configPayphone, datosCajita} from '@/lib/payphone';
@@ -69,7 +69,7 @@ export default async function Acceso() {
     <div className="rise mx-auto flex max-w-[860px] flex-col gap-5">
       <section className="relative overflow-hidden rounded-[24px] bg-[linear-gradient(125deg,#d9300a_0%,#ec4416_60%,#f25d2a_100%)] p-6 text-white sm:p-8">
         <h1 className="text-[28px] font-semibold tracking-[-0.03em] sm:text-[34px]">Acceso completo</h1>
-        <p className="mt-1 text-[15.5px] text-white">Hoy tienes el diagnóstico, {LECCIONES_GRATIS} lecciones a tu elección y un simulacro. Con un solo pago se abre todo.</p>
+        <p className="mt-1 text-[15.5px] text-white">Hoy tienes el diagnóstico y {LECCIONES_GRATIS_TEXTO} a tu elección. Con un solo pago se abre todo.</p>
         <div className="mt-5 flex flex-wrap items-end gap-x-4 gap-y-1">
           <p className="flex items-baseline gap-3">
             <span className="num text-[52px] leading-none font-semibold tracking-[-0.04em]">{textoPrecio(precio)}</span>

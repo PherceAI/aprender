@@ -14,7 +14,7 @@ Checklist de lo que pidieron el dueño y su cuñado después de probar la demo. 
 
 ## 2. Autenticación y cuenta gratis
 - [x] Correo y contraseña: está bien.
-- [x] Registro abierto desde la landing («Empieza gratis»): cuenta gratis con diagnóstico, 3 lecciones a elección y un simulacro; el resto se desbloquea con el pago único ($50, o $45 con el código de un vendedor).
+- [x] Registro abierto desde la landing («Empieza gratis»): cuenta gratis con diagnóstico y 1 lección a elección (2 dic; antes eran 3 lecciones y un simulacro); el resto se desbloquea con el pago único ($50, o $45 con el código de un vendedor).
 - [x] Google: hecho (parte 8).
 
 ## 3. Diagnóstico más profundo
