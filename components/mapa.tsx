@@ -26,7 +26,7 @@ export function MapaVer({tema, mapa}: {tema: string; mapa: Mapa}) {
         <h2 className="flex items-center gap-2.5 text-[18px] font-semibold text-ink">
           <Network size={20} className="text-accent" /> Mira el tema completo
         </h2>
-        <button type="button" onClick={() => setAbiertas(todas ? new Set() : new Set(mapa.ramas.map((_, r) => r)))} className="text-[14px] font-semibold text-accent-ink hover:underline">
+        <button type="button" onClick={() => setAbiertas(todas ? new Set() : new Set(mapa.ramas.map((_, r) => r)))} className="min-h-10 shrink-0 text-[14px] font-semibold text-accent-ink hover:underline">
           {todas ? 'Cerrar todo' : 'Abrir todo'}
         </button>
       </div>

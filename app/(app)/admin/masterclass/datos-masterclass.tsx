@@ -3,6 +3,7 @@
 import {useActionState} from 'react';
 import {accionGuardarMasterclass, type Estado} from '@/app/acciones';
 import {btn, field} from '@/components/ui';
+import {Formulario} from '@/components/formulario';
 
 // La fecha, la duración y los enlaces de la masterclass (lib/masterclass.ts). La página /masterclass los usa al instante.
 
@@ -17,7 +18,7 @@ const CAMPOS: {name: keyof Omit<Props, 'fecha' | 'duracion'>; titulo: string; ay
 export function DatosMasterclass(p: Props) {
   const [estado, enviar, enviando] = useActionState<Estado, FormData>(accionGuardarMasterclass, undefined);
   return (
-    <form action={enviar} className="flex flex-col gap-4">
+    <Formulario accion={enviar} className="flex flex-col gap-4">
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-[minmax(0,1fr)_120px]">
         <div>
           <label htmlFor="mc-fecha" className="text-[14px] font-semibold text-ink">
@@ -47,6 +48,6 @@ export function DatosMasterclass(p: Props) {
       <button type="submit" disabled={enviando} className={`${btn.primary} self-start rounded-full px-6`}>
         {enviando ? 'Guardando…' : 'Guardar'}
       </button>
-    </form>
+    </Formulario>
   );
 }

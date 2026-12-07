@@ -5,14 +5,15 @@ import {requerirDocente} from '@/lib/auth/cookies';
 import {getDb} from '@/lib/db';
 import {perfilDe} from '@/lib/perfil';
 import {planDe} from '@/lib/acceso';
-import {SIMULACRO_CORTO} from '@/lib/intentos';
-import {pruebasDe} from '@/lib/evaluacion';
+import {SIMULACRO_CORTO, simulacrosAbiertos} from '@/lib/intentos';
+import {FORMATOS, pruebasDe} from '@/lib/evaluacion';
 import {ILUSTRACION} from '@/lib/visual';
 import {BotonIniciar} from '@/components/boton-iniciar';
 
 export const metadata: Metadata = {title: 'Simulacros'};
 
-// Simulacros: medirse con el tiempo y los formatos del examen. El corto es para practicar seguido.
+// Simulacros: medirse con el tiempo y los formatos del examen. El corto es para practicar seguido; los completos
+// son cada prueba del examen con su número de preguntas y su tiempo (lib/intentos.ts).
 
 function fecha(d: Date) {
   return new Intl.DateTimeFormat('es-EC', {day: 'numeric', month: 'short', timeZone: 'America/Guayaquil'}).format(d);
@@ -21,9 +22,11 @@ function fecha(d: Date) {
 export default async function Simulacros() {
   const u = await requerirDocente();
   const db = await getDb();
-  const [p, plan] = await Promise.all([perfilDe(db, u.id), planDe(db, u.id)]);
+  const [p, plan, abiertos] = await Promise.all([perfilDe(db, u.id), planDe(db, u.id), simulacrosAbiertos(db, u.id)]);
   const ultimos = p.simulacros.slice(-8);
-  const COMPLETOS = pruebasDe(u.especialidadId).map((x) => ({nombre: x.nombre, preguntas: x.preguntas, minutos: x.minutos}));
+  const completos = pruebasDe(u.especialidadId);
+  // Los minutos que le quedan a un simulacro que dejó a medias (el reloj sigue aunque salga).
+  const quedanCorto = u.especialidadId ? abiertos.get(u.especialidadId) : undefined;
 
   return (
     <div className="rise flex flex-col gap-6">
@@ -57,7 +60,11 @@ export default async function Simulacros() {
                   <Lock size={16} /> Desbloquear los simulacros
                 </Link>
               ) : (
-                <BotonIniciar tipo="simulacro" texto="Empezar el simulacro" className="!rounded-full !bg-white !text-[#b8300a]" />
+                <BotonIniciar
+                  tipo="simulacro"
+                  texto={quedanCorto ? `Continuar · te quedan ${quedanCorto} min` : 'Empezar el simulacro'}
+                  className="!rounded-full !bg-white !text-[#b8300a]"
+                />
               )}
             </div>
           </div>
@@ -65,29 +72,38 @@ export default async function Simulacros() {
 
         <section className="card p-5 sm:p-6">
           <h2 className="text-[18px] font-semibold text-ink">Simulacros completos</h2>
-          <p className="mt-1 text-[14px] text-ink-2">Con el mismo número de preguntas y tiempo del examen. Se abren cuando el banco de preguntas esté completo.</p>
+          <p className="mt-1 text-[14px] text-ink-2">Cada prueba del examen con su número de preguntas y su tiempo. Busca un rato sin interrupciones: el reloj sigue corriendo aunque salgas.</p>
           <ul className="mt-4 flex flex-col gap-2.5">
-            {COMPLETOS.map((c) => (
-              <li key={c.nombre} className="flex items-center gap-3 rounded-[14px] bg-surface-2 px-4 py-3.5">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[15px] font-medium text-ink">{c.nombre}</p>
-                  <p className="text-[13px] text-ink-2">
-                    {c.preguntas} preguntas · {c.minutos} minutos
-                  </p>
-                </div>
-                <span className="shrink-0 rounded-full bg-surface px-2.5 py-1 text-[12px] font-semibold text-ink-2">Muy pronto</span>
-              </li>
-            ))}
+            {completos.map((c) => {
+              const quedan = abiertos.get(c.id);
+              return (
+                <li key={c.id} className="flex flex-wrap items-center gap-x-3 gap-y-2.5 rounded-[14px] bg-surface-2 px-4 py-3.5">
+                  <div className="min-w-0 flex-1 basis-[170px]">
+                    <p className="text-[15px] font-medium text-ink">{c.nombre}</p>
+                    <p className="text-[13px] text-ink-2">
+                      {c.preguntas} preguntas · {c.minutos} minutos{quedan ? ` · te quedan ${quedan} min` : ''}
+                    </p>
+                  </div>
+                  {plan === 'gratis' ? (
+                    <Link href="/acceso" className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-4 text-[14px] font-semibold text-ink-2">
+                      <Lock size={15} /> Acceso completo
+                    </Link>
+                  ) : (
+                    <BotonIniciar tipo="simulacro" referencia={c.id} texto={quedan ? 'Continuar' : 'Empezar'} variante="secondary" className="!h-10 !rounded-full !px-5 !text-[14px] !font-semibold" />
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </section>
       </div>
 
       <section className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 lg:grid-cols-[repeat(4,minmax(0,1fr))]">
         {[
-          ['99', 'preguntas en el examen real'],
-          ['165', 'minutos en total'],
+          [String(completos.reduce((s, c) => s + c.preguntas, 0)), 'preguntas en el examen real'],
+          [String(completos.reduce((s, c) => s + c.minutos, 0)), 'minutos en total'],
           ['4', 'opciones, una correcta'],
-          ['5', 'formatos de pregunta'],
+          [String(FORMATOS.length), 'formatos de pregunta'],
         ].map(([n, t]) => (
           <div key={t} className="card p-4">
             <p className="text-[24px] leading-none font-semibold tracking-[-0.03em] text-accent">{n}</p>

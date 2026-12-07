@@ -8,14 +8,19 @@ const leccionesAbiertas = () => temasAbiertos().flatMap((t) => t.lecciones);
 
 test('el ejemplo se parte en pasos por frase, sin cortar decimales ni ordinales', () => {
   const p = pasosDeEjemplo('Distancia: 400 m. Desplazamiento: 0 m, porque llegó al mismo punto. Rapidez media: 400 ÷ 80 = 5 m/s.');
+  const resaltado = (x: (typeof p)[number]) => x.trozos.filter((t) => t.calculo).map((t) => t.texto);
   assert.deepEqual(
-    p.map((x) => [x.titulo, x.calculo]),
+    p.map((x) => [x.titulo, resaltado(x)]),
     [
-      ['Distancia', false],
-      ['Desplazamiento', false],
-      ['Rapidez media', true],
+      ['Distancia', []],
+      ['Desplazamiento', []],
+      ['Rapidez media', ['400 ÷ 80 = 5 m/s']],
     ]
   );
+  // Solo el cálculo se resalta, no la frase entera; y el subnivel «s» no pasa a «S» (el azufre).
+  assert.deepEqual(resaltado(pasosDeEjemplo('Orientación: con l = 0 hay un solo orbital, así que m = 0.')[0]), ['l = 0', 'm = 0']);
+  assert.equal(pasosDeEjemplo('Subnivel: s corresponde a l = 0.')[0].texto, 's corresponde a l = 0.');
+  assert.deepEqual(resaltado(pasosDeEjemplo('Sean p = estudio y q = apruebo.')[0]), [], '«p = estudio» no es un cálculo');
   assert.equal(pasosDeEjemplo('En la Tierra pesa 70 × 9,8 = 686 N y la 1.ª ley no cambia.').length, 1);
   for (const l of leccionesAbiertas())
     for (const s of l.contenido ?? []) if (s.tipo === 'ejemplo') assert.ok(pasosDeEjemplo(s.explicacion).length >= 1, `${l.id}: ejemplo sin pasos`);

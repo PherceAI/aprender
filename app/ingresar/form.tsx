@@ -4,11 +4,12 @@ import {useActionState} from 'react';
 import {LoaderCircle} from 'lucide-react';
 import {accionIngresar} from '@/app/acciones';
 import {btn, field} from '@/components/ui';
+import {Formulario} from '@/components/formulario';
 
 export function FormIngreso() {
   const [estado, enviar, enviando] = useActionState(accionIngresar, undefined);
   return (
-    <form action={enviar} className="mt-6 flex flex-col gap-4" noValidate>
+    <Formulario accion={enviar} className="mt-6 flex flex-col gap-4" noValidate>
       <div className="flex flex-col gap-2">
         <label htmlFor="correo" className="text-[14px] font-semibold text-ink">
           Correo
@@ -21,7 +22,7 @@ export function FormIngreso() {
         </label>
         <input id="clave" name="clave" type="password" autoComplete="current-password" required className={field} />
       </div>
-      {estado?.error && (
+      {estado?.error && !enviando && (
         <p role="alert" className="rounded-ctl bg-bad-soft px-3.5 py-2.5 text-[14px] font-medium text-bad">
           {estado.error}
         </p>
@@ -30,6 +31,6 @@ export function FormIngreso() {
         {enviando ? <LoaderCircle size={18} className="animate-spin" /> : null}
         {enviando ? 'Entrando…' : 'Entrar'}
       </button>
-    </form>
+    </Formulario>
   );
 }

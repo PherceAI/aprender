@@ -7,6 +7,7 @@ import {accionInscribirMasterclass, type Estado} from '@/app/acciones';
 import {field} from '@/components/ui';
 import {IconoWhatsApp} from '@/components/whatsapp';
 import {contorno, principal} from '@/components/portada';
+import {Formulario} from '@/components/formulario';
 
 // Las piezas de /masterclass que corren en el navegador: la cuenta regresiva y la inscripción.
 
@@ -65,7 +66,7 @@ export function Inscripcion({especialidades, grupo, calendario, inscrito, boton}
   const [estado, enviar, enviando] = useActionState<Estado, FormData>(accionInscribirMasterclass, undefined);
   if (estado?.ok || inscrito) return <Listo nombre={estado?.ok} grupo={grupo} calendario={calendario} />;
   return (
-    <form action={enviar} className="flex flex-col gap-3">
+    <Formulario accion={enviar} className="flex flex-col gap-3">
       <label className="sr-only" htmlFor="mc-nombre">
         Tu nombre
       </label>
@@ -95,7 +96,7 @@ export function Inscripcion({especialidades, grupo, calendario, inscrito, boton}
         {enviando ? 'Guardando…' : boton}
       </button>
       <p className="text-center text-[13px] text-ink-3">Gratis. Solo usamos tu WhatsApp para avisarte de la masterclass.</p>
-    </form>
+    </Formulario>
   );
 }
 

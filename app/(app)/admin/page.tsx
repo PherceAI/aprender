@@ -224,7 +224,7 @@ function Fila({d, hoy, ahora}: {d: FilaDocente; hoy: string; ahora: Date}) {
   const nuevo = diaEc(d.creado) === hoy;
   const paradas = [
     {t: 'Registro', si: true},
-    {t: d.preparacion !== null ? `Diagnóstico ${d.preparacion} %` : 'Diagnóstico', si: d.diagnosticoEn !== null},
+    {t: 'Diagnóstico', si: d.diagnosticoEn !== null},
     {t: 'Lección', si: d.etapa === 'leccion' || d.lecciones > 0},
     {t: 'Pago', si: d.etapa === 'pago', medio: d.etapa === 'comprobante'},
   ];

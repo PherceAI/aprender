@@ -10,6 +10,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardList,
+  Clock,
   Crown,
   FileText,
   BadgeDollarSign,
@@ -56,6 +57,7 @@ export function BarraLateral({
   insignias,
   fichaUrl,
   plan,
+  enRevision,
   usuario,
   inicialMini,
 }: {
@@ -63,6 +65,8 @@ export function BarraLateral({
   insignias: Record<string, number>;
   fichaUrl: string | null;
   plan: 'gratis' | 'completo';
+  /** Avisó que pagó y falta que el administrador lo revise. */
+  enRevision: boolean;
   usuario: {nombre: string; iniciales: string; detalle: string};
   inicialMini: boolean;
 }) {
@@ -138,16 +142,23 @@ export function BarraLateral({
       <div className="mt-auto flex flex-col gap-3">
         {plan === 'gratis' &&
           (mini ? (
-            <Link href="/acceso" title="Ver acceso completo" className="mx-auto grid h-11 w-11 place-items-center rounded-[13px] bg-accent-soft text-accent-ink">
-              <Crown size={19} />
+            <Link
+              href="/acceso"
+              title={enRevision ? 'Tu pago está en revisión' : 'Ver acceso completo'}
+              aria-label={enRevision ? 'Tu pago está en revisión' : 'Ver acceso completo'}
+              className="mx-auto grid h-11 w-11 place-items-center rounded-[13px] bg-accent-soft text-accent-ink"
+            >
+              {enRevision ? <Clock size={19} /> : <Crown size={19} />}
             </Link>
           ) : (
             <div className="relative overflow-hidden rounded-[18px] bg-[linear-gradient(150deg,#fff1eb,#ffe1d3)] p-4">
-              <Crown size={22} className="text-accent" />
-              <p className="mt-2 text-[15px] font-semibold text-[#171717]">Cuenta gratis</p>
-              <p className="mt-0.5 text-[12.5px] leading-snug text-[#525252]">Desbloquea todo el curso, las pruebas y los simulacros con un solo pago.</p>
+              {enRevision ? <Clock size={22} className="text-accent" /> : <Crown size={22} className="text-accent" />}
+              <p className="mt-2 text-[15px] font-semibold text-[#171717]">{enRevision ? 'Pago en revisión' : 'Cuenta gratis'}</p>
+              <p className="mt-0.5 text-[12.5px] leading-snug text-[#525252]">
+                {enRevision ? 'Apenas lo confirmemos se abre todo, sin que hagas nada más.' : 'Desbloquea todo el curso, las pruebas y los simulacros con un solo pago.'}
+              </p>
               <Link href="/acceso" className="mt-3 flex h-9 items-center justify-center rounded-full bg-accent text-[13.5px] font-semibold text-white">
-                Ver acceso completo
+                {enRevision ? 'Ver el estado' : 'Ver acceso completo'}
               </Link>
             </div>
           ))}

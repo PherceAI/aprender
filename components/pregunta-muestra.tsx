@@ -2,6 +2,7 @@
 
 import {useState} from 'react';
 import {Check, RotateCcw, X} from 'lucide-react';
+import {explicacionCorrecta} from '@/contenido/actividades';
 
 // Una pregunta real de práctica en la portada: el visitante prueba el método antes de comprar.
 
@@ -60,7 +61,7 @@ export function PreguntaMuestra({p}: {p: Muestra}) {
           <div className="rise mt-5 border-t border-line pt-4">
             <p className={`text-[15px] font-semibold ${acerto ? 'text-ok' : 'text-bad'}`}>{acerto ? '¡Correcto!' : 'No es esa, y está bien equivocarse aquí.'}</p>
             {!acerto && <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink-2">{p.explicaciones[elegida!]}</p>}
-            <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink-2">{p.explicaciones[p.correcta].replace(/^Correcto:\s*/, '')}</p>
+            <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink-2">{explicacionCorrecta(p.explicaciones[p.correcta])}</p>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <p className="text-[13px] text-ink-3">{acerto ? 'En la plataforma, lo que dominas avanza tu ruta.' : 'En la plataforma, esta pregunta vuelve mañana para que no se te olvide.'}</p>
               <button type="button" onClick={() => setElegida(null)} className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-accent-ink">

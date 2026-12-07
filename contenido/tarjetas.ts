@@ -1,4 +1,5 @@
 import type {Seccion, Tema} from './tipos';
+import {mayuscula} from './actividades';
 
 // Las tarjetas de repaso salen solas de lo que ya enseñan las lecciones; no se escriben a mano.
 // Tres fuentes, todas revisables por el docente experto en la propia lección:
@@ -76,7 +77,6 @@ export function tarjetasDeTema(t: Tema): Tarjeta[] {
   return mazo;
 }
 
-const mayuscula = (s: string) => s.charAt(0).toLocaleUpperCase('es') + s.slice(1);
 const normalizar = (s: string) => s.toLocaleLowerCase('es').replace(/\s+/g, ' ').trim();
 
 /** FNV-1a de 32 bits en base 36: corto, estable y sin dependencias. */

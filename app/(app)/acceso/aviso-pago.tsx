@@ -4,6 +4,7 @@ import {useActionState, useState} from 'react';
 import {Send} from 'lucide-react';
 import {accionAvisarPago, type Estado} from '@/app/acciones';
 import {btn, field} from '@/components/ui';
+import {Formulario} from '@/components/formulario';
 
 // «Ya pagué»: el docente dice cómo pagó y deja el número o la foto del comprobante.
 
@@ -16,7 +17,7 @@ export function AvisoPago({metodos}: {metodos: {id: 'deuna' | 'transferencia'; t
   }
 
   return (
-    <form action={enviar} className="flex flex-col gap-4">
+    <Formulario accion={enviar} className="flex flex-col gap-4">
       <fieldset>
         <legend className="text-[14px] font-semibold text-ink">¿Cómo pagaste?</legend>
         <div className="mt-2 flex flex-wrap gap-2">
@@ -54,6 +55,6 @@ export function AvisoPago({metodos}: {metodos: {id: 'deuna' | 'transferencia'; t
       <button type="submit" disabled={enviando} className={`${btn.primary} rounded-full`}>
         <Send size={17} /> {enviando ? 'Enviando…' : 'Ya pagué, avisar'}
       </button>
-    </form>
+    </Formulario>
   );
 }

@@ -18,7 +18,7 @@ Lee esto antes de trabajar. Después lee `CLAUDE.md`, `VISION.md`, `PRODUCT.md`,
 - **Coolify:** panel.automationpherce.cloud, proyecto «Ruta Docente», app `awqesizwrfjoonek78fkjgwo`.
   - Para desplegar: push a `main` y luego `source ~/.coolify-api.sh; api POST /deploy -d '{"uuid":"awqesizwrfjoonek78fkjgwo"}'`.
 - **Secretos:** la clave de Gemini y las contraseñas viven solo en las variables de Coolify y en `data-local/` (ignorado por git). Nunca van al chat ni al repo.
-- **Local:** `npm run dev` en el puerto 3200. Pruebas: `npm test`; hoy pasan 155. Prueba de carga: `npm run carga` (ver `docs/prueba-de-carga.md`).
+- **Local:** `npm run dev` en el puerto 3200. Pruebas: `npm test`; hoy pasan 156. Prueba de carga: `npm run carga` (ver `docs/prueba-de-carga.md`).
 - **Stack:** Next.js 15, Drizzle, Postgres (PGlite en local), Tailwind v4. El tutor con Gemini (`gemini-3.8-flash`) está apagado desde el 30 nov (`TUTOR_ACTIVO` en lib/tutor-activo.ts).
 
 ## Cómo funciona la plataforma
@@ -36,7 +36,7 @@ Lee esto antes de trabajar. Después lee `CLAUDE.md`, `VISION.md`, `PRODUCT.md`,
    - «Tu avance» (nivel antes y después) en cada resultado;
    - **Repaso** espaciado: lo fallado vuelve a 1, 3, 7, 14 y 30 días; también las tarjetas marcadas «Me costó» (`/repaso/tarjetas`);
    - **Mi progreso**, con su evolución diaria.
-6. **Simulacros:** como el examen real.
+6. **Simulacros:** como el examen real (4 opciones, reloj, corrección al final). El corto (15 preguntas, 20 min) mezcla las dos pruebas; los completos (7 dic) son cada prueba con su número de preguntas y su tiempo (39 en 45 min y 60 en 120 min), repartidas entre todos sus temas, y se retoman con «Continuar» mientras quede tiempo.
 7. **Ficha oficial:** un PDF por curso (`public/ficha-tecnica-ccnn.pdf`, `public/ficha-tecnica-egb.pdf`) y cada tema enlaza a su página exacta (`lib/ficha.ts`).
 8. **App instalable (PWA):** service worker (`public/sw.js`, no guarda íconos ni manifiesto), página sin conexión y el botón «Instalar la app». Íconos de `scripts/iconos.py` con versión en el nombre.
 
@@ -79,7 +79,6 @@ Lee esto antes de trabajar. Después lee `CLAUDE.md`, `VISION.md`, `PRODUCT.md`,
 **Antes de vender (bloquea el lanzamiento):**
 - **Revisión del docente experto** de todo el contenido escrito el 30 nov (Ciencias Naturales EGB Superior, Lengua, Ciencias Naturales y Ciencias Sociales de EGB) y de las 22 preguntas del diagnóstico ampliado. Como las piezas didácticas salen de las lecciones, revisar las lecciones revisa también tarjetas, actividades y mapas. Además: las dos listas de «La Independencia» (EGB), reescritas en formato «término: explicación» con los mismos datos, y «Las etapas en orden» del ciclo celular (G0 pasó al texto de introducción porque no es una etapa que siga a M).
 - **Cobrar de verdad:** un pago real de prueba con Payphone (confirmar que las variables son de la cuenta de Pragma) y revisar que el QR de Deuna no tenga monto fijo (hay dos precios: $50 y $45).
-- **Apagar el modo revisión** (`REVISION_CLAVE` en Coolify) cuando el cuñado termine de comentar.
 
 **Biología, Química, Filosofía y Emprendimiento y Gestión (Bachillerato) y Estudios Sociales (EGB Superior) completas y activas (1 dic).** Biología: 22 temas, 54 lecciones y 284 preguntas. Química: 14 temas, 41 lecciones y 202 preguntas, con cada cálculo revisado dos veces. Filosofía: 18 temas, 55 lecciones y 266 preguntas (de los presocráticos a la filosofía latinoamericana, lógica, ética y teoría del conocimiento; tablas de verdad y silogismos revisados dos veces). Emprendimiento y Gestión: 15 temas, 50 lecciones y 220 preguntas (finanzas y contabilidad, RUC, comprobantes y principios tributarios de Ecuador, investigación de mercado y estadística, administración y economía, formulación y evaluación del proyecto; cálculos revisados dos veces). Estudios Sociales: 17 temas, 59 lecciones y 255 preguntas (de la hominización al Ecuador de 2021, la Gran Colombia y la Revolución liberal; geografía física, sectores económicos, indicadores de población, migración, integración y geopolítica; grupos étnicos, 14 nacionalidades y 18 pueblos, derechos de la Constitución de 2008 y las cinco funciones del Estado). Cada una con su diagnóstico de entrada y validada de punta a punta (`tests/biologia.test.mts`, `tests/quimica.test.mts`, `tests/filosofia.test.mts`, `tests/emprendimiento.test.mts`, `tests/sociales.test.mts` y, en Química, Filosofía, Emprendimiento y Estudios Sociales, recorrido en la app con una cuenta nueva desde el teléfono: registro, elegir curso, diagnóstico, tema, lección con actividad y práctica). Falta que las revise un docente experto, como el resto del contenido; Química, Filosofía, Emprendimiento y Estudios Sociales conviene que las mire un docente de cada especialidad, porque el cuñado es de Ciencias Naturales; en Emprendimiento, revisar además que las normas tributarias sigan vigentes. **Ya tienen curso todas las fichas de `fuentes/`.** Matemática y Lengua siguen en «Muy pronto»: se hacen con la receta de `docs/plan-biologia.md` cuando el Ineval publique su ficha.
 

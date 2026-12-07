@@ -41,7 +41,7 @@ export default async function Tema({params}: {params: Promise<{tema: string}>}) 
 
   return (
     <div className="rise mx-auto flex max-w-[880px] flex-col gap-6">
-      <Link href="/inicio#ruta" className="inline-flex items-center gap-1.5 text-[14px] font-medium text-ink-3 hover:text-ink">
+      <Link href="/inicio#ruta" className="inline-flex min-h-10 items-center gap-1.5 self-start text-[14px] font-medium text-ink-3 hover:text-ink">
         <ArrowLeft size={16} /> Volver a tu ruta
       </Link>
 
@@ -54,7 +54,7 @@ export default async function Tema({params}: {params: Promise<{tema: string}>}) 
               {t.lecciones.length} {t.lecciones.length === 1 ? 'lección' : 'lecciones'}
             </span>
             {pag && (
-              <a href={enlaceFicha(pag, u.especialidadId)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-accent-ink hover:underline">
+              <a href={enlaceFicha(pag, u.especialidadId)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-1.5 font-semibold text-accent-ink hover:underline">
                 <FileText size={15} /> Ver en la ficha oficial, pág. {pag}
               </a>
             )}
@@ -203,7 +203,7 @@ export default async function Tema({params}: {params: Promise<{tema: string}>}) 
                 <BotonIniciar tipo="prueba-tema" referencia={t.id} texto={dominado ? 'Volver a hacer la prueba' : 'Hacer la prueba'} variante={paso === 2 ? 'primary' : 'secondary'} className="!rounded-full px-6" />
               ) : (
                 <p className="flex items-center gap-2 text-[14px] text-ink-3">
-                  <Target size={16} /> Se recomienda al terminar las lecciones.
+                  <Target size={16} /> Se abre cuando termines las lecciones.
                 </p>
               )}
             </div>

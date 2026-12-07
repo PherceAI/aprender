@@ -1,4 +1,5 @@
 import {Check, X} from 'lucide-react';
+import {explicacionCorrecta} from '@/contenido/actividades';
 type Pregunta = {id: string; enunciado: string; opciones: unknown; correcta: number; explicaciones: unknown};
 
 // Pregunta por pregunta: la correcta, lo que eligió el docente y por qué. Se usa al terminar una práctica,
@@ -41,7 +42,7 @@ export function RevisionRespuestas({correccion, falladasPrimero = false, titulo 
                 )}
                 <p className="mt-2 text-ink-2">
                   <span className="font-semibold text-ink">Por qué: </span>
-                  {explicaciones[p.correcta].replace(/^Correcto:\s*/, '')}
+                  {explicacionCorrecta(explicaciones[p.correcta])}
                 </p>
                 {!correcta && elegida !== null && <p className="mt-1.5 text-ink-2">Tu opción: {explicaciones[elegida]}</p>}
               </div>

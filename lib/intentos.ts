@@ -22,6 +22,7 @@ import {
   marcarAprendiendo,
   nivelesDe,
   preparacion,
+  temasConPeso,
   NIVEL_MAX_DIAGNOSTICO,
   UMBRAL_DOMINIO,
   valorDiagnostico,
@@ -96,6 +97,26 @@ async function temasDeEspecialidad(db: Db, especialidadId: string) {
     .orderBy(asc(especialidadBloques.orden), asc(unidades.orden), asc(temas.orden));
 }
 
+/** El simulacro completo de una prueba (bloque) que rinde la especialidad del docente; null si es el corto. */
+async function bloqueDeSimulacro(db: Db, usuarioId: string, referencia: string) {
+  const lista = (await temasConPeso(db, await especialidadDe(db, usuarioId))).filter((t) => t.bloqueId === referencia);
+  if (!lista.length) return null;
+  const [b] = await db.select().from(bloques).where(eq(bloques.id, referencia));
+  return {preguntas: b!.preguntasExamen, minutos: b!.minutosExamen, temas: lista};
+}
+
+/** Simulacro completo: `n` preguntas repartidas entre todos los temas (una de cada tema por vuelta), en orden al azar. */
+function repartidas(ps: {id: string; temaId: string}[], n: number, azar: () => number): string[] {
+  const porTema = new Map<string, string[]>();
+  for (const p of barajar(ps, azar)) porTema.set(p.temaId, [...(porTema.get(p.temaId) ?? []), p.id]);
+  const colas = barajar([...porTema.values()], azar);
+  const ids: string[] = [];
+  for (let vuelta = 0; ids.length < n && colas.some((c) => c.length > vuelta); vuelta++) {
+    for (const c of colas) if (ids.length < n && c[vuelta]) ids.push(c[vuelta]);
+  }
+  return barajar(ids, azar);
+}
+
 async function elegirPreguntas(
   db: Db,
   usuarioId: string,
@@ -159,9 +180,12 @@ async function elegirPreguntas(
     case 'repaso':
       return {ids: await pendientesDeRepaso(db, usuarioId, ahora), limiteSeg: null};
     case 'simulacro': {
-      const lista = await temasDeEspecialidad(db, referencia!);
+      // Corto: la referencia es la especialidad y mezcla sus dos pruebas. Completo: la referencia es una de esas
+      // pruebas (un bloque) y trae su número de preguntas y su tiempo, como en el examen.
+      const completo = await bloqueDeSimulacro(db, usuarioId, referencia!);
+      const lista = completo ? completo.temas : await temasDeEspecialidad(db, referencia!);
       const ps = await db
-        .select({id: preguntas.id})
+        .select({id: preguntas.id, temaId: preguntas.temaId})
         .from(preguntas)
         .where(
           and(
@@ -170,9 +194,9 @@ async function elegirPreguntas(
             inArray(preguntas.temaId, lista.map((t) => t.temaId))
           )
         );
-      const ids = barajar(ps, azar).slice(0, SIMULACRO_CORTO.preguntas).map((p) => p.id);
-      const limiteSeg = Math.round((SIMULACRO_CORTO.minutos * 60 * ids.length) / SIMULACRO_CORTO.preguntas);
-      return {ids, limiteSeg};
+      const {preguntas: n, minutos} = completo ?? SIMULACRO_CORTO;
+      const ids = completo ? repartidas(ps, n, azar) : barajar(ps, azar).slice(0, n).map((p) => p.id);
+      return {ids, limiteSeg: Math.round((minutos * 60 * ids.length) / n)};
     }
   }
 }
@@ -204,7 +228,9 @@ export async function iniciarIntento(
   ahora: Date = new Date(),
   azar: () => number = Math.random
 ): Promise<VistaIntento> {
-  if (tipo === 'diagnostico' || tipo === 'simulacro') referencia = await especialidadDe(db, usuarioId);
+  if (tipo === 'diagnostico') referencia = await especialidadDe(db, usuarioId);
+  // El simulacro completo llega con una de las pruebas de su especialidad; cualquier otra cosa es el corto.
+  if (tipo === 'simulacro' && !(referencia && (await bloqueDeSimulacro(db, usuarioId, referencia)))) referencia = await especialidadDe(db, usuarioId);
   if (tipo === 'repaso') referencia = null;
   if ((tipo === 'prueba-tema' || tipo === 'simulacro') && (await planDe(db, usuarioId)) === 'gratis') {
     throw new ErrorAcademia('bloqueado', tipo === 'simulacro' ? 'Los simulacros son parte del acceso completo' : 'La prueba del tema es parte del acceso completo');
@@ -240,6 +266,19 @@ export async function iniciarIntento(
 
 function vencido(i: typeof intentos.$inferSelect, ahora: Date): boolean {
   return i.limiteSeg !== null && ahora.getTime() > i.iniciado.getTime() + (i.limiteSeg + GRACIA_SEG) * 1000;
+}
+
+/** Los simulacros que dejó a medias y aún tienen tiempo: referencia → minutos que le quedan (para «Continuar»). */
+export async function simulacrosAbiertos(db: Db, usuarioId: string, ahora: Date = new Date()): Promise<Map<string, number>> {
+  const abiertos = await db
+    .select()
+    .from(intentos)
+    .where(and(eq(intentos.usuarioId, usuarioId), eq(intentos.tipo, 'simulacro'), isNull(intentos.terminado)));
+  return new Map(
+    abiertos
+      .filter((i) => !vencido(i, ahora) && i.referencia)
+      .map((i) => [i.referencia!, Math.max(1, Math.ceil((i.iniciado.getTime() + (i.limiteSeg ?? 0) * 1000 - ahora.getTime()) / 60_000))])
+  );
 }
 
 async function intentoPropio(db: Db, usuarioId: string, intentoId: string) {

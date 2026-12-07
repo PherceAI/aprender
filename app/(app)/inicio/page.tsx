@@ -2,7 +2,7 @@ import type {Metadata} from 'next';
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import {and, desc, eq, isNotNull} from 'drizzle-orm';
-import {ArrowRight, Check, ClipboardCheck, FileText, Flame, Lock, Play, Sparkles, Target, Timer} from 'lucide-react';
+import {ArrowRight, Check, CircleCheck, ClipboardCheck, FileText, Flame, Lock, Play, Sparkles, Target, Timer, XCircle} from 'lucide-react';
 import {requerirDocente} from '@/lib/auth/cookies';
 import {getDb} from '@/lib/db';
 import {intentos} from '@/lib/db/schema';
@@ -10,6 +10,7 @@ import {hoyDe, rutaDe} from '@/lib/ruta';
 import {perfilDe} from '@/lib/perfil';
 import {mapaCurso} from '@/lib/curso';
 import {planDe} from '@/lib/acceso';
+import {ultimoPago} from '@/lib/pagos';
 import {actividadSemana, metaDeHoy} from '@/lib/actividad';
 import {enlaceFicha, paginaDeTema} from '@/lib/ficha';
 import {visualDeUnidad} from '@/lib/visual';
@@ -31,7 +32,7 @@ const marca = {WebkitMask: 'url(/marca/pragma-simbolo.png) center / contain no-r
 export default async function Inicio() {
   const u = await requerirDocente();
   const db = await getDb();
-  const [hoy, ruta, perfil, mapa, plan, semana, meta, codigo, [diag], mc] = await Promise.all([
+  const [hoy, ruta, perfil, mapa, plan, semana, meta, codigo, [diag], mc, pago] = await Promise.all([
     hoyDe(db, u.id),
     rutaDe(db, u.id),
     perfilDe(db, u.id),
@@ -47,11 +48,15 @@ export default async function Inicio() {
       .orderBy(desc(intentos.terminado))
       .limit(1),
     masterclass(db),
+    ultimoPago(db, u.id),
   ]);
   if (hoy.siguiente.tipo === 'diagnostico') redirect('/diagnostico');
   // Ya pagó y no es del equipo: su código para recomendar o, si es del tercer nivel, la invitación al equipo.
   const recomendar = plan === 'completo' && u.demoDe === null && codigo?.tipo !== 'vendedor' ? await nivelDocente(db, u.id) : undefined;
   const s = hoy.siguiente;
+  // Lo que pasó con su pago, para que lo sepa al entrar: aprobado (los primeros días) o rechazado, con el motivo.
+  const pagoAprobado = plan === 'completo' && pago?.estado === 'aprobado' && pago.revisado && Date.now() - pago.revisado.getTime() < 3 * 86400_000;
+  const pagoRechazado = plan === 'gratis' && pago?.estado === 'rechazado' ? pago : null;
   const unidades = mapa.bloques.flatMap((b) => b.unidades.map((un) => ({...un, bloque: b.nombre})));
   const temas = mapa.bloques.flatMap((b) => b.unidades.flatMap((un) => un.temas.map((t) => ({...t, unidad: un.nombre, unidadId: un.id}))));
   const dominados = perfil.temas.filter((t) => t.estado === 'dominado').length;
@@ -103,6 +108,23 @@ export default async function Inicio() {
           </span>
         </div>
       </div>
+
+      {pagoAprobado && (
+        <section className="flex items-start gap-3 rounded-[16px] bg-ok-soft p-4 text-ok">
+          <CircleCheck size={20} className="mt-0.5 shrink-0" />
+          <p className="text-[15px] text-ink">
+            <strong className="text-ok">Tu pago fue aprobado.</strong> Ya tienes todo abierto: todas las lecciones, la prueba de cada tema, los simulacros y las tarjetas de repaso.
+          </p>
+        </section>
+      )}
+      {pagoRechazado && (
+        <Link href="/acceso" className="flex items-start gap-3 rounded-[16px] bg-bad-soft p-4 text-bad">
+          <XCircle size={20} className="mt-0.5 shrink-0" />
+          <span className="min-w-0 flex-1 text-[15px] text-ink">
+            <strong className="text-bad">No pudimos confirmar tu pago.</strong> {pagoRechazado.nota} <span className="font-semibold text-bad underline">Revisa los datos y vuelve a avisarnos</span>
+          </span>
+        </Link>
+      )}
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         {/* Siguiente paso */}
@@ -185,7 +207,7 @@ export default async function Inicio() {
         <section id="ruta" className="card scroll-mt-6 p-4 sm:p-6">
           <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-ink">Tu ruta de aprendizaje</h2>
           <p className="mt-0.5 text-[14px] text-ink-2">
-            Los {temas.length} temas de la ficha, por módulo. El círculo cuenta las lecciones que viste; «tu nivel» viene de tu diagnóstico y de tus pruebas. Los temas que dicen «Pronto» aún no tienen lecciones.
+            Los {temas.length} temas de la ficha, por módulo. El círculo cuenta las lecciones que viste; «tu nivel» viene de tu diagnóstico y de tus pruebas.{temas.some((t) => !t.abierto) && ' Los temas que dicen «Pronto» aún no tienen lecciones.'}
           </p>
           <div className="mt-4">
             <RutaModulos unidades={unidades} actualId={temaActual?.id ?? null} />

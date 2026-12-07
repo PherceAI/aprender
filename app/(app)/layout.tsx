@@ -1,12 +1,12 @@
 import Link from 'next/link';
 import {cookies} from 'next/headers';
 import {redirect} from 'next/navigation';
-import {LogOut} from 'lucide-react';
+import {Clock, LogOut} from 'lucide-react';
 import {accionSalir} from '@/app/acciones';
 import {requerirUsuario} from '@/lib/auth/cookies';
 import {getDb} from '@/lib/db';
 import {planDe} from '@/lib/acceso';
-import {precioDe, textoPrecio} from '@/lib/pagos';
+import {precioDe, textoPrecio, ultimoPago} from '@/lib/pagos';
 import {contarPendientes} from '@/lib/repaso';
 import {contarTarjetasPendientes} from '@/lib/tarjetas';
 import {enlaceFicha} from '@/lib/ficha';
@@ -54,9 +54,11 @@ export default async function LayoutApp({children}: {children: React.ReactNode})
   if (u.rol === 'docente' && !u.especialidadId) redirect('/bienvenida');
   const esDocente = u.rol === 'docente';
   const db = await getDb();
-  const [plan, pendientes, tarjetasHoy, vendedor, precio] = esDocente
-    ? await Promise.all([planDe(db, u.id), contarPendientes(db, u.id, new Date()), contarTarjetasPendientes(db, u.id, new Date()), referidorDeUsuario(db, u.id), precioDe(db, u.id)])
-    : (['completo', 0, 0, null, 0] as const);
+  const [plan, pendientes, tarjetasHoy, vendedor, precio, pago] = esDocente
+    ? await Promise.all([planDe(db, u.id), contarPendientes(db, u.id, new Date()), contarTarjetasPendientes(db, u.id, new Date()), referidorDeUsuario(db, u.id), precioDe(db, u.id), ultimoPago(db, u.id)])
+    : (['completo', 0, 0, null, 0, null] as const);
+  // Avisó que pagó y el administrador aún no lo revisa: en vez de «Desbloquear», que sepa que ya está en camino.
+  const enRevision = plan === 'gratis' && pago?.estado === 'pendiente';
   const items = esDocente ? (vendedor ? [...DOCENTE, vendedor.tipo === 'vendedor' ? VENTAS : RECOMIENDA] : DOCENTE) : u.rol === 'vendedora' ? [{...VENTAS, grupo: 'Aprender' as const}] : ADMIN;
   // Preguntas y tarjetas que vuelven hoy (las tarjetas solo cuentan con el acceso completo).
   const insignias = {'/repaso': pendientes + (plan === 'completo' ? tarjetasHoy : 0)};
@@ -73,6 +75,7 @@ export default async function LayoutApp({children}: {children: React.ReactNode})
         insignias={insignias}
         fichaUrl={esDocente ? enlaceFicha(1, u.especialidadId) : null}
         plan={plan}
+        enRevision={enRevision}
         usuario={{
           nombre: u.nombre,
           iniciales: iniciales(u.nombre),
@@ -87,7 +90,11 @@ export default async function LayoutApp({children}: {children: React.ReactNode})
           <Link href={inicio} aria-label="Ir al inicio">
             <Marca grande />
           </Link>
-          {esDocente && plan === 'gratis' ? (
+          {esDocente && enRevision ? (
+            <Link href="/acceso" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-accent-soft px-4 text-[14.5px] font-semibold text-accent-ink">
+              <Clock size={16} /> Pago en revisión
+            </Link>
+          ) : esDocente && plan === 'gratis' ? (
             <Link href="/acceso" className="inline-flex h-10 items-center rounded-full bg-accent px-4 text-[14.5px] font-semibold text-white">
               Desbloquear {textoPrecio(precio)}
             </Link>
@@ -110,6 +117,7 @@ export default async function LayoutApp({children}: {children: React.ReactNode})
                 nombre: u.nombre,
                 curso: especialidadInfo(u.especialidadId)?.nombre ?? null,
                 gratis: plan === 'gratis',
+                enRevision,
                 precio: textoPrecio(precio),
                 fichaUrl: enlaceFicha(1, u.especialidadId),
                 ventas: vendedor ? (vendedor.tipo === 'vendedor' ? VENTAS.texto : RECOMIENDA.texto) : null,

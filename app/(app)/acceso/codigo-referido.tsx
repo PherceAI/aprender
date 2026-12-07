@@ -4,16 +4,17 @@ import {useActionState} from 'react';
 import {LoaderCircle} from 'lucide-react';
 import {accionCodigoReferido} from '@/app/acciones';
 import {btn, field} from '@/components/ui';
+import {Formulario} from '@/components/formulario';
 
 /** Si un vendedor o un colega le dio su código y no entró con su enlace, lo escribe aquí. */
 export function CodigoReferido() {
   const [estado, enviar, enviando] = useActionState(accionCodigoReferido, undefined);
   return (
-    <form action={enviar} className="mt-3 flex flex-col gap-2">
+    <Formulario accion={enviar} className="mt-3 flex flex-col gap-2">
       <div className="flex min-w-0 flex-wrap gap-2">
         <input
           name="codigo"
-          aria-label="Código del vendedor que te inscribió"
+          aria-label="Código de quien te recomendó"
           placeholder="Ej.: MARIA"
           autoCapitalize="characters"
           autoComplete="off"
@@ -26,6 +27,6 @@ export function CodigoReferido() {
       </div>
       {estado?.error && <p className="text-[13.5px] font-medium text-bad">{estado.error}</p>}
       {estado?.ok && <p className="text-[13.5px] font-medium text-ok">{estado.ok}</p>}
-    </form>
+    </Formulario>
   );
 }

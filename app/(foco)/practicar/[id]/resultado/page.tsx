@@ -46,7 +46,9 @@ export default async function Resultado({params}: {params: Promise<{id: string}>
           ? 'Simulacro terminado'
           : r.puntaje >= 80
             ? '¡Muy bien!'
-            : 'Buen avance';
+            : r.puntaje >= 50
+              ? 'Buen avance'
+              : 'Sigue practicando';
   const texto =
     r.tipo === 'prueba-tema'
       ? r.dominado

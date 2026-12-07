@@ -7,6 +7,8 @@ import {CONTENIDO} from '../contenido';
 export const AÑO_EXAMEN = 2027;
 
 export type Prueba = {
+  /** El bloque: también es la referencia de su simulacro completo. */
+  id: string;
   nombre: string;
   detalle: string;
   preguntas: number;
@@ -39,8 +41,8 @@ export function pruebasDe(especialidadId: string): Prueba[] {
       else sumar(u.asignatura ?? u.nombre, u.temas.length);
     }
     return b.compartido
-      ? {nombre: 'Conocimientos generales', detalle: 'Pedagógicos y digitales. Comunes a todas las especialidades.', preguntas: b.preguntasExamen, minutos: b.minutosExamen, partes}
-      : {nombre: 'Conocimientos de tu especialidad', detalle: `${e.nombre} · ${e.nivel}`, preguntas: b.preguntasExamen, minutos: b.minutosExamen, partes};
+      ? {id: b.id, nombre: 'Conocimientos generales', detalle: 'Pedagógicos y digitales. Comunes a todas las especialidades.', preguntas: b.preguntasExamen, minutos: b.minutosExamen, partes}
+      : {id: b.id, nombre: 'Conocimientos de tu especialidad', detalle: `${e.nombre} · ${e.nivel}`, preguntas: b.preguntasExamen, minutos: b.minutosExamen, partes};
   });
 }
 

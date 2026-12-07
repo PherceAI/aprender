@@ -11,6 +11,7 @@ import {ILUSTRACION} from '@/lib/visual';
 import {GraficoPreparacion} from '@/components/grafico-preparacion';
 import {PuntajeIneval1Linea} from '@/components/puntaje-ineval';
 import {especialidadInfo} from '@/lib/evaluacion';
+import {explicacionCorrecta} from '@/contenido/actividades';
 
 export const metadata: Metadata = {title: 'Mi progreso'};
 
@@ -212,7 +213,7 @@ export default async function MiProgreso() {
                     <span className="font-semibold text-ok">Respuesta: </span>
                     {e.respuesta}
                   </p>
-                  <p className="mt-1 text-[13.5px] leading-relaxed text-ink-2">{e.porQue.replace(/^Correcto:\s*/, '')}</p>
+                  <p className="mt-1 text-[13.5px] leading-relaxed text-ink-2">{explicacionCorrecta(e.porQue)}</p>
                 </li>
               ))}
             </ul>

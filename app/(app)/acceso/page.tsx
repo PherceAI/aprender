@@ -96,7 +96,7 @@ export default async function Acceso() {
 
       {!recomendo && (
         <section className="card flex flex-col gap-1 border-accent/40 p-5 sm:p-6">
-          <h2 className="text-[16px] font-semibold text-ink">¿Te recomendó alguien de Pragma?</h2>
+          <h2 className="text-[16px] font-semibold text-ink">¿Te recomendó un colega o alguien de Pragma?</h2>
           <p className="text-[14.5px] text-ink-2">
             Escribe su código antes de pagar y pagas <b className="num font-semibold text-ink">{precioConCodigoTexto()}</b> en vez de <span className="num">{precioTexto()}</span>.
           </p>

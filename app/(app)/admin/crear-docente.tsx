@@ -4,11 +4,12 @@ import {useActionState} from 'react';
 import {LoaderCircle} from 'lucide-react';
 import {accionCrearDocente} from '@/app/acciones';
 import {btn, field} from '@/components/ui';
+import {Formulario} from '@/components/formulario';
 
 export function CrearDocente() {
   const [estado, enviar, enviando] = useActionState(accionCrearDocente, undefined);
   return (
-    <form action={enviar} className="mt-4 flex flex-col gap-3">
+    <Formulario key={estado?.ok ?? ''} accion={enviar} className="mt-4 flex flex-col gap-3">
       {(
         [
           ['nombre', 'Nombre', 'text', 'name'],
@@ -28,6 +29,6 @@ export function CrearDocente() {
       <button className={`${btn.primary} h-11`} disabled={enviando}>
         {enviando && <LoaderCircle size={17} className="animate-spin" />} Crear cuenta
       </button>
-    </form>
+    </Formulario>
   );
 }

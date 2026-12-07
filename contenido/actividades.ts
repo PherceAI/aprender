@@ -12,8 +12,8 @@ export interface Paso {
   /** «Distancia» en «Distancia: 400 m». */
   titulo?: string;
   texto: string;
-  /** Lleva un cálculo (tiene «=»): se resalta. */
-  calculo: boolean;
+  /** El texto en trozos: los cálculos («400 ÷ 80 = 5 m/s») se resaltan; el resto de la frase, no. */
+  trozos: {texto: string; calculo: boolean}[];
 }
 
 const MAX_TITULO_PASO = 40;
@@ -28,12 +28,55 @@ export function pasosDeEjemplo(explicacion: string): Paso[] {
     .map((f) => {
       const corte = f.indexOf(': ');
       const conTitulo = corte > 0 && corte <= MAX_TITULO_PASO;
-      return {
-        ...(conTitulo ? {titulo: f.slice(0, corte)} : {}),
-        texto: conTitulo ? mayuscula(f.slice(corte + 2)) : f,
-        calculo: f.includes('='),
-      };
+      const texto = conTitulo ? mayuscula(f.slice(corte + 2)) : f;
+      return {...(conTitulo ? {titulo: f.slice(0, corte)} : {}), texto, trozos: trozosDeCalculo(texto)};
     });
+}
+
+/** Palabras de una o dos letras que son de la frase y no del cálculo. */
+const PALABRAS_CORTAS = new Set(['a', 'al', 'de', 'el', 'la', 'lo', 'en', 'y', 'e', 'o', 'u', 'es', 'un', 'se', 'su', 'si', 'no', 'ni', 'le', 'da', 'va', 'ya', 'mi', 'tu']);
+const UNIDADES = new Set(['mol', 'atm', 'cal', 'kcal']);
+const PUNTUACION_FINAL = /[.,;:]+$/u;
+/** Una palabra que es parte de un cálculo: lleva número u operador, es una fórmula o unidad (PV, nRT, mol) o un símbolo (n, l, s, A). */
+const esDeCalculo = (palabra: string) => {
+  const w = palabra.replace(PUNTUACION_FINAL, '');
+  return (
+    w !== '' &&
+    (/[\d₀-₉⁰-⁹²³=×·+\-−÷/()%°]/u.test(w) ||
+      /\p{Lu}/u.test(w.slice(1)) ||
+      /^\p{Lu}$/u.test(w) ||
+      (w.length <= 2 && !PALABRAS_CORTAS.has(w.toLocaleLowerCase('es'))) ||
+      UNIDADES.has(w))
+  );
+};
+
+/** Alrededor de cada «=», las palabras del cálculo hasta donde la frase sigue con palabras o cierra con puntuación. */
+export function trozosDeCalculo(texto: string): Paso['trozos'] {
+  const palabras = [...texto.matchAll(/\S+/gu)].map((m) => ({w: m[0], ini: m.index!}));
+  const rangos: [number, number][] = [];
+  palabras.forEach((p, i) => {
+    if (!p.w.includes('=')) return;
+    let a = i;
+    while (a > 0 && esDeCalculo(palabras[a - 1].w) && !PUNTUACION_FINAL.test(palabras[a - 1].w)) a--;
+    let b = i;
+    while (!PUNTUACION_FINAL.test(palabras[b].w) && b + 1 < palabras.length && esDeCalculo(palabras[b + 1].w)) b++;
+    // «p = estudio»: si después del «=» siguen palabras y no un valor, no es un cálculo.
+    if (b === i && p.w === '=') return;
+    const ultima = palabras[b];
+    rangos.push([palabras[a].ini, ultima.ini + ultima.w.replace(PUNTUACION_FINAL, '').length]);
+  });
+  const trozos: Paso['trozos'] = [];
+  let desde = 0;
+  for (const [ini, fin] of rangos) {
+    if (fin <= desde) continue;
+    const i = Math.max(ini, desde);
+    if (i > desde) trozos.push({texto: texto.slice(desde, i), calculo: false});
+    if (i === desde && trozos.at(-1)?.calculo) trozos.at(-1)!.texto += texto.slice(i, fin);
+    else trozos.push({texto: texto.slice(i, fin), calculo: true});
+    desde = fin;
+  }
+  if (desde < texto.length) trozos.push({texto: texto.slice(desde), calculo: false});
+  return trozos;
 }
 
 // ───────────── Actividades de la lección ─────────────
@@ -233,11 +276,17 @@ export function mezclaFija(xs: number[], semilla = 3): number[] {
 }
 
 /**
- * Una sigla, una fórmula o una unidad no cambia de mayúscula: después de la inicial, su primera palabra lleva
- * otra mayúscula, un número, un subíndice o un paréntesis (ADN, CO₂, Na₂O, Mg(OH)Cl, pH, sp³).
+ * Una sigla, una fórmula, una unidad o un símbolo no cambia de mayúscula: después de la inicial, su primera palabra
+ * lleva otra mayúscula, un número, un subíndice o un paréntesis (ADN, CO₂, Na₂O, Mg(OH)Cl, pH, sp³), o es una
+ * consonante sola (el subnivel s, el nivel n: «S» sería el azufre). Las vocales y la «y» solas son palabras («a la…»).
  */
-const esSiglaOFormula = (s: string) => /^\S+?[A-ZÁÉÍÓÚÑ0-9₀-₉⁰-⁹²³()]/u.test(s.trim().split(/[\s,.;:]/u)[0] ?? '');
-const mayuscula = (s: string) => (esSiglaOFormula(s) ? s : s.charAt(0).toLocaleUpperCase('es') + s.slice(1));
+const esSiglaOFormula = (s: string) => {
+  const p = s.trim().split(/[\s,.;:]/u)[0] ?? '';
+  return /^\S+?[A-ZÁÉÍÓÚÑ0-9₀-₉⁰-⁹²³()]/u.test(p) || /^[b-df-hj-np-tv-xz]$/u.test(p);
+};
+export const mayuscula = (s: string) => (esSiglaOFormula(s) ? s : s.charAt(0).toLocaleUpperCase('es') + s.slice(1));
+/** La explicación de la opción correcta sin su «Correcto:» (ya lo dice la pantalla), con su mayúscula. */
+export const explicacionCorrecta = (s: string) => mayuscula(s.replace(/^Correcto:\s*/u, ''));
 const minuscula = (s: string) => {
   const t = s.trim();
   return esSiglaOFormula(t) ? t : t.charAt(0).toLocaleLowerCase('es') + t.slice(1);

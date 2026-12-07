@@ -4,12 +4,13 @@ import {useActionState} from 'react';
 import {LoaderCircle} from 'lucide-react';
 import {accionAceptarInvitacion, accionUnirInvitacion} from '@/app/acciones';
 import {btn, field} from '@/components/ui';
+import {Formulario} from '@/components/formulario';
 
 /** Quien no tiene cuenta en Pragma crea la suya con correo y contraseña. */
 export function FormInvitacion({token}: {token: string}) {
   const [estado, enviar, enviando] = useActionState(accionAceptarInvitacion.bind(null, token), undefined);
   return (
-    <form action={enviar} className="mt-6 flex flex-col gap-4" noValidate>
+    <Formulario accion={enviar} className="mt-6 flex flex-col gap-4" noValidate>
       <div className="flex flex-col gap-2">
         <label htmlFor="nombre" className="text-[14px] font-semibold text-ink">
           Tu nombre
@@ -38,7 +39,7 @@ export function FormInvitacion({token}: {token: string}) {
         {enviando ? <LoaderCircle size={18} className="animate-spin" /> : null}
         {enviando ? 'Creando tu cuenta…' : 'Crear mi cuenta'}
       </button>
-    </form>
+    </Formulario>
   );
 }
 
@@ -46,7 +47,7 @@ export function FormInvitacion({token}: {token: string}) {
 export function UnirConMiCuenta({token, nombre}: {token: string; nombre: string}) {
   const [estado, enviar, enviando] = useActionState(accionUnirInvitacion.bind(null, token), undefined);
   return (
-    <form action={enviar} className="mt-6 flex flex-col gap-3">
+    <Formulario accion={enviar} className="mt-6 flex flex-col gap-3">
       <p className="text-[14.5px] text-ink-2">
         {nombre}, tu panel de ventas se suma a tu misma cuenta: sigues estudiando como siempre y en tu menú aparece «Mis ventas».
       </p>
@@ -59,6 +60,6 @@ export function UnirConMiCuenta({token, nombre}: {token: string; nombre: string}
         {enviando ? <LoaderCircle size={18} className="animate-spin" /> : null}
         {enviando ? 'Activando…' : 'Activar mis ventas'}
       </button>
-    </form>
+    </Formulario>
   );
 }

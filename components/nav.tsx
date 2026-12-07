@@ -5,7 +5,7 @@ import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 import {BotonInstalar} from './instalar';
 import {TemaToggle} from './tema-toggle';
-import {ArrowLeftRight, BadgeDollarSign, Handshake, Presentation, Wallet, CreditCard, FileText, LogOut, Menu, X, ChartLine, ChartNoAxesColumnIncreasing, ClipboardList, House, Repeat, Route, Timer, type LucideIcon} from 'lucide-react';
+import {ArrowLeftRight, BadgeDollarSign, Handshake, Presentation, Wallet, Clock, CreditCard, FileText, LogOut, Menu, X, ChartLine, ChartNoAxesColumnIncreasing, ClipboardList, House, Repeat, Route, Timer, type LucideIcon} from 'lucide-react';
 
 export type ItemNav = {href: string; texto: string; corto?: string; icono: 'inicio' | 'ruta' | 'repaso' | 'simulacro' | 'progreso' | 'evaluacion' | 'ventas' | 'admin' | 'pagos' | 'equipo' | 'masterclass'};
 
@@ -59,7 +59,7 @@ export function NavLateral({items, insignias = {}}: {items: ItemNav[]; insignias
 }
 
 /** Lo que en la computadora está en la barra lateral y en el teléfono va en «Más». */
-export type MenuMas = {nombre: string; curso: string | null; gratis: boolean; precio: string; fichaUrl: string | null; ventas: string | null; salir: () => void};
+export type MenuMas = {nombre: string; curso: string | null; gratis: boolean; enRevision: boolean; precio: string; fichaUrl: string | null; ventas: string | null; salir: () => void};
 
 export function NavInferior({items, insignias = {}, mas}: {items: ItemNav[]; insignias?: Record<string, number>; mas?: MenuMas}) {
   const path = usePathname();
@@ -119,10 +119,16 @@ function HojaMas({mas}: {mas: MenuMas}) {
         </div>
         <TemaToggle compacto />
       </div>
-      {mas.gratis && (
-        <Link href="/acceso" className="mb-1.5 flex h-14 items-center gap-3.5 rounded-[14px] bg-accent px-3.5 text-[15.5px] font-semibold text-white">
-          <CreditCard size={20} /> Desbloquear todo · {mas.precio}
+      {mas.enRevision ? (
+        <Link href="/acceso" className="mb-1.5 flex h-14 items-center gap-3.5 rounded-[14px] bg-accent-soft px-3.5 text-[15.5px] font-semibold text-accent-ink">
+          <Clock size={20} /> Tu pago está en revisión
         </Link>
+      ) : (
+        mas.gratis && (
+          <Link href="/acceso" className="mb-1.5 flex h-14 items-center gap-3.5 rounded-[14px] bg-accent px-3.5 text-[15.5px] font-semibold text-white">
+            <CreditCard size={20} /> Desbloquear todo · {mas.precio}
+          </Link>
+        )
       )}
       <div className="flex flex-col">
         <Link href="/evaluacion" className={fila}>

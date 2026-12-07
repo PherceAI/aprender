@@ -36,6 +36,7 @@ No es un curso de videos ni un banco de preguntas: es un método. Diagnóstico c
 - No usar el nombre ni el logo del Ineval como marca; aviso visible «No somos el Ineval».
 - Nombre: «Pragma» (decidido por el dueño el 15 nov, con su logo en public/marca/).
 - Decidido: nombre Pragma, dominio pragma.automationpherce.cloud, precio ($50 en la página, $45 con el código de un vendedor, de un docente o MASTERCLASS) y pagos (Deuna, transferencia o Payphone). El detalle vive en CLAUDE.md.
+- Simulacros (7 dic): el corto para practicar seguido y uno completo por cada prueba del examen, con su número de preguntas y su tiempo.
 - Para atraer docentes hay una masterclass gratis en vivo por Google Meet (`/masterclass`, 7 dic): inscripción con WhatsApp, recordatorio por un grupo y el código MASTERCLASS.
 
 ## Brand Commitments

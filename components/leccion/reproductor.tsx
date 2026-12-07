@@ -9,7 +9,7 @@ import {Explorar} from '@/components/laboratorio/explorar';
 import {BotonIniciar} from '@/components/boton-iniciar';
 import {Notas, Tutor} from './panel';
 import {TUTOR_ACTIVO} from '@/lib/tutor-activo';
-import {pasosDeEjemplo, type Actividad} from '@/contenido/actividades';
+import {explicacionCorrecta, pasosDeEjemplo, type Actividad} from '@/contenido/actividades';
 import {PantallaActividad} from './actividades';
 
 // La lección por pantallas: una idea a la vez, algo que hacer en cada una y una pregunta de control
@@ -162,11 +162,11 @@ export function Reproductor(props: {
           </div>
           <div className="flex shrink-0 gap-1.5">
             {TUTOR_ACTIVO && (
-              <button type="button" onClick={() => setPanel(panel === 'tutor' ? null : 'tutor')} className={`inline-flex h-10 items-center gap-1.5 rounded-[12px] border px-2.5 text-[14px] font-semibold sm:px-3 ${panel === 'tutor' ? 'border-accent bg-accent-soft text-accent-ink' : 'border-line text-ink-2 hover:bg-surface-2'}`}>
+              <button type="button" aria-label="Tutor" aria-pressed={panel === 'tutor'} onClick={() => setPanel(panel === 'tutor' ? null : 'tutor')} className={`inline-flex h-10 items-center gap-1.5 rounded-[12px] border px-2.5 text-[14px] font-semibold sm:px-3 ${panel === 'tutor' ? 'border-accent bg-accent-soft text-accent-ink' : 'border-line text-ink-2 hover:bg-surface-2'}`}>
                 <Sparkles size={17} /> <span className="hidden sm:inline">Tutor</span>
               </button>
             )}
-            <button type="button" onClick={() => (panel === 'notas' ? cerrarPanel() : setPanel('notas'))} className={`inline-flex h-10 items-center gap-1.5 rounded-[12px] border px-2.5 text-[14px] font-semibold sm:px-3 ${panel === 'notas' ? 'border-accent bg-accent-soft text-accent-ink' : 'border-line text-ink-2 hover:bg-surface-2'}`}>
+            <button type="button" aria-label="Notas" aria-pressed={panel === 'notas'} onClick={() => (panel === 'notas' ? cerrarPanel() : setPanel('notas'))} className={`inline-flex h-10 items-center gap-1.5 rounded-[12px] border px-2.5 text-[14px] font-semibold sm:px-3 ${panel === 'notas' ? 'border-accent bg-accent-soft text-accent-ink' : 'border-line text-ink-2 hover:bg-surface-2'}`}>
               <NotebookPen size={17} /> <span className="hidden sm:inline">Notas</span>
             </button>
             {fichaPagina && (
@@ -213,7 +213,7 @@ export function Reproductor(props: {
       {p.tipo !== 'final' && (
         <footer className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md">
           <div className="mx-auto flex max-w-[1080px] items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
-            <button type="button" onClick={() => ir(i - 1)} disabled={i === 0} className="inline-flex h-12 items-center gap-2 rounded-full border border-line px-5 text-[15px] font-semibold text-ink disabled:opacity-40">
+            <button type="button" aria-label="Atrás" onClick={() => ir(i - 1)} disabled={i === 0} className="inline-flex h-12 items-center gap-2 rounded-full border border-line px-5 text-[15px] font-semibold text-ink disabled:opacity-40">
               <ArrowLeft size={18} /> <span className="hidden sm:inline">Atrás</span>
             </button>
             <p className="min-w-0 truncate text-center text-[13.5px] text-ink-3">{puedeSeguir ? `Pantalla ${i + 1} de ${total}` : pistaDe(p)}</p>
@@ -445,7 +445,11 @@ function Ejemplo({s, n, total, onListo}: {s: Extract<Seccion, {tipo: 'ejemplo'}>
         <p className="mt-2 text-[18px] leading-[1.6] text-ink">{s.situacion}</p>
       </div>
 
-      {vistos === 0 && <p className="mt-6 text-[16px] font-medium text-ink-2">¿Por qué crees que pasa? Piénsalo antes de ver {varios ? 'el primer paso' : 'la explicación'}.</p>}
+      {vistos === 0 && (
+        <p className="mt-6 text-[16px] font-medium text-ink-2">
+          {s.situacion.includes('?') ? '¿Qué responderías?' : '¿Por qué crees que pasa?'} Piénsalo antes de ver {varios ? 'el primer paso' : 'la explicación'}.
+        </p>
+      )}
 
       {vistos > 0 && (
         <ol className="mt-6 flex flex-col" aria-live="polite">
@@ -457,7 +461,17 @@ function Ejemplo({s, n, total, onListo}: {s: Extract<Seccion, {tipo: 'ejemplo'}>
               </span>
               <div className="min-w-0 pt-1">
                 {p.titulo && <p className="text-[15px] font-semibold text-ink">{p.titulo}</p>}
-                <p className={p.calculo ? 'mt-1 inline-block rounded-[10px] bg-accent-soft px-3 py-1.5 text-[16.5px] leading-snug font-semibold text-accent-ink' : 'text-[16.5px] leading-[1.6] text-ink'}>{p.texto}</p>
+                <p className="text-[16.5px] leading-[1.7] text-ink">
+                  {p.trozos.map((t, j) =>
+                    t.calculo ? (
+                      <span key={j} className="num rounded-[8px] bg-accent-soft px-1.5 py-0.5 font-semibold text-accent-ink [box-decoration-break:clone]">
+                        {t.texto}
+                      </span>
+                    ) : (
+                      t.texto
+                    )
+                  )}
+                </p>
               </div>
             </li>
           ))}
@@ -518,7 +532,7 @@ function PantallaControl({p, n, total, onListo}: {p: Control; n: number; total: 
         <div aria-live="polite" className={`subir mt-5 rounded-[18px] p-5 ${acerto ? 'bg-ok-soft' : 'bg-bad-soft'}`}>
           <p className={`text-[17px] font-semibold ${acerto ? 'text-ok' : 'text-bad'}`}>{acerto ? '¡Correcto!' : 'Casi. Mira por qué:'}</p>
           {!acerto && <p className="mt-1.5 text-[15.5px] leading-relaxed text-ink">{p.explicaciones[elegida!]}</p>}
-          <p className="mt-1.5 text-[15.5px] leading-relaxed text-ink">{p.explicaciones[p.correcta].replace(/^Correcto:\s*/, '')}</p>
+          <p className="mt-1.5 text-[15.5px] leading-relaxed text-ink">{explicacionCorrecta(p.explicaciones[p.correcta])}</p>
         </div>
       )}
     </div>

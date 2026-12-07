@@ -3,13 +3,14 @@
 import {useActionState} from 'react';
 import {accionGuardarCobro, type Estado} from '@/app/acciones';
 import {btn, field} from '@/components/ui';
+import {Formulario} from '@/components/formulario';
 
 // Los datos que ve el docente en la pantalla de pago: cuentas bancarias, link y QR de Deuna.
 
 export function DatosCobro({cuentas, deunaLink, deunaQr}: {cuentas: string; deunaLink: string; deunaQr: string | null}) {
   const [estado, enviar, enviando] = useActionState<Estado, FormData>(accionGuardarCobro, undefined);
   return (
-    <form action={enviar} className="flex flex-col gap-4">
+    <Formulario accion={enviar} className="flex flex-col gap-4">
       <div>
         <label htmlFor="cuentas" className="text-[14px] font-semibold text-ink">
           Cuentas para transferencia
@@ -51,6 +52,6 @@ export function DatosCobro({cuentas, deunaLink, deunaQr}: {cuentas: string; deun
       <button type="submit" disabled={enviando} className={`${btn.primary} self-start rounded-full px-6`}>
         {enviando ? 'Guardando…' : 'Guardar datos de cobro'}
       </button>
-    </form>
+    </Formulario>
   );
 }

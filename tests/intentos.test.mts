@@ -5,7 +5,7 @@ import {crearDbPrueba, type Db} from '../lib/db/index.ts';
 import {sembrar} from '../lib/db/sembrar.ts';
 import {dominio, intentos, preguntas, temas} from '../lib/db/schema.ts';
 import {crearUsuario, elegirEspecialidad} from '../lib/usuarios.ts';
-import {iniciarIntento, responder, terminarIntento, vistaIntento, ErrorAcademia} from '../lib/intentos.ts';
+import {iniciarIntento, responder, simulacrosAbiertos, terminarIntento, vistaIntento, ErrorAcademia} from '../lib/intentos.ts';
 import {preparacion, saltarTema} from '../lib/dominio.ts';
 import {pendientesDeRepaso} from '../lib/repaso.ts';
 
@@ -114,6 +114,32 @@ test('simulacro: tiene tiempo límite y se cierra solo al pasarlo', async () => 
   const res = await terminarIntento(db, uid, v.id, enMin(22));
   assert.equal(res.total, 15);
   assert.equal(res.correccion!.length, 15, 'al final sí muestra la corrección');
+});
+
+test('simulacro completo: cada prueba con sus preguntas y su tiempo, repartidas entre todos sus temas', async () => {
+  const {db, uid} = await preparar();
+  const gen = await iniciarIntento(db, uid, 'simulacro', 'generales', AHORA);
+  assert.equal(gen.referencia, 'generales');
+  assert.equal(gen.preguntas.length, 39);
+  assert.equal(gen.terminaEn!.getTime() - AHORA.getTime(), 45 * 60_000);
+  assert.equal(new Set(gen.preguntas.map((p) => p.temaId)).size, 10, 'entran los 10 temas de conocimientos generales');
+  assert.equal(new Set(gen.preguntas.map((p) => p.id)).size, 39, 'sin preguntas repetidas');
+
+  const esp = await iniciarIntento(db, uid, 'simulacro', 'ccnn-disciplinares', AHORA);
+  assert.equal(esp.preguntas.length, 60);
+  assert.equal(esp.terminaEn!.getTime() - AHORA.getTime(), 120 * 60_000);
+  assert.equal(new Set(esp.preguntas.map((p) => p.temaId)).size, 21, 'entran los 21 temas de la especialidad');
+
+  // Si sale y vuelve, retoma el mismo con el tiempo que le queda; el corto sigue aparte.
+  assert.equal((await iniciarIntento(db, uid, 'simulacro', 'generales', enMin(10))).id, gen.id);
+  const abiertos = await simulacrosAbiertos(db, uid, enMin(10));
+  assert.equal(abiertos.get('generales'), 35);
+  assert.equal(abiertos.get('ccnn-disciplinares'), 110);
+
+  // Una prueba que no es de su especialidad no se puede pedir: le toca el corto.
+  const otro = await iniciarIntento(db, uid, 'simulacro', 'qui-disciplinares', AHORA);
+  assert.equal(otro.referencia, 'ccnn-egb-superior');
+  assert.equal(otro.preguntas.length, 15);
 });
 
 test('respuesta interactiva: ordenar se califica contra la solución', async () => {

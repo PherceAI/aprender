@@ -41,7 +41,7 @@ export function ElegirLeccion({
           ))}
         </div>
         <p className="mt-2 text-[13px] text-ink-3">
-          {restantes === 1 ? 'Es tu última lección gratis.' : `Después te ${restantes - 1 === 1 ? 'queda 1' : `quedan ${restantes - 1}`}.`} Las que ya abriste quedan para siempre.
+          {restantes === 1 ? (LECCIONES_GRATIS === 1 ? 'Es tu única lección gratis.' : 'Es tu última lección gratis.') : `Después te ${restantes - 1 === 1 ? 'queda 1' : `quedan ${restantes - 1}`}.`} Las que ya abriste quedan para siempre.
         </p>
 
         <div className="mt-6 flex flex-wrap items-center gap-3">

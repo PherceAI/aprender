@@ -8,6 +8,7 @@ import {TUTOR_ACTIVO} from '@/lib/tutor-activo';
 import {btn} from '@/components/ui';
 import {esInteractiva, Formato, marcadoCompleto, type Correccion} from './formatos';
 import type {IntentoUI, Marcado} from './tipos';
+import {explicacionCorrecta} from '@/contenido/actividades';
 
 // La pantalla de preguntas: una por vez, con la retroalimentación que corresponde a cada tipo de intento.
 
@@ -197,7 +198,7 @@ export function Runner({intento, titulo, salir}: {intento: IntentoUI; titulo: st
                   </p>
                   <p className="mt-1 max-h-[28dvh] overflow-y-auto text-[15px] leading-relaxed text-ink">
                     {!retro.correcta && <span className="font-semibold">La correcta: </span>}
-                    {retro.explicacionCorrecta.replace(/^Correcto:\s*/, '')}
+                    {explicacionCorrecta(retro.explicacionCorrecta)}
                   </p>
                   {!retro.correcta && retro.explicacion !== retro.explicacionCorrecta && (
                     <p className="mt-1.5 text-[14px] leading-relaxed text-ink-2">Tu respuesta: {retro.explicacion}</p>

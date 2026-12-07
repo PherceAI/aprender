@@ -58,7 +58,7 @@ export function ConoceEvaluacion({titulo = 'h2', especialidadId}: {titulo?: 'h1'
             ))}
           </ul>
         </div>
-        <a href={enlaceFicha(fichaDe(especialidadId).paginas.temario, especialidadId)} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-1.5 text-[14.5px] font-semibold text-accent-ink hover:underline">
+        <a href={enlaceFicha(fichaDe(especialidadId).paginas.temario, especialidadId)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 shrink-0 items-center gap-1.5 text-[14.5px] font-semibold text-accent-ink hover:underline">
           Ver el temario en la ficha oficial <ArrowUpRight size={15} />
         </a>
       </div>
