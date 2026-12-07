@@ -26,7 +26,7 @@ export function cuando(d: Date, ahora: Date = new Date()): string {
 const marca = {WebkitMask: 'url(/marca/pragma-simbolo.png) center / contain no-repeat', mask: 'url(/marca/pragma-simbolo.png) center / contain no-repeat'};
 
 /** Su saldo por cobrar en grande, con lo ganado, lo cobrado y cuántos pagaron. */
-export function HeroSaldo({cifras, nombre}: {cifras: Cifras; nombre: string}) {
+export function HeroSaldo({cifras, nombre, gana}: {cifras: Cifras; nombre: string; gana?: number}) {
   return (
     <section className="relative overflow-hidden rounded-[24px] bg-[linear-gradient(125deg,#d9300a_0%,#ec4416_55%,#f25d2a_100%)] p-6 text-white sm:p-7">
       <span aria-hidden className="pointer-events-none absolute -right-8 -bottom-14 h-52 w-52 bg-white/10" style={marca} />
@@ -35,7 +35,12 @@ export function HeroSaldo({cifras, nombre}: {cifras: Cifras; nombre: string}) {
         <p className="text-[15px] font-medium text-white/90">Hola, {nombre}. Tu saldo por cobrar</p>
         <p className="num mt-1.5 text-[56px] leading-none font-semibold tracking-[-0.045em] sm:text-[64px]">{dolares(cifras.porPagar)}</p>
         <p className="mt-2.5 max-w-[46ch] text-[14.5px] text-white/90">
-          {cifras.porPagar > 0 ? 'Te lo pagamos cada semana a los datos que dejaste abajo.' : 'Cuando un docente pague con tu enlace o tu código, aquí ves lo que te debemos.'}
+          {cifras.porPagar > 0
+            ? 'Te lo pagamos cada semana a los datos que dejaste abajo.'
+            : gana
+              ? `Ganas ${dolares(gana)} por cada colega que pague con tu código.`
+              : 'Cuando un docente pague con tu enlace o tu código, aquí ves lo que te debemos.'}
+          {cifras.porTusDocentes > 0 && ` ${cifras.porTusDocentes === 1 ? 'Además, 1 docente pagó' : `Además, ${cifras.porTusDocentes} docentes pagaron`} con el código de quienes trajiste.`}
           {cifras.ultimoPago && ` Último pago: ${fechaCorta(cifras.ultimoPago)}.`}
         </p>
         <dl className="mt-6 grid grid-cols-3 border-t border-white/20 pt-4">
@@ -124,7 +129,7 @@ export function Novedades({novedades}: {novedades: Novedad[]}) {
         {nuevas > 0 && <span className="num rounded-full bg-accent px-2.5 py-0.5 text-[12.5px] font-semibold text-on-accent">{nuevas === 1 ? '1 nueva' : `${nuevas} nuevas`}</span>}
       </div>
       {novedades.length === 0 ? (
-        <p className="mt-2 text-[14.5px] text-ink-2">Aquí vas a ver cuando alguien se registre con tu enlace, haga su diagnóstico o pague.</p>
+        <p className="mt-2 text-[14.5px] text-ink-2">Aquí vas a ver cuando alguien se registre con tu código, haga su diagnóstico o pague.</p>
       ) : (
         <ol className="mt-3 -mx-2 flex flex-col gap-0.5">
           {novedades.map((n, i) => {
@@ -136,6 +141,7 @@ export function Novedades({novedades}: {novedades: Novedad[]}) {
                 </span>
                 <span className="min-w-0 text-[14px] leading-snug text-ink-2">
                   <b className="font-semibold text-ink">{n.nombre}</b> {t.texto}
+                  {n.via && ` con el código de ${n.via}`}
                   <span className="block text-[12.5px] text-ink-3">
                     {cuando(n.cuando)}
                     {n.nuevo && <span className="font-semibold text-accent-ink"> · nuevo</span>}
@@ -152,6 +158,9 @@ export function Novedades({novedades}: {novedades: Novedad[]}) {
 }
 
 export type FiltroDocentes = 'todos' | 'pagaron' | 'sin-pagar';
+
+const COLUMNAS = '@4xl:grid-cols-[minmax(0,1.5fr)_88px_96px_minmax(0,232px)_140px_60px]';
+const COLUMNAS_SIMPLE = '@4xl:grid-cols-[minmax(0,1.5fr)_96px_140px_60px]';
 
 function Paradas({d}: {d: DocenteTraido}) {
   const pago = d.estado === 'pago' || d.estado === 'activado';
@@ -182,8 +191,11 @@ function EstadoPago({d}: {d: DocenteTraido}) {
   return <span className="rounded-full bg-surface-2 px-2.5 py-1 text-[12.5px] font-medium whitespace-nowrap text-ink-2">Sin pagar</span>;
 }
 
-/** Cada docente que trajo: cuándo se registró, cuándo entró por última vez, su avance, su pago y lo que ganó por él. */
-export function ListaDocentes({docentes, filtro}: {docentes: DocenteTraido[]; filtro: FiltroDocentes}) {
+/**
+ * Cada docente que trajo: cuándo se registró, cuándo entró por última vez, su avance, su pago y lo que ganó por él.
+ * simple (el docente que recomienda a sus colegas): sin la última vez ni el avance, solo el registro y el pago.
+ */
+export function ListaDocentes({docentes, filtro, simple = false}: {docentes: DocenteTraido[]; filtro: FiltroDocentes; simple?: boolean}) {
   const pagaron = docentes.filter((d) => d.estado === 'pago');
   const sinPagar = docentes.filter((d) => d.estado === 'sin-pagar' || d.estado === 'en-revision');
   const lista = filtro === 'pagaron' ? pagaron : filtro === 'sin-pagar' ? sinPagar : docentes;
@@ -195,7 +207,7 @@ export function ListaDocentes({docentes, filtro}: {docentes: DocenteTraido[]; fi
   return (
     <section className="card @container overflow-hidden" id="docentes">
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 sm:px-6 sm:pt-6">
-        <h2 className="text-[17px] font-semibold text-ink">Tus docentes</h2>
+        <h2 className="text-[17px] font-semibold text-ink">{simple ? 'Tus colegas' : 'Tus docentes'}</h2>
         {docentes.length > 0 && (
           <nav className="flex flex-wrap gap-1.5" aria-label="Filtrar docentes">
             {pestanas.map(([id, texto, n]) => (
@@ -213,33 +225,41 @@ export function ListaDocentes({docentes, filtro}: {docentes: DocenteTraido[]; fi
         )}
       </div>
       {docentes.length === 0 ? (
-        <p className="px-5 pt-2 pb-6 text-[14.5px] text-ink-2 sm:px-6">Todavía nadie se registró con tu enlace. En tu próxima visita muestra tu QR: cada docente aparece aquí con su avance y su pago.</p>
+        <p className="px-5 pt-2 pb-6 text-[14.5px] text-ink-2 sm:px-6">
+          {simple
+            ? 'Todavía nadie se registró con tu código. Compártelo con tus colegas: cada uno aparece aquí cuando se registra y cuando paga.'
+            : 'Todavía nadie se registró con tu enlace. En tu próxima visita muestra tu QR: cada docente aparece aquí con su avance y su pago.'}
+        </p>
       ) : lista.length === 0 ? (
         <p className="px-5 pt-3 pb-6 text-[14.5px] text-ink-2 sm:px-6">{filtro === 'pagaron' ? 'Todavía ninguno pagó.' : 'Todos los que trajiste ya pagaron.'}</p>
       ) : (
         <div className="mt-4">
-          <div className="hidden grid-cols-[minmax(0,1.5fr)_88px_96px_minmax(0,232px)_140px_60px] gap-4 border-y border-line bg-surface-2 px-6 py-2.5 text-[12.5px] font-semibold text-ink-3 @4xl:grid">
+          <div className={`hidden gap-4 border-y border-line bg-surface-2 px-6 py-2.5 text-[12.5px] font-semibold text-ink-3 @4xl:grid ${simple ? COLUMNAS_SIMPLE : COLUMNAS}`}>
             <span>Docente</span>
             <span>Se registró</span>
-            <span>Última vez</span>
-            <span>Avance</span>
+            {!simple && <span>Última vez</span>}
+            {!simple && <span>Avance</span>}
             <span>Pago</span>
             <span className="text-right">Ganaste</span>
           </div>
           <ul className="divide-y divide-line border-t border-line @4xl:border-t-0">
             {lista.map((d, i) => (
-              <li key={i} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-5 py-3.5 sm:px-6 @4xl:grid-cols-[minmax(0,1.5fr)_88px_96px_minmax(0,232px)_140px_60px] @4xl:gap-4">
+              <li key={i} className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-5 py-3.5 sm:px-6 @4xl:gap-4 ${simple ? COLUMNAS_SIMPLE : COLUMNAS}`}>
                 <span className="min-w-0">
                   <span className="block truncate text-[15px] font-semibold text-ink">{d.nombre}</span>
+                  {d.via && <span className="block truncate text-[12.5px] text-ink-2">Con el código de {d.via}, que trajiste tú</span>}
                   <span className="num block text-[12.5px] text-ink-3 @4xl:hidden">
-                    Se registró el {fechaCorta(d.creado)} · última vez {cuando(d.ultimaActividad)}
+                    Se registró el {fechaCorta(d.creado)}
+                    {!simple && ` · última vez ${cuando(d.ultimaActividad)}`}
                   </span>
                 </span>
                 <span className="num hidden text-[13.5px] text-ink-2 @4xl:block">{fechaCorta(d.creado)}</span>
-                <span className="num hidden text-[13.5px] text-ink-2 @4xl:block">{cuando(d.ultimaActividad)}</span>
-                <span className="col-span-2 row-start-2 @4xl:col-span-1 @4xl:row-start-auto">
-                  <Paradas d={d} />
-                </span>
+                {!simple && <span className="num hidden text-[13.5px] text-ink-2 @4xl:block">{cuando(d.ultimaActividad)}</span>}
+                {!simple && (
+                  <span className="col-span-2 row-start-2 @4xl:col-span-1 @4xl:row-start-auto">
+                    <Paradas d={d} />
+                  </span>
+                )}
                 <span className="col-start-2 row-start-1 flex items-center gap-2 justify-self-end @4xl:col-start-auto @4xl:row-start-auto @4xl:justify-self-start">
                   <EstadoPago d={d} />
                   {d.ganado > 0 && <span className="num text-[14.5px] font-semibold text-ok @4xl:hidden">+{dolares(d.ganado)}</span>}

@@ -10,9 +10,8 @@ import {CAJITA_CSS, CAJITA_JS, configPayphone, datosCajita} from '@/lib/payphone
 import {AvisoPago} from './aviso-pago';
 import {CajitaPayphone} from './cajita-payphone';
 import {CodigoReferido} from './codigo-referido';
-import {referidoDe} from '@/lib/referidos';
-import {vendedorDeUsuario} from '@/lib/vendedoras';
-import {AvisoEquipo} from '@/components/aviso-equipo';
+import {nivelDocente, referidoDe, referidorDeUsuario} from '@/lib/referidos';
+import {AvisoEquipo, AvisoRecomendar} from '@/components/aviso-equipo';
 
 export const metadata: Metadata = {title: 'Acceso completo'};
 
@@ -30,12 +29,14 @@ export default async function Acceso() {
   const db = await getDb();
   const [plan, pago, cobro, recomendo] = await Promise.all([planDe(db, u.id), ultimoPago(db, u.id), datosCobro(db), referidoDe(db, u.id)]);
   const whatsapp = enlaceAcceso();
-  // $45 si llegó con un vendedor (lib/pagos.ts, precioDe), $50 si no.
+  // $45 si llegó con un código, de vendedor o de docente (lib/pagos.ts, precioDe), $50 si no.
   const precio = recomendo ? PRECIO_CON_CODIGO_CENTAVOS : PRECIO_CENTAVOS;
 
   if (plan === 'completo') {
-    // Ya pagó: le dio valor a Pragma. Si todavía no vende, se le invita al equipo; si ya vende, va a su panel.
-    const vendedor = await vendedorDeUsuario(db, u.id);
+    // Ya pagó: si es del equipo, va a su panel; si no, recibe su código para recomendar (o, en el tercer nivel, la invitación al equipo).
+    const codigo = await referidorDeUsuario(db, u.id);
+    const vendedor = codigo?.tipo === 'vendedor';
+    const recomendar = !vendedor && u.demoDe === null ? await nivelDocente(db, u.id) : undefined;
     return (
       <div className="rise mx-auto flex max-w-[640px] flex-col gap-5">
         <div>
@@ -52,7 +53,9 @@ export default async function Acceso() {
               <span className="text-[14px] text-ink-2">Tu enlace, tus docentes y tu saldo.</span>
             </span>
           </Link>
-        ) : u.demoDe === null ? (
+        ) : recomendar ? (
+          <AvisoRecomendar gana={recomendar.gana} />
+        ) : recomendar === null ? (
           <AvisoEquipo />
         ) : null}
       </div>
@@ -93,7 +96,7 @@ export default async function Acceso() {
 
       {!recomendo && (
         <section className="card flex flex-col gap-1 border-accent/40 p-5 sm:p-6">
-          <h2 className="text-[16px] font-semibold text-ink">¿Te inscribió alguien del equipo Pragma?</h2>
+          <h2 className="text-[16px] font-semibold text-ink">¿Te recomendó alguien de Pragma?</h2>
           <p className="text-[14.5px] text-ink-2">
             Escribe su código antes de pagar y pagas <b className="num font-semibold text-ink">{precioConCodigoTexto()}</b> en vez de <span className="num">{precioTexto()}</span>.
           </p>
@@ -186,7 +189,7 @@ export default async function Acceso() {
 
       {recomendo && (
         <p className="flex items-center gap-2 px-1 text-[14.5px] text-ink-2">
-          <UserCheck size={17} className="shrink-0 text-ok" /> Te inscribió {recomendo.nombre}, del equipo Pragma: por eso pagas {textoPrecio(precio)}.
+          <UserCheck size={17} className="shrink-0 text-ok" /> {recomendo.tipo === 'vendedor' ? `Te inscribió ${recomendo.nombre}, del equipo Pragma` : `Te recomendó ${recomendo.nombre}`}: por eso pagas {textoPrecio(precio)}.
         </p>
       )}
     </div>

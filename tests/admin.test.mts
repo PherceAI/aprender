@@ -11,7 +11,10 @@ process.env.SESSION_SECRET = 'secreto-de-prueba';
 const {getDb} = await import('../lib/db/index.ts');
 const {sembrar} = await import('../lib/db/sembrar.ts');
 const {crearUsuario} = await import('../lib/usuarios.ts');
-const {crearDocente, docentesConAvance, resumenAdmin, preguntasConUso} = await import('../lib/admin.ts');
+const {crearDocente, panelDocentes, resumenAdmin, preguntasConUso} = await import('../lib/admin.ts');
+const {avisarPago, aprobarPago} = await import('../lib/pagos.ts');
+const {cambiarPlan} = await import('../lib/acceso.ts');
+const {intentos, leccionesElegidas} = await import('../lib/db/schema.ts');
 const {firmarToken, COOKIE_SESION} = await import('../lib/auth/sesion.ts');
 const {rango} = await import('../lib/videos.ts');
 const {NextRequest} = await import('next/server');
@@ -24,13 +27,29 @@ const admin = await crearUsuario(db, {nombre: 'Admin', correo: 'admin@correo.com
 const docente = await crearDocente(db, {nombre: 'Profe', correo: 'profe@correo.com', clave: '12345678', especialidadId: 'ccnn-egb-superior'});
 const cookie = (uid: string, rol: 'admin' | 'docente') => `${COOKIE_SESION}=${firmarToken({uid, rol})}`;
 
-test('el administrador crea docentes y ve su avance', async () => {
-  const lista = await docentesConAvance(db);
-  assert.equal(lista.length, 1);
-  assert.deepEqual([lista[0].nombre, lista[0].especialidad, lista[0].preparacion, lista[0].diagnosticoHecho], ['Profe', 'Ciencias Naturales', 0, false]);
-  const r = await resumenAdmin(db);
-  assert.equal(r.docentes, 1);
+test('el administrador crea docentes y ve dónde se quedó cada uno', async () => {
+  // La cuenta que crea el administrador nace con el acceso completo: para recorrer las etapas, se pasa a gratis.
+  await cambiarPlan(db, docente.id, 'gratis');
+  let p = await panelDocentes(db);
+  assert.equal(p.docentes.length, 1);
+  const d = () => p.docentes[0]!;
+  assert.deepEqual([d().nombre, d().especialidad, d().preparacion, d().etapa, d().trajo], ['Profe', 'Ciencias Naturales', null, 'registro', null]);
+  assert.deepEqual(p.hoy, {nuevos: 1, entraron: 1, pagaron: 0}, 'se registró hoy');
+  assert.equal((await resumenAdmin(db)).docentes, 1);
   assert.equal((await preguntasConUso(db, 'anatomia-celular')).length, 15, '14 del tema + 1 del diagnóstico de entrada');
+
+  // Avanza: diagnóstico, su lección gratis, manda el comprobante y se aprueba.
+  await db.insert(intentos).values({id: 'diag-profe', usuarioId: docente.id, tipo: 'diagnostico', preguntaIds: [], terminado: new Date()});
+  p = await panelDocentes(db);
+  assert.deepEqual([d().etapa, d().preparacion], ['diagnostico', 0]);
+  await db.insert(leccionesElegidas).values({usuarioId: docente.id, leccionId: 'anatomia-celular-1'}).onConflictDoNothing();
+  assert.equal((await panelDocentes(db)).docentes[0]!.etapa, 'leccion');
+  const pago = await avisarPago(db, docente.id, {metodo: 'deuna', referencia: 'Deuna 123'});
+  p = await panelDocentes(db);
+  assert.deepEqual([d().etapa, p.etapas.comprobante], ['comprobante', 1]);
+  await aprobarPago(db, pago.id);
+  p = await panelDocentes(db);
+  assert.deepEqual([d().etapa, d().pagoEn !== null, p.hoy.pagaron, p.etapas.pago], ['pago', true, 1, 1]);
 });
 
 test('rango de bytes para adelantar el video', () => {

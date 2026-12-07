@@ -16,8 +16,8 @@ import {visualDeUnidad} from '@/lib/visual';
 import {Anillo} from '@/components/ui';
 import {BotonIniciar} from '@/components/boton-iniciar';
 import {RutaModulos} from '@/components/ruta-modulos';
-import {AvisoEquipo} from '@/components/aviso-equipo';
-import {vendedorDeUsuario} from '@/lib/vendedoras';
+import {AvisoEquipo, AvisoRecomendar} from '@/components/aviso-equipo';
+import {nivelDocente, referidorDeUsuario} from '@/lib/referidos';
 
 export const metadata: Metadata = {title: 'Inicio'};
 
@@ -29,7 +29,7 @@ const marca = {WebkitMask: 'url(/marca/pragma-simbolo.png) center / contain no-r
 export default async function Inicio() {
   const u = await requerirDocente();
   const db = await getDb();
-  const [hoy, ruta, perfil, mapa, plan, semana, meta, vendedor, [diag]] = await Promise.all([
+  const [hoy, ruta, perfil, mapa, plan, semana, meta, codigo, [diag]] = await Promise.all([
     hoyDe(db, u.id),
     rutaDe(db, u.id),
     perfilDe(db, u.id),
@@ -37,7 +37,7 @@ export default async function Inicio() {
     planDe(db, u.id),
     actividadSemana(db, u.id),
     metaDeHoy(db, u.id),
-    vendedorDeUsuario(db, u.id),
+    referidorDeUsuario(db, u.id),
     db
       .select({puntaje: intentos.puntaje})
       .from(intentos)
@@ -46,6 +46,8 @@ export default async function Inicio() {
       .limit(1),
   ]);
   if (hoy.siguiente.tipo === 'diagnostico') redirect('/diagnostico');
+  // Ya pagó y no es del equipo: su código para recomendar o, si es del tercer nivel, la invitación al equipo.
+  const recomendar = plan === 'completo' && u.demoDe === null && codigo?.tipo !== 'vendedor' ? await nivelDocente(db, u.id) : undefined;
   const s = hoy.siguiente;
   const unidades = mapa.bloques.flatMap((b) => b.unidades.map((un) => ({...un, bloque: b.nombre})));
   const temas = mapa.bloques.flatMap((b) => b.unidades.flatMap((un) => un.temas.map((t) => ({...t, unidad: un.nombre, unidadId: un.id}))));
@@ -238,8 +240,7 @@ export default async function Inicio() {
         </section>
         </div>
       </div>
-      {/* Ya pagó y todavía no vende: se le invita al equipo de ventas. */}
-      {plan === 'completo' && !vendedor && u.demoDe === null && <AvisoEquipo />}
+      {recomendar ? <AvisoRecomendar gana={recomendar.gana} /> : recomendar === null && <AvisoEquipo />}
     </div>
   );
 }

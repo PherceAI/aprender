@@ -4,7 +4,7 @@ import {crearDbPrueba} from '../lib/db/index.ts';
 import {sembrar} from '../lib/db/sembrar.ts';
 import {registrar} from '../lib/usuarios.ts';
 import {aprobarPago, avisarPago} from '../lib/pagos.ts';
-import {docentesConAvance, resumenAdmin} from '../lib/admin.ts';
+import {panelDocentes, resumenAdmin} from '../lib/admin.ts';
 import {asignarReferido, marcarPanelVisto, resumenReferidor} from '../lib/referidos.ts';
 import {aceptarInvitacion, crearInvitacion, vendedorDeUsuario} from '../lib/vendedoras.ts';
 import {demoDeVendedor, reiniciarDemo} from '../lib/demo.ts';
@@ -26,7 +26,7 @@ test('la demo del vendedor: una sola cuenta con todo abierto, fuera de las cifra
   // No cuenta en el panel del administrador ni puede quedar anotada a un vendedor.
   const real = await registrar(db, {nombre: 'Ana Ruiz', correo: 'ana@correo.ec', clave: 'clave-segura'});
   assert.equal((await resumenAdmin(db)).docentes, 1);
-  assert.deepEqual((await docentesConAvance(db)).map((d) => d.id), [real.id]);
+  assert.deepEqual((await panelDocentes(db)).docentes.map((d) => d.id), [real.id]);
   assert.equal(await asignarReferido(db, demo.id, v.codigo), 'invalido');
 
   // Empezar de cero borra la cuenta; la próxima vez se crea otra.

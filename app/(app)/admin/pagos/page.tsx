@@ -1,10 +1,10 @@
 import type {Metadata} from 'next';
-import Link from 'next/link';
-import {ArrowLeft, Check, FileImage, X} from 'lucide-react';
+import {Check, FileImage, X} from 'lucide-react';
 import {accionAprobarPago, accionRechazarPago} from '@/app/acciones';
 import {requerirAdmin} from '@/lib/auth/cookies';
 import {getDb} from '@/lib/db';
 import {datosCobro, pagosParaRevisar, precioConCodigoTexto, precioTexto} from '@/lib/pagos';
+import {dolares} from '@/lib/referidos';
 import {field} from '@/components/ui';
 import {DatosCobro} from './datos-cobro';
 
@@ -27,13 +27,10 @@ export default async function Pagos() {
 
   return (
     <div className="rise flex flex-col gap-5">
-      <Link href="/admin" className="inline-flex items-center gap-1.5 text-[14px] font-medium text-ink-3 hover:text-ink">
-        <ArrowLeft size={16} /> Panel
-      </Link>
       <div>
         <h1 className="text-[30px] font-semibold tracking-[-0.04em] text-ink sm:text-[34px]">Pagos</h1>
         <p className="mt-1.5 text-[15.5px] text-ink-2">
-          <span className="num">{pendientes}</span> por revisar. Precio: {precioTexto()}, o {precioConCodigoTexto()} si llegó con un vendedor; cada pago muestra el monto que le toca. Al aprobar, se abre todo para el docente.
+          <span className="num">{pendientes}</span> por revisar. Precio: {precioTexto()}, o {precioConCodigoTexto()} si llegó con un código; cada pago muestra el monto que le toca. Al aprobar, se abre todo para el docente.
         </p>
       </div>
 
@@ -56,7 +53,13 @@ export default async function Pagos() {
                   </>
                 )}
               </p>
-              {p.recomendo && <p className="mt-1 text-[13.5px] text-ink-3">Recomendado por {p.recomendo}: al aprobar se le anota su comisión.</p>}
+              {p.reparto.length > 0 ? (
+                <p className="mt-1 text-[13.5px] text-ink-3">
+                  Al aprobar se anota {p.reparto.map((x) => `${dolares(x.monto)} para ${x.nombre}`).join(' y ')}.
+                </p>
+              ) : (
+                p.recomendo && <p className="mt-1 text-[13.5px] text-ink-3">Llegó con el código de {p.recomendo}.</p>
+              )}
               {p.archivo && (
                 <a href={`/api/pagos/${p.archivo}`} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-[14px] font-semibold text-accent-ink hover:underline">
                   <FileImage size={16} /> Ver foto del comprobante

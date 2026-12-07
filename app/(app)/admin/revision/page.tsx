@@ -36,7 +36,7 @@ export default async function Revision() {
   return (
     <div className="rise flex flex-col gap-5">
       <Link href="/admin" className="inline-flex items-center gap-1.5 text-[14px] font-medium text-ink-3 hover:text-ink">
-        <ArrowLeft size={16} /> Panel
+        <ArrowLeft size={16} /> Docentes
       </Link>
       <div>
         <h1 className="text-[30px] font-semibold tracking-[-0.04em] text-ink sm:text-[34px]">Comentarios de revisión</h1>

@@ -409,11 +409,15 @@ export const ajustes = pgTable('ajustes', {
 // ───────────── Vendedores: el equipo que lleva Pragma a los docentes ─────────────
 
 export const ESTADOS_COMISION = ['por-pagar', 'pagada'] as const;
+/** vendedor: del equipo de ventas (entró por invitación). docente: el código que recibe el docente al pagar (lib/referidos.ts). */
+export const TIPOS_REFERIDOR = ['vendedor', 'docente'] as const;
 
 /**
- * Cada vendedor del equipo, con su enlace (/r/CODIGO). Entra por la invitación del administrador (lib/vendedoras.ts):
- * con una cuenta solo de ventas (rol vendedora) o con su misma cuenta de docente. Gana cuando el docente que trajo paga.
- * (La tabla conserva el nombre «referidores»: los docentes que trae son sus «referidos».)
+ * Cada código para recomendar Pragma, con su enlace (/r/CODIGO). Hay dos tipos:
+ * - vendedor: entra por la invitación del administrador (lib/vendedoras.ts), con una cuenta solo de ventas (rol vendedora)
+ *   o con su misma cuenta de docente.
+ * - docente: el docente que ya pagó recibe su código para recomendar (lib/referidos.ts dice cuánto gana).
+ * Gana cuando el docente que trajo paga. (La tabla conserva el nombre «referidores»: los que trae son sus «referidos».)
  */
 export const referidores = pgTable(
   'referidores',
@@ -422,7 +426,8 @@ export const referidores = pgTable(
     /** El código del enlace, en mayúsculas: /r/MARIA. */
     codigo: text().notNull(),
     nombre: text().notNull(),
-    /** Su cuenta: la de ventas o la de docente con la que aceptó la invitación. */
+    tipo: text({enum: TIPOS_REFERIDOR}).notNull().default('vendedor'),
+    /** Su cuenta: la de ventas o la de docente con la que aceptó la invitación (o con la que pagó, si es tipo docente). */
     usuarioId: text().references(() => usuarios.id, {onDelete: 'cascade'}),
     /** Su WhatsApp, para el administrador. */
     contacto: text().notNull().default(''),
@@ -461,7 +466,11 @@ export const invitacionesVendedora = pgTable('invitaciones_vendedora', {
   usuarioId: text().references(() => usuarios.id, {onDelete: 'set null'}),
 });
 
-/** Lo que se le debe al vendedor: una comisión por cada docente que pagó, y una sola vez. */
+/**
+ * Lo que se le debe a quien recomendó: por cada docente que pagó, $10 en total, una sola vez.
+ * A un vendedor (o a un docente que llegó solo) le tocan los $10; si recomendó un docente que llegó con alguien,
+ * se reparten $5 y $5 (dos filas, una por persona).
+ */
 export const comisiones = pgTable(
   'comisiones',
   {
@@ -469,7 +478,7 @@ export const comisiones = pgTable(
     referidorId: integer()
       .notNull()
       .references(() => referidores.id, {onDelete: 'cascade'}),
-    /** El docente que pagó. Único: un docente genera una sola comisión. */
+    /** El docente que pagó. Con cada persona, una sola comisión por él. */
     usuarioId: text()
       .notNull()
       .references(() => usuarios.id, {onDelete: 'cascade'}),
@@ -482,5 +491,5 @@ export const comisiones = pgTable(
     creada: timestamp({withTimezone: true}).notNull().defaultNow(),
     pagada: timestamp({withTimezone: true}),
   },
-  (t) => [uniqueIndex('comisiones_usuario_unico').on(t.usuarioId), index('comisiones_referidor').on(t.referidorId)]
+  (t) => [uniqueIndex('comisiones_usuario_referidor_unico').on(t.usuarioId, t.referidorId), index('comisiones_referidor').on(t.referidorId)]
 );

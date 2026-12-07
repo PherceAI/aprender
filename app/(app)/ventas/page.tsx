@@ -1,36 +1,81 @@
 import type {Metadata} from 'next';
 import {redirect} from 'next/navigation';
 import {eq} from 'drizzle-orm';
-import {requerirUsuario} from '@/lib/auth/cookies';
+import {requerirUsuario, sesionActual} from '@/lib/auth/cookies';
 import {INICIO_DE} from '@/lib/auth/sesion';
 import {getDb} from '@/lib/db';
 import {usuarios} from '@/lib/db/schema';
 import {precioConCodigoTexto, precioTexto} from '@/lib/pagos';
 import {datosPresentacion} from '@/lib/presentacion';
-import {resumenReferidor} from '@/lib/referidos';
+import {codigoDeDocente, COMISION_VENDEDORA, referidorDeUsuario, resumenReferidor} from '@/lib/referidos';
 import {vendedorDeUsuario} from '@/lib/vendedoras';
 import {AccionesVisita, HeroSaldo, ListaDocentes, MaterialApoyo, Novedades, TarjetaEnlace, type FiltroDocentes} from '@/components/referidos';
+import {AvisoEquipo} from '@/components/aviso-equipo';
 import {laminasPresentacion} from '@/components/presentacion';
 import {MarcarVisto} from '@/components/marcar-visto';
 import {DatosVendedor} from './datos';
 
-export const metadata: Metadata = {title: 'Mis ventas', robots: {index: false, follow: false}};
+export async function generateMetadata(): Promise<Metadata> {
+  const s = await sesionActual();
+  const codigo = s?.rol === 'docente' ? await referidorDeUsuario(await getDb(), s.uid) : null;
+  return {title: s?.rol === 'docente' && codigo?.tipo !== 'vendedor' ? 'Recomienda y gana' : 'Mis ventas', robots: {index: false, follow: false}};
+}
 export const dynamic = 'force-dynamic';
 
-// El panel del vendedor (opción A, elegida por el dueño el 30 nov). Lo ve con su cuenta de ventas o con su misma cuenta de docente.
-// Computadora: dos columnas, a la izquierda saldo, docentes y material; a la derecha la visita, lo último, su enlace y sus datos.
-// Teléfono: una columna en el orden en que lo usa (saldo, visita, lo último, docentes, material, enlace, datos).
+// El panel de quien recomienda Pragma. Dos versiones:
+// - Vendedor del equipo (opción A, elegida por el dueño el 30 nov; con su cuenta de ventas o con su misma cuenta de docente).
+//   Computadora: a la izquierda saldo, docentes y material; a la derecha su enlace, la visita, lo último y sus datos.
+//   Teléfono: una columna (saldo, enlace, visita, lo último, docentes, material, datos).
+// - Docente que ya pagó, con su código (lib/referidos.ts): «Recomienda y gana», sin demo ni presentación:
+//   saldo, su código, lo último, sus colegas y sus datos; si gana $5, la invitación al equipo para ganar $10.
 
 export default async function MisVentas({searchParams}: {searchParams: Promise<{ver?: string}>}) {
   const u = await requerirUsuario();
   const db = await getDb();
-  const v = await vendedorDeUsuario(db, u.id);
+  const propio = u.rol === 'docente' ? await codigoDeDocente(db, u.id) : null;
+  const v = propio?.referidor ?? (await vendedorDeUsuario(db, u.id));
   if (!v) {
     if (u.rol !== 'vendedora') redirect(INICIO_DE[u.rol]);
     return <p className="card mx-auto max-w-[640px] p-6 text-[15px] text-ink-2">Tu panel de ventas todavía no está listo. Escríbenos por WhatsApp y lo revisamos.</p>;
   }
   const {ver} = await searchParams;
   const filtro: FiltroDocentes = ver === 'pagaron' || ver === 'sin-pagar' ? ver : 'todos';
+  const nombre = v.nombre.split(/\s+/)[0] ?? v.nombre;
+
+  if (v.tipo === 'docente') {
+    const gana = propio?.nivel.gana ?? COMISION_VENDEDORA;
+    const {cifras, docentes, novedades} = await resumenReferidor(db, v.id, v.vistoPanel);
+    return (
+      <div className="rise mx-auto flex max-w-[1180px] flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start">
+        <MarcarVisto />
+        <div className="contents lg:flex lg:flex-col lg:gap-5">
+          <div className="order-1">
+            <HeroSaldo cifras={cifras} nombre={nombre} gana={gana} />
+          </div>
+          <div className="order-4">
+            <ListaDocentes docentes={docentes} filtro={filtro} simple />
+          </div>
+        </div>
+        <div className="contents lg:flex lg:flex-col lg:gap-5">
+          <div className="order-2">
+            <TarjetaEnlace referidor={v} />
+          </div>
+          <div className="order-3">
+            <Novedades novedades={novedades} />
+          </div>
+          <div className="order-5">
+            <DatosVendedor contacto={v.contacto} cobro={v.cobro} />
+          </div>
+          {gana < COMISION_VENDEDORA && (
+            <div className="order-6">
+              <AvisoEquipo />
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   const [{cifras, docentes, novedades}, presentacion, [demo]] = await Promise.all([
     resumenReferidor(db, v.id, v.vistoPanel),
     datosPresentacion(db, v),
@@ -46,24 +91,24 @@ export default async function MisVentas({searchParams}: {searchParams: Promise<{
       )}
       <div className={columna}>
         <div className="order-1">
-          <HeroSaldo cifras={cifras} nombre={v.nombre.split(/\s+/)[0] ?? v.nombre} />
-        </div>
-        <div className="order-4">
-          <ListaDocentes docentes={docentes} filtro={filtro} />
+          <HeroSaldo cifras={cifras} nombre={nombre} />
         </div>
         <div className="order-5">
+          <ListaDocentes docentes={docentes} filtro={filtro} />
+        </div>
+        <div className="order-6">
           <MaterialApoyo portada={laminasPresentacion(presentacion)[0]} cursos={presentacion.cursos.map((c) => c.nombre)} precio={{normal: precioTexto(), conCodigo: precioConCodigoTexto()}} />
         </div>
       </div>
       <div className={columna}>
         <div className="order-2">
-          <AccionesVisita qr={presentacion.qr} codigo={v.codigo} hayDemo={Boolean(demo)} />
+          <TarjetaEnlace referidor={v} />
         </div>
         <div className="order-3">
-          <Novedades novedades={novedades} />
+          <AccionesVisita qr={presentacion.qr} codigo={v.codigo} hayDemo={Boolean(demo)} />
         </div>
-        <div className="order-6">
-          <TarjetaEnlace referidor={v} />
+        <div className="order-4">
+          <Novedades novedades={novedades} />
         </div>
         <div className="order-7">
           <DatosVendedor contacto={v.contacto} cobro={v.cobro} />

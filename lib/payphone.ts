@@ -3,7 +3,7 @@ import {and, eq} from 'drizzle-orm';
 import type {Db} from './db';
 import {pagos} from './db/schema';
 import {cambiarPlan, planDe} from './acceso';
-import {registrarComision} from './referidos';
+import {codigoDeDocente, registrarComision} from './referidos';
 import {ACCESO_HASTA, PRECIO_CENTAVOS, precioDe} from './pagos';
 
 // Pago con tarjeta por la Cajita de Pagos de Payphone (docs.payphone.app/cajita-de-pagos).
@@ -35,7 +35,7 @@ export function nuevoClientTransactionId(usuarioId: string): string {
   return `${usuarioId}-${Date.now().toString(36)}${randomBytes(2).toString('hex')}`;
 }
 
-/** Lo que la página de acceso le pasa a la Cajita, con el precio de este docente (precioDe: $45 con vendedor, $50 sin). */
+/** Lo que la página de acceso le pasa a la Cajita, con el precio de este docente (precioDe: $45 con código, $50 sin). */
 export function datosCajita(usuarioId: string, cfg: ConfigPayphone, total: number = PRECIO_CENTAVOS) {
   return {
     token: cfg.token,
@@ -117,6 +117,7 @@ export async function confirmarPagoTarjeta(
   }
   if ((await planDe(db, usuarioId)) !== 'completo') await cambiarPlan(db, usuarioId, 'completo');
   await registrarComision(db, pagoId, ahora);
+  await codigoDeDocente(db, usuarioId);
   // Si tenía un aviso de Deuna o transferencia en revisión, se cierra: ya pagó con tarjeta.
   await db
     .update(pagos)

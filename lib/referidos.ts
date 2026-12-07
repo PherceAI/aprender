@@ -1,16 +1,21 @@
 import {randomBytes, randomInt} from 'node:crypto';
-import {and, desc, eq, inArray, sql} from 'drizzle-orm';
+import {and, desc, eq, inArray, ne, sql} from 'drizzle-orm';
 import type {Db} from './db';
 import {comisiones, intentos, pagos, referidores, referidos, usuarios} from './db/schema';
 
-// Vendedores (decisión del 30 nov, con el cuñado del dueño):
-// - Solo el equipo de ventas gana comisión: $10 por cada docente que paga con su enlace o su código.
-// - Se entra al equipo por la invitación del administrador (lib/vendedoras.ts). Un docente que ya estudia
-//   en Pragma puede entrar con su misma cuenta. Los docentes no tienen enlace propio para recomendar.
-// - Una sola comisión por docente, para el vendedor que lo trajo. Vale el primero y queda fijo.
-// - El docente paga el mismo precio, entre o no con un código.
+// Quién gana por recomendar (decisión del dueño del 7 dic; reemplaza la del 30 nov, que dejaba solo a los vendedores):
+// - Por cada docente que paga con un código, Pragma reparte $10 en total, una sola vez.
+// - Vendedor del equipo (entra por invitación, lib/vendedoras.ts): $10 por cada docente que paga con su código.
+// - El docente que ya pagó recibe su propio código (tipo docente):
+//   · si llegó solo, por la página, cuenta como del equipo: gana los $10;
+//   · si llegó con alguien que gana los $10 (un vendedor o un docente que llegó solo): $5 para él y $5 para quien lo trajo;
+//   · si llegó con un docente que gana $5 (tercer nivel), no tiene código: para ganar, entra al equipo (/equipo).
+// - Vale el primer código del docente y queda fijo. Con cualquier código paga $45 en vez de $50 (lib/pagos.ts).
 
+/** Lo que Pragma reparte por cada docente que paga con un código. */
 export const COMISION_VENDEDORA = 1000;
+/** La mitad de cada uno cuando recomienda un docente que llegó con alguien. */
+export const COMISION_DOCENTE = 500;
 export const COOKIE_REF = 'pragma_ref';
 export const DIAS_REF = 30;
 
@@ -49,15 +54,15 @@ async function codigoLibre(db: Db, nombre: string): Promise<string> {
   return `${raiz}${randomBytes(3).toString('hex').toUpperCase()}`;
 }
 
-/** Crea el vendedor unido a su cuenta. Lo usa la invitación al aceptarse (lib/vendedoras.ts). */
-export async function crearVendedor(db: Db, d: {nombre: string; usuarioId: string}): Promise<Referidor> {
+/** Crea el código unido a su cuenta: el del vendedor al aceptar la invitación (lib/vendedoras.ts) o el del docente al pagar. */
+export async function crearVendedor(db: Db, d: {nombre: string; usuarioId: string; tipo?: Referidor['tipo']}): Promise<Referidor> {
   const nombre = d.nombre.trim().replace(/\s+/g, ' ').slice(0, 80);
   if (!nombre) throw new ErrorReferido('Falta el nombre');
   for (let i = 0; i < 3; i++) {
     // Si el código salió repetido al mismo tiempo que otro, se prueba con otro.
     const [r] = await db
       .insert(referidores)
-      .values({codigo: await codigoLibre(db, nombre), nombre, usuarioId: d.usuarioId})
+      .values({codigo: await codigoLibre(db, nombre), nombre, usuarioId: d.usuarioId, tipo: d.tipo ?? 'vendedor'})
       .onConflictDoNothing()
       .returning();
     if (r) return r;
@@ -67,7 +72,50 @@ export async function crearVendedor(db: Db, d: {nombre: string; usuarioId: strin
   throw new ErrorReferido('No pudimos crear tu código. Inténtalo otra vez.');
 }
 
-// ── Anotar qué vendedor trajo al docente ──
+/** El código de esta cuenta (de vendedor o de docente), o null si no tiene. */
+export async function referidorDeUsuario(db: Db, usuarioId: string): Promise<Referidor | null> {
+  const [r] = await db.select().from(referidores).where(eq(referidores.usuarioId, usuarioId));
+  return r ?? null;
+}
+
+/** Quien trajo a este docente (el código con que se registró), o null si llegó solo. */
+async function quienLoTrajo(db: Db, usuarioId: string): Promise<Referidor | null> {
+  const [f] = await db.select({r: referidores}).from(referidos).innerJoin(referidores, eq(referidores.id, referidos.referidorId)).where(eq(referidos.usuarioId, usuarioId));
+  return f?.r ?? null;
+}
+
+/** Cuánto gana un docente por cada uno que paga con su código y quién se lleva la otra parte; null si es del tercer nivel. */
+export type Nivel = {gana: number; arriba: Referidor | null};
+
+export async function nivelDocente(db: Db, usuarioId: string): Promise<Nivel | null> {
+  const arriba = await quienLoTrajo(db, usuarioId);
+  if (!arriba) return {gana: COMISION_VENDEDORA, arriba: null};
+  // Quien lo trajo gana los $10 si es vendedor o si es un docente que llegó solo.
+  const ganaCompleto = arriba.tipo === 'vendedor' || !arriba.usuarioId || !(await quienLoTrajo(db, arriba.usuarioId));
+  return ganaCompleto ? {gana: COMISION_DOCENTE, arriba} : null;
+}
+
+const nivelDe = (db: Db, r: Referidor): Promise<Nivel | null> =>
+  r.tipo === 'vendedor' || !r.usuarioId ? Promise.resolve({gana: COMISION_VENDEDORA, arriba: null}) : nivelDocente(db, r.usuarioId);
+
+/**
+ * El código del docente para recomendar Pragma: el que ya tiene (de vendedor o de docente) o uno nuevo si puede tenerlo
+ * (ya tiene el acceso completo, no es una demo y no es del tercer nivel). Devuelve también cuánto gana por cada uno.
+ */
+export async function codigoDeDocente(db: Db, usuarioId: string): Promise<{referidor: Referidor; nivel: Nivel} | null> {
+  const ya = await referidorDeUsuario(db, usuarioId);
+  if (ya) {
+    const nivel = await nivelDe(db, ya);
+    return nivel && {referidor: ya, nivel};
+  }
+  const [u] = await db.select({nombre: usuarios.nombre, rol: usuarios.rol, plan: usuarios.plan, demoDe: usuarios.demoDe}).from(usuarios).where(eq(usuarios.id, usuarioId));
+  if (!u || u.rol !== 'docente' || u.plan !== 'completo' || u.demoDe !== null) return null;
+  const nivel = await nivelDocente(db, usuarioId);
+  if (!nivel) return null;
+  return {referidor: await crearVendedor(db, {nombre: u.nombre, usuarioId, tipo: 'docente'}), nivel};
+}
+
+// ── Anotar quién trajo al docente ──
 
 /**
  * Anota que este docente llegó con el código del vendedor.
@@ -86,10 +134,10 @@ export async function asignarReferido(db: Db, usuarioId: string, codigo: string,
   return quedo?.referidorId === r.id ? 'ok' : 'ya-tiene';
 }
 
-/** El vendedor que trajo a este docente (para mostrárselo en la pantalla de pago). */
-export async function referidoDe(db: Db, usuarioId: string): Promise<{nombre: string} | null> {
+/** Quién trajo a este docente (para mostrárselo en la pantalla de pago). */
+export async function referidoDe(db: Db, usuarioId: string): Promise<{nombre: string; tipo: Referidor['tipo']} | null> {
   const [f] = await db
-    .select({nombre: referidores.nombre})
+    .select({nombre: referidores.nombre, tipo: referidores.tipo})
     .from(referidos)
     .innerJoin(referidores, eq(referidores.id, referidos.referidorId))
     .where(eq(referidos.usuarioId, usuarioId));
@@ -98,21 +146,31 @@ export async function referidoDe(db: Db, usuarioId: string): Promise<{nombre: st
 
 // ── Comisiones ──
 
-/** Al aprobarse un pago: si el docente llegó con un vendedor, se le anota su comisión (una sola vez). */
+/**
+ * Al aprobarse un pago: si el docente llegó con un código, se anotan las comisiones (una sola vez por persona):
+ * $10 para quien lo trajo, o $5 y $5 si lo trajo un docente que llegó con alguien. Devuelve las que se anotaron.
+ */
 export async function registrarComision(db: Db, pagoId: number, ahora: Date = new Date()) {
   const [p] = await db
     .select({usuarioId: pagos.usuarioId})
     .from(pagos)
     .where(and(eq(pagos.id, pagoId), eq(pagos.estado, 'aprobado')));
-  if (!p) return null;
-  const [ref] = await db.select({referidorId: referidos.referidorId}).from(referidos).where(eq(referidos.usuarioId, p.usuarioId));
-  if (!ref) return null;
-  const [c] = await db
+  if (!p) return [];
+  const partes = await repartoDe(db, p.usuarioId);
+  if (!partes.length) return [];
+  return db
     .insert(comisiones)
-    .values({referidorId: ref.referidorId, usuarioId: p.usuarioId, pagoId, monto: COMISION_VENDEDORA, creada: ahora})
+    .values(partes.map((x) => ({referidorId: x.referidor.id, monto: x.monto, usuarioId: p.usuarioId, pagoId, creada: ahora})))
     .onConflictDoNothing()
     .returning();
-  return c ?? null;
+}
+
+/** A quién van los $10 cuando este docente pague: todo a quien lo trajo o, si lo trajo un docente que llegó con alguien, $5 y $5. */
+export async function repartoDe(db: Db, usuarioId: string): Promise<{referidor: Referidor; monto: number}[]> {
+  const r = await quienLoTrajo(db, usuarioId);
+  const nivel = r && (await nivelDe(db, r));
+  if (!r || !nivel) return [];
+  return [{referidor: r, monto: nivel.gana}, ...(nivel.arriba ? [{referidor: nivel.arriba, monto: COMISION_VENDEDORA - nivel.gana}] : [])];
 }
 
 /** El administrador le pagó: todo lo que estaba por pagar queda pagado. Devuelve cuánto era. */
@@ -127,10 +185,11 @@ export async function marcarPagadas(db: Db, referidorId: number, ahora: Date = n
 
 // ── Cifras ──
 
-export type Cifras = {registrados: number; pagaron: number; ganado: number; pagado: number; porPagar: number; ultimoPago: Date | null};
+/** registrados y pagaron: los que se registraron con su código. porTusDocentes: los que pagaron con el código de un docente que trajo él. */
+export type Cifras = {registrados: number; pagaron: number; porTusDocentes: number; ganado: number; pagado: number; porPagar: number; ultimoPago: Date | null};
 
 /**
- * Cómo va cada docente que trajo el vendedor:
+ * Cómo va cada docente que trajo:
  * pago = pagó y le dio su comisión; en-revision = mandó su comprobante y falta aprobarlo;
  * activado = Pragma le abrió el acceso a mano (sin comisión); sin-pagar = solo tiene la cuenta gratis.
  */
@@ -145,16 +204,20 @@ export type DocenteTraido = {
   estado: EstadoDocente;
   /** Cuándo se aprobó su pago (y se anotó la comisión). */
   pagoEn: Date | null;
-  /** Lo que el vendedor ganó por él, en centavos. */
+  /** Lo que ganó por él, en centavos. */
   ganado: number;
   /** Cuándo mandó el comprobante que está en revisión. */
   revisionDesde: Date | null;
+  /** Si lo recomendó uno de sus docentes (y a él le tocó la mitad), el nombre de ese docente. */
+  via: string | null;
 };
 /** Lo que pasó con sus docentes, lo más reciente primero. «nuevo» si pasó después de su última visita al panel. */
-export type Novedad = {tipo: 'registro' | 'diagnostico' | 'comprobante' | 'pago'; nombre: string; cuando: Date; monto: number; nuevo: boolean};
+export type Novedad = {tipo: 'registro' | 'diagnostico' | 'comprobante' | 'pago'; nombre: string; cuando: Date; monto: number; nuevo: boolean; via: string | null};
 
-const SIN_CIFRAS: Cifras = {registrados: 0, pagaron: 0, ganado: 0, pagado: 0, porPagar: 0, ultimoPago: null};
+const SIN_CIFRAS: Cifras = {registrados: 0, pagaron: 0, porTusDocentes: 0, ganado: 0, pagado: 0, porPagar: 0, ultimoPago: null};
 const comoFecha = (v: unknown): Date | null => (v === null || v === undefined ? null : new Date(v as string));
+/** La comisión es de un docente que se registró con el código de esta misma persona (y no por uno de sus docentes). */
+const esDirecta = sql`exists (select 1 from ${referidos} where ${referidos.usuarioId} = ${comisiones.usuarioId} and ${referidos.referidorId} = ${comisiones.referidorId})`;
 
 async function cifrasDe(db: Db, ids: number[]): Promise<Map<number, Cifras>> {
   const mapa = new Map<number, Cifras>();
@@ -168,6 +231,7 @@ async function cifrasDe(db: Db, ids: number[]): Promise<Map<number, Cifras>> {
     db
       .select({
         id: comisiones.referidorId,
+        directas: sql<number>`(count(*) filter (where ${esDirecta}))::int`,
         n: sql<number>`count(*)::int`,
         ganado: sql<number>`coalesce(sum(${comisiones.monto}), 0)::int`,
         pagado: sql<number>`coalesce(sum(${comisiones.monto}) filter (where ${comisiones.estado} = 'pagada'), 0)::int`,
@@ -179,54 +243,71 @@ async function cifrasDe(db: Db, ids: number[]): Promise<Map<number, Cifras>> {
   ]);
   for (const id of ids) mapa.set(id, {...SIN_CIFRAS});
   for (const r of regs) mapa.get(r.id)!.registrados = r.n;
-  for (const c of coms) Object.assign(mapa.get(c.id)!, {pagaron: c.n, ganado: c.ganado, pagado: c.pagado, porPagar: c.ganado - c.pagado, ultimoPago: c.ultimoPago});
+  for (const c of coms)
+    Object.assign(mapa.get(c.id)!, {pagaron: c.directas, porTusDocentes: c.n - c.directas, ganado: c.ganado, pagado: c.pagado, porPagar: c.ganado - c.pagado, ultimoPago: c.ultimoPago});
   return mapa;
 }
 
+/** Datos de avance del docente que se registró (referidos.usuarioId), para las filas del panel. */
+const avance = {
+  nombre: usuarios.nombre,
+  creado: referidos.creado,
+  plan: usuarios.plan,
+  pagoEn: comisiones.creada,
+  monto: comisiones.monto,
+  revisionDesde: sql`(select max(${pagos.creado}) from ${pagos} where ${pagos.usuarioId} = ${referidos.usuarioId} and ${pagos.estado} = 'pendiente')`.mapWith(comoFecha),
+  diagnosticoEn: sql`(select min(${intentos.terminado}) from ${intentos} where ${intentos.usuarioId} = ${referidos.usuarioId} and ${intentos.tipo} = 'diagnostico')`.mapWith(comoFecha),
+  ultimaActividad: sql`greatest(${referidos.creado}, ${usuarios.ultimoIngreso}, (select max(${intentos.iniciado}) from ${intentos} where ${intentos.usuarioId} = ${referidos.usuarioId}))`.mapWith(comoFecha),
+};
+
 /**
- * Lo que ve el vendedor en su panel: sus cifras, cada docente que trajo (nombre, fechas, avance y pago)
- * y las novedades. Lo ocurrido después de vistoAntes (su visita anterior al panel) se marca como nuevo.
+ * Lo que ve en su panel quien recomienda: sus cifras, cada docente que trajo (nombre, fechas, avance y pago), los que
+ * pagaron con el código de uno de sus docentes y las novedades. Lo ocurrido después de vistoAntes (su visita anterior) se marca como nuevo.
  */
 export async function resumenReferidor(
   db: Db,
   referidorId: number,
   vistoAntes: Date | null = null
 ): Promise<{cifras: Cifras; docentes: DocenteTraido[]; novedades: Novedad[]}> {
-  const [mapa, filas] = await Promise.all([
+  const [mapa, directos, indirectos] = await Promise.all([
     cifrasDe(db, [referidorId]),
     db
-      .select({
-        nombre: usuarios.nombre,
-        creado: referidos.creado,
-        plan: usuarios.plan,
-        pagoEn: comisiones.creada,
-        monto: comisiones.monto,
-        revisionDesde: sql`(select max(${pagos.creado}) from ${pagos} where ${pagos.usuarioId} = ${referidos.usuarioId} and ${pagos.estado} = 'pendiente')`.mapWith(comoFecha),
-        diagnosticoEn: sql`(select min(${intentos.terminado}) from ${intentos} where ${intentos.usuarioId} = ${referidos.usuarioId} and ${intentos.tipo} = 'diagnostico')`.mapWith(comoFecha),
-        ultimaActividad: sql`greatest(${referidos.creado}, ${usuarios.ultimoIngreso}, (select max(${intentos.iniciado}) from ${intentos} where ${intentos.usuarioId} = ${referidos.usuarioId}))`.mapWith(comoFecha),
-      })
+      .select(avance)
       .from(referidos)
       .innerJoin(usuarios, eq(usuarios.id, referidos.usuarioId))
-      .leftJoin(comisiones, eq(comisiones.usuarioId, referidos.usuarioId))
+      .leftJoin(comisiones, and(eq(comisiones.usuarioId, referidos.usuarioId), eq(comisiones.referidorId, referidorId)))
       .where(eq(referidos.referidorId, referidorId))
       .orderBy(desc(referidos.creado))
       .limit(500),
+    db
+      .select({...avance, via: referidores.nombre})
+      .from(comisiones)
+      .innerJoin(referidos, eq(referidos.usuarioId, comisiones.usuarioId))
+      .innerJoin(referidores, eq(referidores.id, referidos.referidorId))
+      .innerJoin(usuarios, eq(usuarios.id, comisiones.usuarioId))
+      .where(and(eq(comisiones.referidorId, referidorId), ne(referidos.referidorId, referidorId)))
+      .orderBy(desc(comisiones.creada))
+      .limit(500),
   ]);
-  const docentes: DocenteTraido[] = filas.map((f) => ({
-    nombre: f.nombre,
-    creado: f.creado,
-    ultimaActividad: f.ultimaActividad ?? f.creado,
-    diagnosticoEn: f.diagnosticoEn,
-    estado: f.pagoEn !== null ? 'pago' : f.plan === 'completo' ? 'activado' : f.revisionDesde ? 'en-revision' : 'sin-pagar',
-    pagoEn: f.pagoEn,
-    ganado: f.monto ?? 0,
-    revisionDesde: f.pagoEn === null && f.plan !== 'completo' ? f.revisionDesde : null,
-  }));
+  const docentes: DocenteTraido[] = [...directos.map((f) => ({...f, via: null})), ...indirectos]
+    .map((f) => ({
+      nombre: f.nombre,
+      creado: f.creado,
+      ultimaActividad: f.ultimaActividad ?? f.creado,
+      diagnosticoEn: f.diagnosticoEn,
+      estado: (f.pagoEn !== null ? 'pago' : f.plan === 'completo' ? 'activado' : f.revisionDesde ? 'en-revision' : 'sin-pagar') as EstadoDocente,
+      pagoEn: f.pagoEn,
+      ganado: f.monto ?? 0,
+      revisionDesde: f.pagoEn === null && f.plan !== 'completo' ? f.revisionDesde : null,
+      via: f.via,
+    }))
+    .sort((a, b) => b.creado.getTime() - a.creado.getTime());
   const eventos: Omit<Novedad, 'nuevo'>[] = docentes.flatMap((d) => [
-    {tipo: 'registro' as const, nombre: d.nombre, cuando: d.creado, monto: 0},
-    ...(d.diagnosticoEn ? [{tipo: 'diagnostico' as const, nombre: d.nombre, cuando: d.diagnosticoEn, monto: 0}] : []),
-    ...(d.revisionDesde ? [{tipo: 'comprobante' as const, nombre: d.nombre, cuando: d.revisionDesde, monto: 0}] : []),
-    ...(d.pagoEn ? [{tipo: 'pago' as const, nombre: d.nombre, cuando: d.pagoEn, monto: d.ganado}] : []),
+    // De los que trajo uno de sus docentes, solo le interesa el pago (la mitad que le toca).
+    ...(d.via ? [] : [{tipo: 'registro' as const, nombre: d.nombre, cuando: d.creado, monto: 0, via: null}]),
+    ...(d.diagnosticoEn && !d.via ? [{tipo: 'diagnostico' as const, nombre: d.nombre, cuando: d.diagnosticoEn, monto: 0, via: null}] : []),
+    ...(d.revisionDesde ? [{tipo: 'comprobante' as const, nombre: d.nombre, cuando: d.revisionDesde, monto: 0, via: null}] : []),
+    ...(d.pagoEn ? [{tipo: 'pago' as const, nombre: d.nombre, cuando: d.pagoEn, monto: d.ganado, via: d.via}] : []),
   ]);
   const novedades = eventos
     .sort((a, b) => b.cuando.getTime() - a.cuando.getTime())
@@ -235,14 +316,14 @@ export async function resumenReferidor(
   return {cifras: mapa.get(referidorId) ?? {...SIN_CIFRAS}, docentes, novedades};
 }
 
-/** El vendedor abrió su panel: lo que pase desde ahora será lo nuevo de su próxima visita. */
+/** Abrió su panel: lo que pase desde ahora será lo nuevo de su próxima visita. */
 export async function marcarPanelVisto(db: Db, referidorId: number, ahora: Date = new Date()) {
   await db.update(referidores).set({vistoPanel: ahora}).where(eq(referidores.id, referidorId));
 }
 
-export type ReferidorConCifras = Referidor & Cifras & {correo: string | null; esDocente: boolean};
+export type ReferidorConCifras = Referidor & Cifras & {correo: string | null; esDocente: boolean; gana: number; arriba: string | null};
 
-/** Para el panel del administrador: todo el equipo de ventas. Primero a quien se le debe. */
+/** Para el panel del administrador: todos los que tienen código (equipo y docentes). Primero a quien se le debe. */
 export async function referidoresParaAdmin(db: Db): Promise<ReferidorConCifras[]> {
   const lista = await db
     .select({r: referidores, correo: usuarios.correo, rol: usuarios.rol})
@@ -253,8 +334,16 @@ export async function referidoresParaAdmin(db: Db): Promise<ReferidorConCifras[]
     db,
     lista.map((f) => f.r.id)
   );
+  const niveles = await Promise.all(lista.map((f) => nivelDe(db, f.r)));
   return lista
-    .map((f) => ({...f.r, ...(mapa.get(f.r.id) ?? SIN_CIFRAS), correo: f.correo, esDocente: f.rol === 'docente'}))
+    .map((f, i) => ({
+      ...f.r,
+      ...(mapa.get(f.r.id) ?? SIN_CIFRAS),
+      correo: f.correo,
+      esDocente: f.rol === 'docente',
+      gana: niveles[i]?.gana ?? 0,
+      arriba: niveles[i]?.arriba?.nombre ?? null,
+    }))
     .sort((a, b) => b.porPagar - a.porPagar || b.pagaron - a.pagaron);
 }
 

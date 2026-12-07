@@ -5,7 +5,7 @@ import {LoaderCircle} from 'lucide-react';
 import {accionCodigoReferido} from '@/app/acciones';
 import {btn, field} from '@/components/ui';
 
-/** Si alguien del equipo de ventas lo inscribió y no entró con su enlace, escribe su código aquí. */
+/** Si un vendedor o un colega le dio su código y no entró con su enlace, lo escribe aquí. */
 export function CodigoReferido() {
   const [estado, enviar, enviando] = useActionState(accionCodigoReferido, undefined);
   return (

@@ -16,7 +16,7 @@ import {elegirEspecialidad, ingresar, registrar} from '@/lib/usuarios';
 import {cambiarPlan, elegirLeccion, type Plan} from '@/lib/acceso';
 import {aprobarPago, avisarPago, ErrorPago, guardarArchivo, guardarDatosCobro, rechazarPago} from '@/lib/pagos';
 import {crearDocente} from '@/lib/admin';
-import {activarReferidor, asignarReferido, ErrorReferido, guardarCobro, marcarPagadas, marcarPanelVisto} from '@/lib/referidos';
+import {activarReferidor, asignarReferido, ErrorReferido, guardarCobro, marcarPagadas, marcarPanelVisto, referidorDeUsuario} from '@/lib/referidos';
 import {aplicarReferidoGuardado, enlaceInvitacion, whatsAppInvitacion} from '@/lib/referido-web';
 import {aceptarInvitacion, anularInvitacion, crearInvitacion, guardarDatosVendedor, unirInvitacion, vendedorDeUsuario} from '@/lib/vendedoras';
 import {quitarVideo} from '@/lib/videos';
@@ -309,8 +309,8 @@ export async function accionCodigoReferido(_: Estado, form: FormData): Promise<E
   const codigo = String(form.get('codigo') ?? '').trim();
   if (!codigo) return {error: 'Escribe el código'};
   const r = await asignarReferido(await getDb(), u.id, codigo);
-  if (r === 'invalido') return {error: 'Ese código no existe. Revísalo con quien te inscribió.'};
-  if (r === 'ya-tiene') return {error: 'Ya tienes anotado a otro vendedor.'};
+  if (r === 'invalido') return {error: 'Ese código no existe. Revísalo con quien te lo dio.'};
+  if (r === 'ya-tiene') return {error: 'Ya tienes anotado el código de otra persona.'};
   if (r === 'ya-pago') return {error: 'Ya tienes el acceso completo.'};
   revalidatePath('/acceso');
   return {ok: 'Listo, ya tienes el precio con código.'};
@@ -364,11 +364,11 @@ export async function accionUnirInvitacion(token: string, _: Estado): Promise<Es
   redirect('/ventas');
 }
 
-/** El vendedor guarda su WhatsApp y dónde se le paga. */
+/** Quien recomienda (vendedor o docente) guarda su WhatsApp y dónde se le paga. */
 export async function accionDatosVendedor(_: Estado, form: FormData): Promise<Estado> {
   const u = await requerirUsuario();
   const db = await getDb();
-  const v = await vendedorDeUsuario(db, u.id);
+  const v = await referidorDeUsuario(db, u.id);
   if (!v) return {error: 'Tu panel de ventas no está listo. Escríbenos por WhatsApp.'};
   await guardarDatosVendedor(db, v.id, {contacto: String(form.get('contacto') ?? ''), cobro: String(form.get('cobro') ?? '')});
   revalidatePath('/ventas');
@@ -442,6 +442,6 @@ export async function accionReiniciarDemo() {
 export async function accionPanelVisto() {
   const u = await requerirUsuario();
   const db = await getDb();
-  const v = await vendedorDeUsuario(db, u.id);
+  const v = await referidorDeUsuario(db, u.id);
   if (v) await marcarPanelVisto(db, v.id);
 }

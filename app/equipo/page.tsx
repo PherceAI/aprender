@@ -5,7 +5,7 @@ import {sesionActual} from '@/lib/auth/cookies';
 import {getDb} from '@/lib/db';
 import {LECCIONES_GRATIS_TEXTO} from '@/lib/acceso';
 import {ACCESO_HASTA, precioConCodigoTexto, precioTexto} from '@/lib/pagos';
-import {COMISION_VENDEDORA, dolares} from '@/lib/referidos';
+import {COMISION_DOCENTE, COMISION_VENDEDORA, dolares} from '@/lib/referidos';
 import {vendedorDeUsuario} from '@/lib/vendedoras';
 import {usuarioPorId} from '@/lib/usuarios';
 import {TemaToggle} from '@/components/tema-toggle';
@@ -19,6 +19,7 @@ export const metadata: Metadata = {
 };
 
 // «Trabaja con nosotros» (decisión del 30 nov): explica cómo se entra al equipo de ventas y lleva a pedirlo por WhatsApp.
+// Desde el 7 dic también responde qué gana el docente que ya pagó con su propio código (lib/referidos.ts).
 // El administrador manda la invitación desde Panel → Vendedores. Mismo estilo que la portada; cifras calculadas, nunca a mano.
 
 const comision = dolares(COMISION_VENDEDORA);
@@ -54,6 +55,10 @@ const FAQ: {p: string; r: string}[] = [
   {p: '¿Qué gana el docente por entrar con mi enlace?', r: `Paga ${precioConCodigoTexto()} en vez de los ${precioTexto()} de la página. Por eso le conviene entrar con tu enlace o escribir tu código antes de pagar.`},
   {p: '¿Y si el docente ya tenía cuenta?', r: 'Escribe tu código en la pantalla de pago antes de pagar, y la venta queda a tu nombre.'},
   {p: 'Ya estudio en Pragma, ¿necesito otra cuenta?', r: 'No. Aceptas la invitación con tu misma cuenta: sigues estudiando y en tu menú aparece «Mis ventas».'},
+  {
+    p: 'Ya pagué Pragma, ¿puedo ganar sin entrar al equipo?',
+    r: `Sí. Al pagar recibes tu código en «Recomienda y gana». Si llegaste por tu cuenta, ganas ${comision} por cada colega que pague con él; si llegaste con alguien de Pragma, ganas ${dolares(COMISION_DOCENTE)} y la otra mitad es para quien te trajo. En el equipo ganas siempre ${comision} y tienes la demo y la presentación para tus visitas.`,
+  },
 ];
 
 export default async function Equipo() {

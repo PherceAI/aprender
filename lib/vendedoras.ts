@@ -2,13 +2,14 @@ import {randomBytes} from 'node:crypto';
 import {and, desc, eq, gt, isNull} from 'drizzle-orm';
 import type {Db} from './db';
 import {invitacionesVendedora, referidores} from './db/schema';
-import {crearVendedor, ErrorReferido, type Referidor} from './referidos';
+import {crearVendedor, ErrorReferido, referidorDeUsuario, type Referidor} from './referidos';
 import {crearUsuario, usuarioPorCorreo, usuarioPorId, type UsuarioPublico} from './usuarios';
 
 // Cómo se entra al equipo de ventas (decisión del 30 nov): la persona pide entrar por WhatsApp desde /equipo,
 // el administrador le manda una invitación y ella la acepta de una de dos formas:
 // - Sin cuenta en Pragma: crea su cuenta de ventas (rol vendedora) con Google o con correo, y solo ve su panel.
 // - Si ya estudia en Pragma: la acepta con su misma cuenta de docente; sigue estudiando y se le suma «Mis ventas».
+//   Si ya tenía su código de docente (lib/referidos.ts), el mismo código pasa a ser de vendedor y gana los $10.
 // (El rol se llama «vendedora» en la base por historia; en pantalla se dice «vendedor» o «equipo de ventas».)
 
 export const DIAS_INVITACION = 7;
@@ -81,14 +82,19 @@ export async function aceptarInvitacion(
   return u;
 }
 
-/** Un docente con sesión (o que entró con Google) acepta la invitación con su misma cuenta. Si ya vendía, no gasta la invitación. */
+/**
+ * Un docente con sesión (o que entró con Google) acepta la invitación con su misma cuenta. Si ya vendía, no gasta la invitación.
+ * Si ya tenía su código de docente, ese mismo código pasa a ser de vendedor.
+ */
 export async function unirInvitacion(db: Db, token: string, usuarioId: string, ahora: Date = new Date()): Promise<UsuarioPublico> {
   const u = await usuarioPorId(db, usuarioId);
   if (!u || u.rol !== 'docente') throw new ErrorReferido('Esta invitación es para una cuenta de docente.');
-  if (await vendedorDeUsuario(db, u.id)) return u;
+  const ya = await referidorDeUsuario(db, u.id);
+  if (ya?.tipo === 'vendedor') return u;
   await tomar(db, token, ahora);
   try {
-    await crearVendedor(db, {nombre: u.nombre, usuarioId: u.id});
+    if (ya) await db.update(referidores).set({tipo: 'vendedor'}).where(eq(referidores.id, ya.id));
+    else await crearVendedor(db, {nombre: u.nombre, usuarioId: u.id});
   } catch (e) {
     await soltar(db, token);
     throw e;
@@ -97,10 +103,10 @@ export async function unirInvitacion(db: Db, token: string, usuarioId: string, a
   return u;
 }
 
-/** El vendedor de esta cuenta (de ventas o de docente), o null si no está en el equipo. */
+/** El vendedor de esta cuenta (de ventas o de docente), o null si no está en el equipo (el código de docente no cuenta). */
 export async function vendedorDeUsuario(db: Db, usuarioId: string): Promise<Referidor | null> {
-  const [r] = await db.select().from(referidores).where(eq(referidores.usuarioId, usuarioId));
-  return r ?? null;
+  const r = await referidorDeUsuario(db, usuarioId);
+  return r?.tipo === 'vendedor' ? r : null;
 }
 
 /** Sus datos: WhatsApp y dónde se le paga. */

@@ -1,6 +1,6 @@
 # Product
 
-> Usuarios desde el 30 nov: docentes (estudian; si están en el equipo de ventas, también ven «Mis ventas»), administración (panel) y **vendedores** con cuenta solo de ventas (ven su panel en /ventas).
+> Usuarios desde el 30 nov: docentes (estudian; si están en el equipo de ventas, también ven «Mis ventas»; desde el 7 dic, si ya pagaron, «Recomienda y gana» con su código), administración (panel: Docentes, Pagos y Vendedores) y **vendedores** con cuenta solo de ventas (ven su panel en /ventas).
 
 <!-- impeccable:product-schema 1 -->
 
@@ -35,7 +35,7 @@ No es un curso de videos ni un banco de preguntas: es un método. Diagnóstico c
 - Debe funcionar en teléfono y computadora, e instalarse como app (PWA).
 - No usar el nombre ni el logo del Ineval como marca; aviso visible «No somos el Ineval».
 - Nombre: «Pragma» (decidido por el dueño el 15 nov, con su logo en public/marca/).
-- Decidido: nombre Pragma, dominio pragma.automationpherce.cloud, precio ($50 en la página, $45 con el código de un vendedor) y pagos (Deuna, transferencia o Payphone). El detalle vive en CLAUDE.md.
+- Decidido: nombre Pragma, dominio pragma.automationpherce.cloud, precio ($50 en la página, $45 con el código de un vendedor o de un docente) y pagos (Deuna, transferencia o Payphone). El detalle vive en CLAUDE.md.
 
 ## Brand Commitments
 

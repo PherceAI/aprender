@@ -11,7 +11,7 @@ import {contarPendientes} from '@/lib/repaso';
 import {contarTarjetasPendientes} from '@/lib/tarjetas';
 import {enlaceFicha} from '@/lib/ficha';
 import {especialidadInfo} from '@/lib/evaluacion';
-import {vendedorDeUsuario} from '@/lib/vendedoras';
+import {referidorDeUsuario} from '@/lib/referidos';
 import {Marca} from '@/components/ui';
 import {NavInferior, type ItemNav} from '@/components/nav';
 import {BarraLateral, type ItemBarra} from '@/components/barra-lateral';
@@ -19,7 +19,8 @@ import {BotonWhatsApp} from '@/components/whatsapp';
 import {FranjaDemo} from '@/components/franja-demo';
 
 // El cascarón de la plataforma: barra lateral plegable en computadora y barra inferior en el teléfono.
-// El docente estudia (y, si es del equipo de ventas, tiene «Mis ventas»); el administrador ve su panel;
+// El docente estudia (y tiene «Mis ventas» si es del equipo, o «Recomienda y gana» si ya pagó y tiene su código);
+// el administrador ve su panel, los pagos y el equipo;
 // la cuenta solo de ventas ve únicamente su panel de ventas.
 
 const DOCENTE: ItemBarra[] = [
@@ -30,7 +31,12 @@ const DOCENTE: ItemBarra[] = [
   {href: '/evaluacion', texto: 'Tu evaluación', icono: 'evaluacion', grupo: 'Seguimiento'},
 ];
 const VENTAS: ItemBarra = {href: '/ventas', texto: 'Mis ventas', icono: 'ventas', grupo: 'Seguimiento'};
-const ADMIN: ItemBarra[] = [{href: '/admin', texto: 'Panel', icono: 'admin', grupo: 'Aprender'}];
+const RECOMIENDA: ItemBarra = {href: '/ventas', texto: 'Recomienda y gana', icono: 'ventas', grupo: 'Seguimiento'};
+const ADMIN: ItemBarra[] = [
+  {href: '/admin', texto: 'Docentes', icono: 'admin', grupo: 'Seguimiento'},
+  {href: '/admin/pagos', texto: 'Pagos', icono: 'pagos', grupo: 'Seguimiento'},
+  {href: '/admin/vendedores', texto: 'Vendedores', icono: 'equipo', grupo: 'Seguimiento'},
+];
 const CORTOS: Record<string, string> = {'/curso': 'Ruta', '/simulacro': 'Simulacro', '/perfil': 'Progreso'};
 
 function iniciales(nombre: string) {
@@ -48,9 +54,9 @@ export default async function LayoutApp({children}: {children: React.ReactNode})
   const esDocente = u.rol === 'docente';
   const db = await getDb();
   const [plan, pendientes, tarjetasHoy, vendedor, precio] = esDocente
-    ? await Promise.all([planDe(db, u.id), contarPendientes(db, u.id, new Date()), contarTarjetasPendientes(db, u.id, new Date()), vendedorDeUsuario(db, u.id), precioDe(db, u.id)])
+    ? await Promise.all([planDe(db, u.id), contarPendientes(db, u.id, new Date()), contarTarjetasPendientes(db, u.id, new Date()), referidorDeUsuario(db, u.id), precioDe(db, u.id)])
     : (['completo', 0, 0, null, 0] as const);
-  const items = esDocente ? (vendedor ? [...DOCENTE, VENTAS] : DOCENTE) : u.rol === 'vendedora' ? [{...VENTAS, grupo: 'Aprender' as const}] : ADMIN;
+  const items = esDocente ? (vendedor ? [...DOCENTE, vendedor.tipo === 'vendedor' ? VENTAS : RECOMIENDA] : DOCENTE) : u.rol === 'vendedora' ? [{...VENTAS, grupo: 'Aprender' as const}] : ADMIN;
   // Preguntas y tarjetas que vuelven hoy (las tarjetas solo cuentan con el acceso completo).
   const insignias = {'/repaso': pendientes + (plan === 'completo' ? tarjetasHoy : 0)};
   const mini = (await cookies()).get('barra')?.value === 'mini';
@@ -105,7 +111,7 @@ export default async function LayoutApp({children}: {children: React.ReactNode})
                 gratis: plan === 'gratis',
                 precio: textoPrecio(precio),
                 fichaUrl: enlaceFicha(1, u.especialidadId),
-                ventas: Boolean(vendedor),
+                ventas: vendedor ? (vendedor.tipo === 'vendedor' ? VENTAS.texto : RECOMIENDA.texto) : null,
                 salir: accionSalir,
               }
             : undefined

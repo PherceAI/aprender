@@ -5,11 +5,11 @@ import {and, desc, eq} from 'drizzle-orm';
 import type {Db} from './db';
 import {ajustes, pagos, referidores, referidos, usuarios, type METODOS_PAGO} from './db/schema';
 import {cambiarPlan, planDe} from './acceso';
-import {registrarComision} from './referidos';
+import {codigoDeDocente, registrarComision, repartoDe} from './referidos';
 
 // Pago único, sin IVA aparte, igual por cualquier medio, con acceso completo hasta el examen de 2027 (decisión del 30 nov):
-// $50 en la página y $45 para quien llegó con el enlace o el código de un vendedor. Así entrar con el vendedor
-// tiene un beneficio real y la venta queda a su nombre.
+// $50 en la página y $45 para quien llegó con el enlace o el código de un vendedor o de un docente (7 dic). Así entrar
+// con un código tiene un beneficio real y la venta queda a nombre de quien lo trajo.
 // Deuna y transferencia: el docente avisa con su comprobante y el administrador aprueba desde el panel.
 // Tarjeta: Payphone (lib/payphone.ts), que abre todo al instante.
 
@@ -122,7 +122,14 @@ export async function avisarPago(db: Db, usuarioId: string, d: {metodo: string; 
   }
 }
 
-export type PagoConDocente = Pago & {nombre: string; correo: string; recomendo: string | null};
+export type PagoConDocente = Pago & {
+  nombre: string;
+  correo: string;
+  /** Quién lo trajo (el código con que se registró). */
+  recomendo: string | null;
+  /** En los pendientes: a quién se le anota cuánto al aprobar (lib/referidos.ts, repartoDe). */
+  reparto: {nombre: string; monto: number}[];
+};
 
 /** Para el panel: los pendientes primero, luego los más recientes. */
 export async function pagosParaRevisar(db: Db): Promise<PagoConDocente[]> {
@@ -134,11 +141,19 @@ export async function pagosParaRevisar(db: Db): Promise<PagoConDocente[]> {
     .leftJoin(referidores, eq(referidores.id, referidos.referidorId))
     .orderBy(desc(pagos.id))
     .limit(200);
-  const lista = filas.map((f) => ({...f.p, nombre: f.nombre, correo: f.correo, recomendo: f.recomendo}));
+  const lista = await Promise.all(
+    filas.map(async (f) => ({
+      ...f.p,
+      nombre: f.nombre,
+      correo: f.correo,
+      recomendo: f.recomendo,
+      reparto: f.p.estado === 'pendiente' && f.recomendo ? (await repartoDe(db, f.p.usuarioId)).map((x) => ({nombre: x.referidor.nombre, monto: x.monto})) : [],
+    }))
+  );
   return [...lista.filter((p) => p.estado === 'pendiente'), ...lista.filter((p) => p.estado !== 'pendiente')];
 }
 
-/** Aprueba el pago y abre todo para el docente. Si llegó con un vendedor, se le anota su comisión. */
+/** Aprueba el pago y abre todo para el docente. Si llegó con un código, se anotan las comisiones; él recibe el suyo para recomendar. */
 export async function aprobarPago(db: Db, id: number, ahora: Date = new Date()) {
   const [p] = await db
     .update(pagos)
@@ -148,6 +163,7 @@ export async function aprobarPago(db: Db, id: number, ahora: Date = new Date()) 
   if (!p) throw new ErrorPago('Ese pago ya fue revisado');
   await cambiarPlan(db, p.usuarioId, 'completo');
   await registrarComision(db, p.id, ahora);
+  await codigoDeDocente(db, p.usuarioId);
 }
 
 export async function rechazarPago(db: Db, id: number, nota: string, ahora: Date = new Date()) {

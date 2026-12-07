@@ -5,9 +5,9 @@ import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 import {BotonInstalar} from './instalar';
 import {TemaToggle} from './tema-toggle';
-import {ArrowLeftRight, BadgeDollarSign, CreditCard, FileText, LogOut, Menu, X, ChartLine, ChartNoAxesColumnIncreasing, ClipboardList, House, Repeat, Route, Timer, type LucideIcon} from 'lucide-react';
+import {ArrowLeftRight, BadgeDollarSign, Handshake, Wallet, CreditCard, FileText, LogOut, Menu, X, ChartLine, ChartNoAxesColumnIncreasing, ClipboardList, House, Repeat, Route, Timer, type LucideIcon} from 'lucide-react';
 
-export type ItemNav = {href: string; texto: string; corto?: string; icono: 'inicio' | 'ruta' | 'repaso' | 'simulacro' | 'progreso' | 'evaluacion' | 'ventas' | 'admin'};
+export type ItemNav = {href: string; texto: string; corto?: string; icono: 'inicio' | 'ruta' | 'repaso' | 'simulacro' | 'progreso' | 'evaluacion' | 'ventas' | 'admin' | 'pagos' | 'equipo'};
 
 const ICONOS: Record<ItemNav['icono'], LucideIcon> = {
   inicio: House,
@@ -18,10 +18,13 @@ const ICONOS: Record<ItemNav['icono'], LucideIcon> = {
   evaluacion: ClipboardList,
   ventas: BadgeDollarSign,
   admin: ChartLine,
+  pagos: Wallet,
+  equipo: Handshake,
 };
 
 function activo(path: string, href: string) {
   if (href === '/inicio') return path.startsWith('/inicio') || path.startsWith('/curso') || path.startsWith('/leccion');
+  if (href === '/admin') return path === href;
   return path === href || path.startsWith(`${href}/`);
 }
 
@@ -55,7 +58,7 @@ export function NavLateral({items, insignias = {}}: {items: ItemNav[]; insignias
 }
 
 /** Lo que en la computadora está en la barra lateral y en el teléfono va en «Más». */
-export type MenuMas = {nombre: string; curso: string | null; gratis: boolean; precio: string; fichaUrl: string | null; ventas: boolean; salir: () => void};
+export type MenuMas = {nombre: string; curso: string | null; gratis: boolean; precio: string; fichaUrl: string | null; ventas: string | null; salir: () => void};
 
 export function NavInferior({items, insignias = {}, mas}: {items: ItemNav[]; insignias?: Record<string, number>; mas?: MenuMas}) {
   const path = usePathname();
@@ -126,7 +129,7 @@ function HojaMas({mas}: {mas: MenuMas}) {
         </Link>
         {mas.ventas && (
           <Link href="/ventas" className={fila}>
-            <BadgeDollarSign size={20} className="text-ink-2" /> Mis ventas
+            <BadgeDollarSign size={20} className="text-ink-2" /> {mas.ventas}
           </Link>
         )}
         {mas.fichaUrl && (

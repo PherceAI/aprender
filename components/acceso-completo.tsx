@@ -5,7 +5,7 @@ import {ACCESO_HASTA} from '@/lib/pagos';
 import {btn} from './ui';
 
 /** Lo que ve un docente con cuenta gratis cuando llega a algo del acceso completo. */
-/** precio: el de este docente ya escrito («$45» si llegó con un vendedor, «$50» si no). */
+/** precio: el de este docente ya escrito («$45» si llegó con un código, «$50» si no). */
 export function AccesoCompleto({volver, texto, precio}: {volver: {href: string; texto: string}; texto: string; precio: string}) {
   return (
     <div className="rise mx-auto max-w-[560px] py-6">
