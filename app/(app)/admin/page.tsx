@@ -243,7 +243,7 @@ function Fila({d, hoy, ahora}: {d: FilaDocente; hoy: string; ahora: Date}) {
           <p className="truncate text-[13px] text-ink-3">{d.correo}</p>
           <p className="text-[13px] text-ink-2">
             {d.especialidad ?? 'Sin curso elegido'} ·{' '}
-            {d.trajo ? `vino con ${d.trajo.nombre} (${d.trajo.tipo === 'vendedor' ? 'vendedor' : 'docente'})` : 'llegó por su cuenta'}
+            {d.trajo ? (d.trajo.tipo === 'pragma' ? `vino por ${d.trajo.nombre}` : `vino con ${d.trajo.nombre} (${d.trajo.tipo === 'vendedor' ? 'vendedor' : 'docente'})`) : 'llegó por su cuenta'}
           </p>
         </div>
         <div className="num shrink-0 text-right text-[12.5px] leading-snug text-ink-3">

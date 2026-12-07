@@ -120,6 +120,13 @@
       "when": 1796643358041,
       "tag": "0016_dos_niveles",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796652268212,
+      "tag": "0017_masterclass",
+      "breakpoints": true
     }
   ]
 }

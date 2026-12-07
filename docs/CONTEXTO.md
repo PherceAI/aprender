@@ -18,7 +18,7 @@ Lee esto antes de trabajar. Después lee `CLAUDE.md`, `VISION.md`, `PRODUCT.md`,
 - **Coolify:** panel.automationpherce.cloud, proyecto «Ruta Docente», app `awqesizwrfjoonek78fkjgwo`.
   - Para desplegar: push a `main` y luego `source ~/.coolify-api.sh; api POST /deploy -d '{"uuid":"awqesizwrfjoonek78fkjgwo"}'`.
 - **Secretos:** la clave de Gemini y las contraseñas viven solo en las variables de Coolify y en `data-local/` (ignorado por git). Nunca van al chat ni al repo.
-- **Local:** `npm run dev` en el puerto 3200. Pruebas: `npm test`; hoy pasan 152. Prueba de carga: `npm run carga` (ver `docs/prueba-de-carga.md`).
+- **Local:** `npm run dev` en el puerto 3200. Pruebas: `npm test`; hoy pasan 155. Prueba de carga: `npm run carga` (ver `docs/prueba-de-carga.md`).
 - **Stack:** Next.js 15, Drizzle, Postgres (PGlite en local), Tailwind v4. El tutor con Gemini (`gemini-3.8-flash`) está apagado desde el 30 nov (`TUTOR_ACTIVO` en lib/tutor-activo.ts).
 
 ## Cómo funciona la plataforma
@@ -41,8 +41,9 @@ Lee esto antes de trabajar. Después lee `CLAUDE.md`, `VISION.md`, `PRODUCT.md`,
 8. **App instalable (PWA):** service worker (`public/sw.js`, no guarda íconos ni manifiesto), página sin conexión y el botón «Instalar la app». Íconos de `scripts/iconos.py` con versión en el nombre.
 
 10. **Quién gana por recomendar (7 dic):** ver CLAUDE.md. $10 por cada docente que paga con un código: el vendedor se lleva los $10; el docente que ya pagó tiene su código («Recomienda y gana», en /ventas en versión simple: saldo, código, lo último, sus colegas y sus datos de cobro) y gana $10 si llegó solo o $5 (y $5 para quien lo trajo) si llegó con alguien; el tercer nivel no tiene código. Tabla `referidores` con `tipo` (vendedor o docente); `comisiones` admite una fila por persona y docente (migración 0016). «Trabaja con nosotros» (/equipo) lleva a pedir entrar por WhatsApp; Vendedores (menú del admin) manda la invitación, que va primero en la página; el panel del vendedor está en /ventas (cuenta de ventas o la misma del docente), con su saldo, su enlace arriba, sus docentes con fechas (y los que pagaron con el código de sus docentes), la demo (lib/demo.ts) y la presentación de 8 láminas en PDF (/presentacion).
-11. **Panel del administrador (7 dic):** menú Docentes, Pagos y Vendedores. Docentes: lo de hoy, «Dónde está cada uno» (etapas que filtran), filtros, buscador y cada docente con quién lo trajo, su última actividad, su recorrido y dónde se quedó (`panelDocentes` en lib/admin.ts). Pagos: cada pendiente dice a quién se le anota cuánto al aprobar ($10, o $5 y $5; `repartoDe` en lib/referidos.ts).
-12. **Prueba de carga (30 nov):** 300 docentes simultáneos sin errores (`npm run carga`, `docs/prueba-de-carga.md`).
+11. **Panel del administrador (7 dic):** menú Docentes, Pagos, Vendedores y Masterclass. Docentes: lo de hoy, «Dónde está cada uno» (etapas que filtran), filtros, buscador y cada docente con quién lo trajo, su última actividad, su recorrido y dónde se quedó (`panelDocentes` en lib/admin.ts). Pagos: cada pendiente dice a quién se le anota cuánto al aprobar ($10, o $5 y $5; `repartoDe` en lib/referidos.ts).
+12. **Masterclass (7 dic):** ver CLAUDE.md. Página `/masterclass` (antes, en vivo y después según la hora), inscritos en la tabla `inscritos_masterclass`, fecha y enlaces en `ajustes` (Panel → Masterclass) y el código MASTERCLASS ($45, sin comisión, tipo `pragma`). **Falta:** que el cuñado dé la fecha y que el dueño cree la reunión de Meet y el grupo de WhatsApp y los pegue en el panel.
+13. **Prueba de carga (30 nov):** 300 docentes simultáneos sin errores (`npm run carga`, `docs/prueba-de-carga.md`).
 
 9. **Modo revisión (temporal, antes del lanzamiento):**
    - Se enciende con la variable `REVISION_CLAVE` (8+ caracteres) y el enlace `/revision?clave=...`, que está en Panel → «Comentarios de revisión».

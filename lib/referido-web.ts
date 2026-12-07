@@ -3,6 +3,7 @@ import QRCode from 'qrcode';
 import type {Db} from './db';
 import {URL_PUBLICA} from './revision';
 import {asignarReferido, COOKIE_REF, referidorPorCodigo, type Referidor} from './referidos';
+import {COOKIE_MASTERCLASS, unirInscrito} from './masterclass';
 
 // La parte web de los vendedores: la cookie que deja el enlace /r/CODIGO, el enlace para compartir y su QR.
 
@@ -32,15 +33,20 @@ export async function referidorDeCookie(db: Db): Promise<Referidor | null> {
   return r?.activo ? r : null;
 }
 
-/** Tras registrarse o entrar: si llegó por un enlace, se anota qué vendedor lo trajo y se borra la cookie. */
+/**
+ * Tras registrarse o entrar: si llegó por un enlace, se anota quién lo trajo; si se inscribió a la masterclass
+ * en este navegador, su inscripción se une a la cuenta. Luego se borran las cookies.
+ */
 export async function aplicarReferidoGuardado(db: Db, usuarioId: string) {
   const jar = await cookies();
   const codigo = jar.get(COOKIE_REF)?.value;
-  if (!codigo) return;
+  const inscrito = Number(jar.get(COOKIE_MASTERCLASS)?.value);
   try {
-    await asignarReferido(db, usuarioId, codigo);
+    if (codigo) await asignarReferido(db, usuarioId, codigo);
+    if (inscrito > 0) await unirInscrito(db, inscrito, usuarioId);
   } catch (e) {
     console.error('[referidos]', e);
   }
-  jar.delete(COOKIE_REF);
+  if (codigo) jar.delete(COOKIE_REF);
+  if (jar.has(COOKIE_MASTERCLASS)) jar.delete(COOKIE_MASTERCLASS);
 }

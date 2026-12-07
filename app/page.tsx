@@ -24,6 +24,7 @@ import {
   MessageSquareText,
   PlayCircle,
   Plus,
+  Presentation,
   Repeat,
   School,
   Shapes,
@@ -32,6 +33,8 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import {sesionActual} from '@/lib/auth/cookies';
+import {getDb} from '@/lib/db';
+import {diaCorto, diaLargo, horaEc, masterclass, momento} from '@/lib/masterclass';
 import {LECCIONES_GRATIS_TEXTO} from '@/lib/acceso';
 import {configPayphone} from '@/lib/payphone';
 import {precioTexto} from '@/lib/pagos';
@@ -239,18 +242,38 @@ export default async function Portada() {
   if (await sesionActual()) redirect('/inicio');
   const conTarjeta = configPayphone() !== null;
   const whatsapp = enlaceWhatsApp();
+  // La masterclass que viene o que está en vivo reemplaza el aviso de la barra superior (lib/masterclass.ts).
+  const mc = await masterclass(await getDb());
+  const cuandoMc = momento(mc);
 
   return (
     <div className="min-h-dvh overflow-x-clip bg-surface">
       {/* 1. Barra superior */}
       <div className={`${MARINO} text-[13.5px] text-[#cfd5e3]`}>
         <div className="mx-auto flex h-[42px] max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6">
-          <span className="flex min-w-0 items-center gap-2">
-            <CalendarCheck size={15} className="shrink-0 text-[#ff8a5c]" />
-            <span className="truncate">
-              <span className="hidden md:inline">Evaluación del Desempeño Docente 2027 · </span>Dimensión 1
+          {mc.fecha && (cuandoMc === 'antes' || cuandoMc === 'en-vivo') ? (
+            <Link href="/masterclass" className="flex min-w-0 items-center gap-2 font-semibold text-white hover:underline">
+              <Presentation size={15} className="shrink-0 text-[#ff8a5c]" />
+              <span className="truncate">
+                {cuandoMc === 'en-vivo' ? (
+                  'Masterclass gratis en vivo ahora · Entra aquí'
+                ) : (
+                  <>
+                    Masterclass gratis · <span className="md:hidden">{diaCorto(mc.fecha)}</span>
+                    <span className="hidden md:inline">{diaLargo(mc.fecha)}</span>, {horaEc(mc.fecha)}
+                    <span className="hidden md:inline"> · Reserva tu lugar</span>
+                  </>
+                )}
+              </span>
+            </Link>
+          ) : (
+            <span className="flex min-w-0 items-center gap-2">
+              <CalendarCheck size={15} className="shrink-0 text-[#ff8a5c]" />
+              <span className="truncate">
+                <span className="hidden md:inline">Evaluación del Desempeño Docente 2027 · </span>Dimensión 1
+              </span>
             </span>
-          </span>
+          )}
           <div className="flex shrink-0 items-center gap-5">
             <Link href="/equipo" className="hidden items-center gap-2 hover:text-white md:flex">
               <Handshake size={15} className="text-[#ff8a5c]" /> Trabaja con nosotros

@@ -36,6 +36,7 @@ const ADMIN: ItemBarra[] = [
   {href: '/admin', texto: 'Docentes', icono: 'admin', grupo: 'Seguimiento'},
   {href: '/admin/pagos', texto: 'Pagos', icono: 'pagos', grupo: 'Seguimiento'},
   {href: '/admin/vendedores', texto: 'Vendedores', icono: 'equipo', grupo: 'Seguimiento'},
+  {href: '/admin/masterclass', texto: 'Masterclass', icono: 'masterclass', grupo: 'Seguimiento'},
 ];
 const CORTOS: Record<string, string> = {'/curso': 'Ruta', '/simulacro': 'Simulacro', '/perfil': 'Progreso'};
 

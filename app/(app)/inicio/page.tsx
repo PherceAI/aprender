@@ -17,6 +17,8 @@ import {Anillo} from '@/components/ui';
 import {BotonIniciar} from '@/components/boton-iniciar';
 import {RutaModulos} from '@/components/ruta-modulos';
 import {AvisoEquipo, AvisoRecomendar} from '@/components/aviso-equipo';
+import {AvisoMasterclass} from '@/components/aviso-masterclass';
+import {masterclass, momento} from '@/lib/masterclass';
 import {nivelDocente, referidorDeUsuario} from '@/lib/referidos';
 
 export const metadata: Metadata = {title: 'Inicio'};
@@ -29,7 +31,7 @@ const marca = {WebkitMask: 'url(/marca/pragma-simbolo.png) center / contain no-r
 export default async function Inicio() {
   const u = await requerirDocente();
   const db = await getDb();
-  const [hoy, ruta, perfil, mapa, plan, semana, meta, codigo, [diag]] = await Promise.all([
+  const [hoy, ruta, perfil, mapa, plan, semana, meta, codigo, [diag], mc] = await Promise.all([
     hoyDe(db, u.id),
     rutaDe(db, u.id),
     perfilDe(db, u.id),
@@ -44,6 +46,7 @@ export default async function Inicio() {
       .where(and(eq(intentos.usuarioId, u.id), eq(intentos.tipo, 'diagnostico'), eq(intentos.referencia, u.especialidadId ?? ''), isNotNull(intentos.terminado)))
       .orderBy(desc(intentos.terminado))
       .limit(1),
+    masterclass(db),
   ]);
   if (hoy.siguiente.tipo === 'diagnostico') redirect('/diagnostico');
   // Ya pagó y no es del equipo: su código para recomendar o, si es del tercer nivel, la invitación al equipo.
@@ -241,6 +244,7 @@ export default async function Inicio() {
         </div>
       </div>
       {recomendar ? <AvisoRecomendar gana={recomendar.gana} /> : recomendar === null && <AvisoEquipo />}
+      {u.demoDe === null && <AvisoMasterclass m={mc} cuando={momento(mc)} />}
     </div>
   );
 }

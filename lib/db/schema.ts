@@ -409,8 +409,11 @@ export const ajustes = pgTable('ajustes', {
 // ───────────── Vendedores: el equipo que lleva Pragma a los docentes ─────────────
 
 export const ESTADOS_COMISION = ['por-pagar', 'pagada'] as const;
-/** vendedor: del equipo de ventas (entró por invitación). docente: el código que recibe el docente al pagar (lib/referidos.ts). */
-export const TIPOS_REFERIDOR = ['vendedor', 'docente'] as const;
+/**
+ * vendedor: del equipo de ventas (entró por invitación). docente: el código que recibe el docente al pagar (lib/referidos.ts).
+ * pragma: un código de la propia Pragma, sin persona detrás ni comisión (MASTERCLASS, lib/masterclass.ts).
+ */
+export const TIPOS_REFERIDOR = ['vendedor', 'docente', 'pragma'] as const;
 
 /**
  * Cada código para recomendar Pragma, con su enlace (/r/CODIGO). Hay dos tipos:
@@ -492,4 +495,22 @@ export const comisiones = pgTable(
     pagada: timestamp({withTimezone: true}),
   },
   (t) => [uniqueIndex('comisiones_usuario_referidor_unico').on(t.usuarioId, t.referidorId), index('comisiones_referidor').on(t.referidorId)]
+);
+
+// ───────────── Masterclass: la presentación gratis en vivo (lib/masterclass.ts) ─────────────
+
+/** Quienes reservaron su lugar en la masterclass. La fecha, el enlace de Meet y el del grupo viven en «ajustes». */
+export const inscritosMasterclass = pgTable(
+  'inscritos_masterclass',
+  {
+    id: serial().primaryKey(),
+    nombre: text().notNull(),
+    /** Solo dígitos, como lo escribió (0991234567 o 593991234567). Uno por número: si se inscribe otra vez, se actualiza. */
+    whatsapp: text().notNull(),
+    especialidad: text().notNull().default(''),
+    /** Su cuenta de Pragma, si ya la tenía al inscribirse o la creó después desde este navegador. */
+    usuarioId: text().references(() => usuarios.id, {onDelete: 'set null'}),
+    creado: timestamp({withTimezone: true}).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex('inscritos_masterclass_whatsapp').on(t.whatsapp)]
 );

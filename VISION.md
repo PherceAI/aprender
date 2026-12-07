@@ -246,6 +246,10 @@ Se diseñan primero para el teléfono. En la computadora se usa más ancho, con 
 - **Comparación** con los cursos de $200.
 - **Precios** (por definir), preguntas frecuentes y el aviso de que no somos el Ineval.
 
+### Masterclass gratis (7 dic)
+
+Una clase en vivo por Google Meet para presentar Pragma: qué evalúa el Ineval en la Dimensión 1 y cómo prepararse con la plataforma. La página `/masterclass` invita, inscribe por WhatsApp y, el día del evento, lleva a Meet; quienes asisten pagan $45 con el código MASTERCLASS. Detalle en CLAUDE.md.
+
 ### Inicio (ya dentro)
 
 ```

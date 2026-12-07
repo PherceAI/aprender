@@ -79,7 +79,7 @@ export default async function Acceso() {
             {recomendo && <s className="num text-[22px] font-medium text-white/75">{precioTexto()}</s>}
           </p>
           <p className="pb-1.5 text-[15px] font-medium text-white">
-            {recomendo ? `Con el código de ${recomendo.nombre}. ` : ''}Pago único. Acceso hasta {ACCESO_HASTA}.
+            {recomendo ? (recomendo.tipo === 'pragma' ? `Con el código ${recomendo.codigo}. ` : `Con el código de ${recomendo.nombre}. `) : ''}Pago único. Acceso hasta {ACCESO_HASTA}.
           </p>
         </div>
         <ul className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-2.5 sm:grid-cols-2">
@@ -189,7 +189,7 @@ export default async function Acceso() {
 
       {recomendo && (
         <p className="flex items-center gap-2 px-1 text-[14.5px] text-ink-2">
-          <UserCheck size={17} className="shrink-0 text-ok" /> {recomendo.tipo === 'vendedor' ? `Te inscribió ${recomendo.nombre}, del equipo Pragma` : `Te recomendó ${recomendo.nombre}`}: por eso pagas {textoPrecio(precio)}.
+          <UserCheck size={17} className="shrink-0 text-ok" /> {recomendo.tipo === 'vendedor' ? `Te inscribió ${recomendo.nombre}, del equipo Pragma` : recomendo.tipo === 'pragma' ? `Viniste por ${recomendo.nombre}` : `Te recomendó ${recomendo.nombre}`}: por eso pagas {textoPrecio(precio)}.
         </p>
       )}
     </div>

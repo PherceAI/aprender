@@ -14,6 +14,7 @@ import {
   FileText,
   BadgeDollarSign,
   Handshake,
+  Presentation,
   Wallet,
   House,
   LogOut,
@@ -28,7 +29,7 @@ import {BotonInstalar} from './instalar';
 
 // Barra lateral de computadora: se pliega a solo íconos y recuerda la elección (cookie, sin parpadeo al cargar).
 
-export type ItemBarra = {href: string; texto: string; icono: 'inicio' | 'ruta' | 'repaso' | 'simulacro' | 'progreso' | 'evaluacion' | 'ventas' | 'admin' | 'pagos' | 'equipo'; grupo: 'Aprender' | 'Seguimiento'};
+export type ItemBarra = {href: string; texto: string; icono: 'inicio' | 'ruta' | 'repaso' | 'simulacro' | 'progreso' | 'evaluacion' | 'ventas' | 'admin' | 'pagos' | 'equipo' | 'masterclass'; grupo: 'Aprender' | 'Seguimiento'};
 
 const ICONOS: Record<ItemBarra['icono'], LucideIcon> = {
   inicio: House,
@@ -41,6 +42,7 @@ const ICONOS: Record<ItemBarra['icono'], LucideIcon> = {
   admin: ChartLine,
   pagos: Wallet,
   equipo: Handshake,
+  masterclass: Presentation,
 };
 
 function activo(path: string, href: string) {

@@ -70,7 +70,7 @@ export type FilaDocente = {
   /** Cuándo se aprobó su pago; null si no pagó o si se le activó a mano. */
   pagoEn: Date | null;
   /** Quién lo trajo (el código con que se registró). */
-  trajo: {nombre: string; tipo: 'vendedor' | 'docente'} | null;
+  trajo: {nombre: string; tipo: 'vendedor' | 'docente' | 'pragma'} | null;
 };
 
 /** El día en Ecuador («2026-12-07»), para saber qué pasó hoy. */

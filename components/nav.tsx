@@ -5,9 +5,9 @@ import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 import {BotonInstalar} from './instalar';
 import {TemaToggle} from './tema-toggle';
-import {ArrowLeftRight, BadgeDollarSign, Handshake, Wallet, CreditCard, FileText, LogOut, Menu, X, ChartLine, ChartNoAxesColumnIncreasing, ClipboardList, House, Repeat, Route, Timer, type LucideIcon} from 'lucide-react';
+import {ArrowLeftRight, BadgeDollarSign, Handshake, Presentation, Wallet, CreditCard, FileText, LogOut, Menu, X, ChartLine, ChartNoAxesColumnIncreasing, ClipboardList, House, Repeat, Route, Timer, type LucideIcon} from 'lucide-react';
 
-export type ItemNav = {href: string; texto: string; corto?: string; icono: 'inicio' | 'ruta' | 'repaso' | 'simulacro' | 'progreso' | 'evaluacion' | 'ventas' | 'admin' | 'pagos' | 'equipo'};
+export type ItemNav = {href: string; texto: string; corto?: string; icono: 'inicio' | 'ruta' | 'repaso' | 'simulacro' | 'progreso' | 'evaluacion' | 'ventas' | 'admin' | 'pagos' | 'equipo' | 'masterclass'};
 
 const ICONOS: Record<ItemNav['icono'], LucideIcon> = {
   inicio: House,
@@ -20,6 +20,7 @@ const ICONOS: Record<ItemNav['icono'], LucideIcon> = {
   admin: ChartLine,
   pagos: Wallet,
   equipo: Handshake,
+  masterclass: Presentation,
 };
 
 function activo(path: string, href: string) {

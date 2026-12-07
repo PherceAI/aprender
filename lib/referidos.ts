@@ -11,6 +11,8 @@ import {comisiones, intentos, pagos, referidores, referidos, usuarios} from './d
 //   · si llegó con alguien que gana los $10 (un vendedor o un docente que llegó solo): $5 para él y $5 para quien lo trajo;
 //   · si llegó con un docente que gana $5 (tercer nivel), no tiene código: para ganar, entra al equipo (/equipo).
 // - Vale el primer código del docente y queda fijo. Con cualquier código paga $45 en vez de $50 (lib/pagos.ts).
+// - Los códigos de Pragma (tipo pragma, como MASTERCLASS: lib/masterclass.ts) dan el precio de $45 sin comisión:
+//   para repartir, quien llegó con uno cuenta como si hubiera llegado solo.
 
 /** Lo que Pragma reparte por cada docente que paga con un código. */
 export const COMISION_VENDEDORA = 1000;
@@ -79,9 +81,10 @@ export async function referidorDeUsuario(db: Db, usuarioId: string): Promise<Ref
 }
 
 /** Quien trajo a este docente (el código con que se registró), o null si llegó solo. */
+/** Quién gana por traerlo; null si llegó solo o con un código de Pragma. */
 async function quienLoTrajo(db: Db, usuarioId: string): Promise<Referidor | null> {
   const [f] = await db.select({r: referidores}).from(referidos).innerJoin(referidores, eq(referidores.id, referidos.referidorId)).where(eq(referidos.usuarioId, usuarioId));
-  return f?.r ?? null;
+  return f && f.r.tipo !== 'pragma' ? f.r : null;
 }
 
 /** Cuánto gana un docente por cada uno que paga con su código y quién se lleva la otra parte; null si es del tercer nivel. */
@@ -135,9 +138,9 @@ export async function asignarReferido(db: Db, usuarioId: string, codigo: string,
 }
 
 /** Quién trajo a este docente (para mostrárselo en la pantalla de pago). */
-export async function referidoDe(db: Db, usuarioId: string): Promise<{nombre: string; tipo: Referidor['tipo']} | null> {
+export async function referidoDe(db: Db, usuarioId: string): Promise<{nombre: string; codigo: string; tipo: Referidor['tipo']} | null> {
   const [f] = await db
-    .select({nombre: referidores.nombre, tipo: referidores.tipo})
+    .select({nombre: referidores.nombre, codigo: referidores.codigo, tipo: referidores.tipo})
     .from(referidos)
     .innerJoin(referidores, eq(referidores.id, referidos.referidorId))
     .where(eq(referidos.usuarioId, usuarioId));
@@ -329,6 +332,7 @@ export async function referidoresParaAdmin(db: Db): Promise<ReferidorConCifras[]
     .select({r: referidores, correo: usuarios.correo, rol: usuarios.rol})
     .from(referidores)
     .leftJoin(usuarios, eq(usuarios.id, referidores.usuarioId))
+    .where(ne(referidores.tipo, 'pragma'))
     .orderBy(desc(referidores.creado));
   const mapa = await cifrasDe(
     db,

@@ -3,7 +3,7 @@
 import {revalidatePath} from 'next/cache';
 import {redirect} from 'next/navigation';
 import {cookies, headers} from 'next/headers';
-import {cerrarSesion, iniciarSesion, requerirAdmin, requerirUsuario} from '@/lib/auth/cookies';
+import {cerrarSesion, iniciarSesion, requerirAdmin, requerirUsuario, sesionActual} from '@/lib/auth/cookies';
 import {bloqueado, limpiarFallos, registrarFallo} from '@/lib/auth/clave';
 import {firmarToken, INICIO_DE, leerToken} from '@/lib/auth/sesion';
 import {getDb} from '@/lib/db';
@@ -20,6 +20,8 @@ import {activarReferidor, asignarReferido, ErrorReferido, guardarCobro, marcarPa
 import {aplicarReferidoGuardado, enlaceInvitacion, whatsAppInvitacion} from '@/lib/referido-web';
 import {aceptarInvitacion, anularInvitacion, crearInvitacion, guardarDatosVendedor, unirInvitacion, vendedorDeUsuario} from '@/lib/vendedoras';
 import {quitarVideo} from '@/lib/videos';
+import {CODIGO_MASTERCLASS, COOKIE_MASTERCLASS, ErrorMasterclass, guardarMasterclass, inscribir} from '@/lib/masterclass';
+import {COOKIE_REF, DIAS_REF} from '@/lib/referidos';
 import {COOKIE_VUELTA, demoDeVendedor, reiniciarDemo} from '@/lib/demo';
 import {referidores} from '@/lib/db/schema';
 import {eq} from 'drizzle-orm';
@@ -444,4 +446,52 @@ export async function accionPanelVisto() {
   const db = await getDb();
   const v = await referidorDeUsuario(db, u.id);
   if (v) await marcarPanelVisto(db, v.id);
+}
+
+// ── Masterclass (lib/masterclass.ts) ──
+
+const INSCRIPCIONES_POR_IP = 60;
+
+/**
+ * Reserva su lugar en la masterclass. Si tiene sesión de docente, se une a su cuenta; si no, el navegador lo recuerda
+ * para unirla cuando cree su cuenta, y queda guardado el código MASTERCLASS (si no llegó ya con otro).
+ */
+export async function accionInscribirMasterclass(_: Estado, form: FormData): Promise<Estado> {
+  const ip = (await headers()).get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
+  const llave = `masterclass|${ip}`;
+  if (bloqueado(llave, Date.now(), INSCRIPCIONES_POR_IP)) return {error: 'Hubo muchas inscripciones desde esta conexión. Espera 15 minutos.'};
+  const db = await getDb();
+  const jar = await cookies();
+  const sesion = await sesionActual();
+  let inscrito;
+  try {
+    inscrito = await inscribir(
+      db,
+      {nombre: String(form.get('nombre') ?? ''), whatsapp: String(form.get('whatsapp') ?? ''), especialidad: String(form.get('especialidad') ?? '')},
+      sesion?.rol === 'docente' ? sesion.uid : null
+    );
+  } catch (e) {
+    if (e instanceof ErrorMasterclass) return {error: e.message};
+    throw e;
+  }
+  registrarFallo(llave);
+  const segura = {httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax' as const, path: '/'};
+  if (!sesion) {
+    jar.set(COOKIE_MASTERCLASS, String(inscrito.id), {...segura, maxAge: 90 * 86400});
+    if (!jar.has(COOKIE_REF)) jar.set(COOKIE_REF, CODIGO_MASTERCLASS, {...segura, maxAge: DIAS_REF * 86400});
+  }
+  return {ok: inscrito.nombre.split(' ')[0]};
+}
+
+export async function accionGuardarMasterclass(_: Estado, form: FormData): Promise<Estado> {
+  await requerirAdmin();
+  const v = (k: string) => String(form.get(k) ?? '');
+  try {
+    await guardarMasterclass(await getDb(), {fecha: v('fecha'), duracion: v('duracion'), meet: v('meet'), grupo: v('grupo'), grabacion: v('grabacion')});
+  } catch (e) {
+    if (e instanceof ErrorMasterclass) return {error: e.message};
+    throw e;
+  }
+  revalidatePath('/', 'layout');
+  return {ok: 'Guardado. La página ya muestra estos datos.'};
 }
