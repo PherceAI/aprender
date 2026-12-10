@@ -29,7 +29,7 @@ const EJEMPLO = {registrados: 10, pagan: 5};
 
 const PASOS: {titulo: string; texto: string}[] = [
   {titulo: 'Escríbenos', texto: 'Cuéntanos quién eres y dónde trabajas. Te mandamos tu invitación.'},
-  {titulo: 'Activa tu panel', texto: 'Con Google o con tu correo. Si ya estudias en Pragma, con tu misma cuenta.'},
+  {titulo: 'Activa tu panel', texto: 'Con tu cuenta de Google. Si ya estudias en Pragma, con tu misma cuenta.'},
   {titulo: 'Comparte tu enlace', texto: 'Por WhatsApp o con tu QR en la escuela. Quien se registra con él queda a tu nombre.'},
   {titulo: 'Cobra cada semana', texto: `${comision} por cada docente que paga, por Deuna o transferencia.`},
 ];

@@ -4,7 +4,6 @@ import {redirect} from 'next/navigation';
 import {sesionActual} from '@/lib/auth/cookies';
 import {LECCIONES_GRATIS_TEXTO} from '@/lib/acceso';
 import {Aviso, Marca} from '@/components/ui';
-import {FormRegistro} from './form';
 import {BotonGoogle} from '@/components/boton-google';
 import {BotonWhatsApp} from '@/components/whatsapp';
 import {UserCheck} from 'lucide-react';
@@ -34,7 +33,6 @@ export default async function Registro() {
           <h1 className="text-[24px] font-semibold tracking-[-0.035em] text-ink">Empieza gratis</h1>
           <p className="mt-1 text-[15px] text-ink-2">Haz tu diagnóstico y prueba {LECCIONES_GRATIS_TEXTO} del tema que quieras, sin pagar.</p>
           <BotonGoogle />
-          <FormRegistro />
           <p className="mt-5 text-center text-[14px] text-ink-2">
             ¿Ya tienes cuenta?{' '}
             <Link href="/ingresar" className="font-semibold text-accent-ink hover:underline">

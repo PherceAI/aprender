@@ -7,7 +7,7 @@ import {registrar, usuarioPorCorreo, usuarioPorId, type UsuarioPublico} from '..
 // «Entrar con Google» directo con Google (OAuth 2.0, flujo de código), sin Supabase:
 //   GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET de un cliente OAuth «Aplicación web» en Google Cloud,
 //   con la URI de redirección <URL_PUBLICA>/api/auth/google/callback.
-// Sin esas variables, el botón no aparece. Para docentes y vendedoras (estas, desde su invitación); el administrador entra solo con su contraseña.
+// Es la única entrada de docentes y vendedoras (estas, desde su invitación); el administrador entra solo con su contraseña en /ingresar/admin.
 
 export const COOKIE_ESTADO = 'rd_google';
 
@@ -62,7 +62,7 @@ export async function ingresarConGoogle(db: Db, perfil: PerfilGoogle): Promise<U
   if (!perfil.verificado) throw new Error('Tu correo de Google no está verificado');
   const existente = await usuarioPorCorreo(db, perfil.correo);
   if (existente) {
-    if (existente.rol === 'admin') throw new Error('Esta cuenta entra con correo y contraseña');
+    if (existente.rol === 'admin') throw new Error('Esta cuenta entra con contraseña en /ingresar/admin');
     await db.update(usuarios).set({ultimoIngreso: new Date()}).where(eq(usuarios.id, existente.id));
     return (await usuarioPorId(db, existente.id))!;
   }

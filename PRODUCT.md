@@ -27,7 +27,7 @@ No es un curso de videos ni un banco de preguntas: es un método. Diagnóstico c
 
 - El temario sale literal de la ficha técnica pública del Ineval 2026 (`fuentes/`). Nada fuera de la ficha.
 - Formatos de pregunta del Ineval: simple, completamiento, selección de elementos, ordenamiento y emparejamiento, siempre con 4 opciones y una correcta. En práctica son interactivos (tocar el dibujo, ordenar, unir); en el simulacro se ven como en el examen real.
-- Registro abierto desde la portada, con correo o con Google. La cuenta gratis es una probadita (2 dic): el diagnóstico con su resultado y su repaso, y 1 lección a elección; el resto, simulacros incluidos, se abre con el pago único.
+- Registro abierto desde la portada, solo con Google (9 dic; el administrador entra con contraseña en /ingresar/admin). La cuenta gratis es una probadita (2 dic): el diagnóstico con su resultado y su repaso, y 1 lección a elección; el resto, simulacros incluidos, se abre con el pago único.
 
 ## Capabilities and Constraints
 

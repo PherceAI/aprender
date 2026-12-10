@@ -24,7 +24,7 @@ test('sin cuenta en Pragma: crea su cuenta de ventas con la invitación y gana p
   assert.ok(await invitacionValida(db, inv.token, AHORA));
   assert.equal((await invitacionesAbiertas(db, AHORA)).length, 1);
 
-  const u = await aceptarInvitacion(db, inv.token, {nombre: 'Pepita Ruiz', correo: 'pepita@correo.ec', clave: 'clave-segura'}, AHORA);
+  const u = await aceptarInvitacion(db, inv.token, {nombre: 'Pepita Ruiz', correo: 'pepita@correo.ec'}, AHORA);
   assert.equal(u.rol, 'vendedora');
   assert.equal(INICIO_DE[u.rol], '/ventas');
   const v = (await vendedorDeUsuario(db, u.id))!;
@@ -32,11 +32,11 @@ test('sin cuenta en Pragma: crea su cuenta de ventas con la invitación y gana p
 
   // La invitación no sirve dos veces y ya no aparece como abierta.
   assert.equal(await invitacionValida(db, inv.token, AHORA), null);
-  await assert.rejects(aceptarInvitacion(db, inv.token, {nombre: 'Otra', correo: 'otra@correo.ec', clave: 'clave-segura'}, AHORA), ErrorReferido);
+  await assert.rejects(aceptarInvitacion(db, inv.token, {nombre: 'Otra', correo: 'otra@correo.ec'}, AHORA), ErrorReferido);
   assert.equal((await invitacionesAbiertas(db, AHORA)).length, 0);
 
-  // Entra con su correo y contraseña.
-  const entra = (await ingresar(db, 'pepita@correo.ec', 'clave-segura'))!;
+  // Vuelve a entrar con Google, con el mismo correo.
+  const entra = await ingresarConGoogle(db, {correo: 'pepita@correo.ec', nombre: 'Pepita', verificado: true});
   assert.equal(leerToken(firmarToken({uid: entra.id, rol: entra.rol}))?.rol, 'vendedora');
 
   // Guarda sus datos y gana cuando su docente paga.
@@ -49,7 +49,7 @@ test('sin cuenta en Pragma: crea su cuenta de ventas con la invitación y gana p
   assert.equal((await resumenReferidor(db, v.id)).cifras.porPagar, COMISION_VENDEDORA);
 });
 
-test('con Google: vuelve a entrar con su cuenta de ventas; sin clave, la contraseña es al azar', async () => {
+test('con Google: vuelve a entrar con su cuenta de ventas; la contraseña es al azar', async () => {
   const db = await preparar();
   const inv = await crearInvitacion(db, AHORA);
   const u = await aceptarInvitacion(db, inv.token, {nombre: 'Lucía Mora', correo: 'lucia@gmail.com'}, AHORA);
@@ -68,8 +68,8 @@ test('el docente que ya estudia entra al equipo con su misma cuenta: sigue siend
   const pago = await avisarPago(db, rosa.id, {metodo: 'deuna', referencia: 'Deuna 1'});
   await aprobarPago(db, pago.id);
 
-  // Con el formulario de cuenta nueva y su correo, se le pide entrar con su cuenta; la invitación no se gasta.
-  await assert.rejects(aceptarInvitacion(db, inv.token, {nombre: 'Rosa Paz', correo: 'rosa@correo.ec', clave: 'clave-segura'}, AHORA), /Entra con ella/);
+  // Con Google y su correo de docente, como cuenta nueva, se le pide entrar con su cuenta; la invitación no se gasta.
+  await assert.rejects(aceptarInvitacion(db, inv.token, {nombre: 'Rosa Paz', correo: 'rosa@correo.ec'}, AHORA), /Entra con ella/);
   assert.ok(await invitacionValida(db, inv.token, AHORA));
 
   // Con su sesión (o con Google, con el mismo correo) la acepta y se le suma «Mis ventas».
@@ -94,7 +94,7 @@ test('el docente que ya estudia entra al equipo con su misma cuenta: sigue siend
   assert.equal((await resumenReferidor(db, v.id)).cifras.porPagar, COMISION_VENDEDORA);
 
   // La cuenta solo de ventas no puede unirse como docente.
-  const deVentas = await aceptarInvitacion(db, otra.token, {nombre: 'Carmen Vera', correo: 'carmen@correo.ec', clave: 'clave-segura'}, AHORA);
+  const deVentas = await aceptarInvitacion(db, otra.token, {nombre: 'Carmen Vera', correo: 'carmen@correo.ec'}, AHORA);
   const tercera = await crearInvitacion(db, AHORA);
   await assert.rejects(unirInvitacion(db, tercera.token, deVentas.id, AHORA), /docente/);
 });

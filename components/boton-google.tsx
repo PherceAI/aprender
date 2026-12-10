@@ -1,10 +1,12 @@
 import {googleListo} from '@/lib/auth/google';
 
-// «Continuar con Google»: solo aparece cuando GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET están configurados.
+// «Continuar con Google»: la única forma de entrar para docentes y vendedores (necesita GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET).
 // La «G» es la marca oficial de Google, que sus normas piden en el botón.
 
+// Es la única entrada de docentes y vendedores: sin las variables de Google, avisa en vez de quedar vacío.
 export function BotonGoogle({error, href = '/api/auth/google'}: {error?: string; href?: string}) {
-  if (!googleListo()) return null;
+  if (!googleListo())
+    return <p className="mt-5 rounded-ctl bg-surface-2 px-3.5 py-2.5 text-[14px] text-ink-2">La entrada con Google no está disponible en este momento. Escríbenos por WhatsApp.</p>;
   return (
     <div className="mt-5">
       <a
@@ -20,9 +22,6 @@ export function BotonGoogle({error, href = '/api/auth/google'}: {error?: string;
         Continuar con Google
       </a>
       {error && <p className="mt-2 text-center text-[13.5px] font-medium text-bad">{error}</p>}
-      <div className="mt-5 flex items-center gap-3 text-[13px] text-ink-3">
-        <span className="h-px flex-1 bg-line" />o con tu correo<span className="h-px flex-1 bg-line" />
-      </div>
     </div>
   );
 }

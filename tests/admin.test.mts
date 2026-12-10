@@ -24,7 +24,7 @@ const ver = await import('../app/api/videos/[archivo]/route.ts');
 const db = await getDb();
 await sembrar(db);
 const admin = await crearUsuario(db, {nombre: 'Admin', correo: 'admin@correo.com', clave: '12345678', rol: 'admin'});
-const docente = await crearDocente(db, {nombre: 'Profe', correo: 'profe@correo.com', clave: '12345678', especialidadId: 'ccnn-egb-superior'});
+const docente = await crearDocente(db, {nombre: 'Profe', correo: 'profe@correo.com', especialidadId: 'ccnn-egb-superior'});
 const cookie = (uid: string, rol: 'admin' | 'docente') => `${COOKIE_SESION}=${firmarToken({uid, rol})}`;
 
 test('el administrador crea docentes y ve dónde se quedó cada uno', async () => {

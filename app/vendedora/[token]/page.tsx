@@ -9,13 +9,13 @@ import {invitacionValida, vendedorDeUsuario} from '@/lib/vendedoras';
 import {usuarioPorId} from '@/lib/usuarios';
 import {BotonGoogle} from '@/components/boton-google';
 import {Marca} from '@/components/ui';
-import {FormInvitacion, UnirConMiCuenta} from './form';
+import {UnirConMiCuenta} from './form';
 
 export const metadata: Metadata = {title: 'Invitación al equipo de ventas', robots: {index: false, follow: false}};
 export const dynamic = 'force-dynamic';
 
 // La invitación que el administrador manda para entrar al equipo de ventas.
-// Sin cuenta: la crea con Google o con correo. Con su cuenta de docente abierta: un botón y se le suma «Mis ventas».
+// Sin cuenta: la crea con Google. Con su cuenta de docente abierta: un botón y se le suma «Mis ventas».
 
 export default async function Invitacion({params, searchParams}: {params: Promise<{token: string}>; searchParams: Promise<{error?: string}>}) {
   const {token} = await params;
@@ -56,10 +56,9 @@ export default async function Invitacion({params, searchParams}: {params: Promis
                     <Link href="/ingresar" className="font-semibold text-accent-ink hover:underline">
                       Entra con tu cuenta
                     </Link>{' '}
-                    y vuelve a abrir este enlace. Con Google, usa tu mismo correo.
+                    y vuelve a abrir este enlace.
                   </p>
                   <BotonGoogle href={`/api/auth/google?invitacion=${token}`} error={error} />
-                  <FormInvitacion token={token} />
                 </>
               )}
             </>

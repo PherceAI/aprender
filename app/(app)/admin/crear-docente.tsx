@@ -14,7 +14,6 @@ export function CrearDocente() {
         [
           ['nombre', 'Nombre', 'text', 'name'],
           ['correo', 'Correo', 'email', 'off'],
-          ['clave', 'Contraseña (mínimo 8)', 'text', 'off'],
         ] as const
       ).map(([n, l, t, ac]) => (
         <div key={n} className="flex flex-col gap-1.5">

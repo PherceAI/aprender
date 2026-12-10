@@ -12,7 +12,7 @@ import {calificarTarjeta} from '@/lib/tarjetas';
 import {saltarTema} from '@/lib/dominio';
 import {ErrorAcademia, iniciarIntento, responder, terminarIntento, type Respuesta, type Retro, type TipoIntento} from '@/lib/intentos';
 import {porQueMeEquivoque, preguntarTutor, type RespuestaTutor} from '@/lib/tutor';
-import {elegirEspecialidad, ingresar, registrar} from '@/lib/usuarios';
+import {elegirEspecialidad, ingresar} from '@/lib/usuarios';
 import {cambiarPlan, elegirLeccion, type Plan} from '@/lib/acceso';
 import {aprobarPago, avisarPago, ErrorPago, guardarArchivo, guardarDatosCobro, rechazarPago} from '@/lib/pagos';
 import {crearDocente} from '@/lib/admin';
@@ -31,8 +31,7 @@ import {borrarComentario, puedeComentar, comentariosDeRuta, COOKIE_REVISION, cre
 
 export type Estado = {error?: string; ok?: string} | undefined;
 
-const REGISTROS_POR_IP = 60;
-
+/** Solo el administrador entra con contraseña (/ingresar/admin); docentes y vendedores entran con Google. */
 export async function accionIngresar(_: Estado, form: FormData): Promise<Estado> {
   const correo = String(form.get('correo') ?? '').trim();
   const clave = String(form.get('clave') ?? '');
@@ -40,40 +39,14 @@ export async function accionIngresar(_: Estado, form: FormData): Promise<Estado>
   const ip = (await headers()).get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
   const llave = `${correo.toLowerCase()}|${ip}`;
   if (bloqueado(llave)) return {error: 'Demasiados intentos. Espera 15 minutos y vuelve a probar.'};
-  const db = await getDb();
-  const u = await ingresar(db, correo, clave);
-  if (!u) {
+  const u = await ingresar(await getDb(), correo, clave);
+  if (!u || u.rol !== 'admin') {
     registrarFallo(llave);
     return {error: 'El correo o la contraseña no coinciden'};
   }
   limpiarFallos(llave);
   await iniciarSesion({uid: u.id, rol: u.rol});
-  if (u.rol === 'docente') await aplicarReferidoGuardado(db, u.id);
   redirect(INICIO_DE[u.rol]);
-}
-
-/** Registro abierto desde la portada: cuenta gratis y directo a elegir la especialidad. */
-export async function accionRegistrar(_: Estado, form: FormData): Promise<Estado> {
-  const nombre = String(form.get('nombre') ?? '').trim().slice(0, 80);
-  const correo = String(form.get('correo') ?? '').trim();
-  const clave = String(form.get('clave') ?? '');
-  if (!nombre || !correo || !clave) return {error: 'Completa tu nombre, tu correo y una contraseña'};
-  const ip = (await headers()).get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
-  const llave = `registro|${ip}`;
-  // En una escuela todos salen a internet por la misma IP (y en datos móviles también se comparte):
-  // la vendedora puede inscribir a todo un colegio en una visita. 60 cuentas cada 15 minutos por conexión.
-  if (bloqueado(llave, Date.now(), REGISTROS_POR_IP)) return {error: 'Se crearon muchas cuentas desde esta conexión. Espera 15 minutos.'};
-  let u;
-  const db = await getDb();
-  try {
-    u = await registrar(db, {nombre, correo, clave});
-  } catch (e) {
-    return {error: e instanceof Error ? e.message : 'No pudimos crear tu cuenta'};
-  }
-  registrarFallo(llave);
-  await iniciarSesion({uid: u.id, rol: u.rol});
-  await aplicarReferidoGuardado(db, u.id);
-  redirect('/bienvenida');
 }
 
 export async function accionCambiarPlan(usuarioId: string, plan: Plan) {
@@ -200,13 +173,12 @@ export async function accionCrearDocente(_: Estado, form: FormData): Promise<Est
     await crearDocente(await getDb(), {
       nombre: String(form.get('nombre') ?? ''),
       correo: String(form.get('correo') ?? ''),
-      clave: String(form.get('clave') ?? ''),
     });
   } catch (e) {
     return {error: (e as Error).message};
   }
   revalidatePath('/admin');
-  return {ok: 'Cuenta creada. Comparte el correo y la contraseña con el docente.'};
+  return {ok: 'Cuenta creada. El docente entra con «Continuar con Google» usando ese correo.'};
 }
 
 export async function accionQuitarVideo(temaId: string) {
@@ -334,23 +306,6 @@ export async function accionCobroReferidor(referidorId: number, form: FormData) 
   await requerirAdmin();
   await guardarCobro(await getDb(), referidorId, String(form.get('cobro') ?? ''));
   revalidatePath('/admin/vendedores');
-}
-
-/** Quien no tiene cuenta acepta su invitación con correo y contraseña (con Google va por /api/auth/google?invitacion=…). */
-export async function accionAceptarInvitacion(token: string, _: Estado, form: FormData): Promise<Estado> {
-  let u;
-  try {
-    u = await aceptarInvitacion(await getDb(), token, {
-      nombre: String(form.get('nombre') ?? '').trim().slice(0, 80),
-      correo: String(form.get('correo') ?? '').trim(),
-      clave: String(form.get('clave') ?? ''),
-    });
-  } catch (e) {
-    if (e instanceof ErrorReferido) return {error: e.message};
-    throw e;
-  }
-  await iniciarSesion({uid: u.id, rol: u.rol});
-  redirect('/ventas');
 }
 
 /** El docente con sesión acepta la invitación con su misma cuenta: sigue estudiando y se le suma «Mis ventas». */

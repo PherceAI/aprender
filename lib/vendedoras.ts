@@ -7,7 +7,7 @@ import {crearUsuario, usuarioPorCorreo, usuarioPorId, type UsuarioPublico} from 
 
 // Cómo se entra al equipo de ventas (decisión del 30 nov): la persona pide entrar por WhatsApp desde /equipo,
 // el administrador le manda una invitación y ella la acepta de una de dos formas:
-// - Sin cuenta en Pragma: crea su cuenta de ventas (rol vendedora) con Google o con correo, y solo ve su panel.
+// - Sin cuenta en Pragma: crea su cuenta de ventas (rol vendedora) con Google, y solo ve su panel.
 // - Si ya estudia en Pragma: la acepta con su misma cuenta de docente; sigue estudiando y se le suma «Mis ventas».
 //   Si ya tenía su código de docente (lib/referidos.ts), el mismo código pasa a ser de vendedor y gana los $10.
 // (El rol se llama «vendedora» en la base por historia; en pantalla se dice «vendedor» o «equipo de ventas».)
@@ -48,17 +48,16 @@ const anotarCuenta = (db: Db, token: string, usuarioId: string) => db.update(inv
 
 /**
  * Quien no tiene cuenta en Pragma acepta la invitación: se crea su cuenta de ventas y su código.
- * Sin clave (entra con Google), la contraseña es al azar. Un correo que ya tiene cuenta no sirve aquí:
+ * Entra con Google: la contraseña es al azar (nadie la usa). Un correo que ya tiene cuenta no sirve aquí:
  * el docente entra con su cuenta y la acepta con unirInvitacion.
  */
 export async function aceptarInvitacion(
   db: Db,
   token: string,
-  d: {nombre: string; correo: string; clave?: string},
+  d: {nombre: string; correo: string},
   ahora: Date = new Date()
 ): Promise<UsuarioPublico> {
   if (!(await invitacionValida(db, token, ahora))) throw new ErrorReferido('Esta invitación ya se usó o venció. Pide una nueva.');
-  if (d.clave !== undefined && d.clave.length < 8) throw new ErrorReferido('La contraseña debe tener al menos 8 caracteres');
   const existente = await usuarioPorCorreo(db, d.correo);
   if (existente) {
     throw new ErrorReferido(
@@ -72,7 +71,7 @@ export async function aceptarInvitacion(
   await tomar(db, token, ahora);
   let u: UsuarioPublico;
   try {
-    u = await crearUsuario(db, {nombre: d.nombre, correo: d.correo, clave: d.clave ?? randomBytes(24).toString('base64url'), rol: 'vendedora', plan: 'gratis'});
+    u = await crearUsuario(db, {nombre: d.nombre, correo: d.correo, clave: randomBytes(24).toString('base64url'), rol: 'vendedora', plan: 'gratis'});
   } catch (e) {
     await soltar(db, token);
     throw new ErrorReferido((e as Error).message);

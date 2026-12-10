@@ -45,4 +45,4 @@ Checklist de lo que pidieron el dueño y su cuñado después de probar la demo. 
 - [x] Cada tema y cada lección con «Ver en la ficha oficial, pág. N» (páginas revisadas contra el PDF).
 
 ## 8. Google (al final)
-- [x] Entrar con Google, además de correo y contraseña (docentes y vendedores).
+- [x] Entrar solo con Google (docentes y vendedores, 9 dic); el administrador, con contraseña en /ingresar/admin.

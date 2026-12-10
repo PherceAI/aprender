@@ -1,5 +1,7 @@
 // Prueba de carga: N docentes usando Pragma a la vez, de punta a punta, contra un servidor de producción LOCAL.
-// Registro → especialidad → diagnóstico completo → lección gratis → práctica → simulacro → aviso de pago → salir e ingresar.
+// Registro → especialidad → diagnóstico completo → lección gratis → práctica → simulacro → aviso de pago → salir y volver a entrar.
+// La entrada es solo con Google, que no se puede automatizar: la prueba crea la cuenta en la base y firma la cookie
+// de sesión como lo haría el regreso de Google (por eso usa el mismo SESSION_SECRET del servidor).
 // Nunca apuntar a producción: crea cuentas, intentos y pagos de prueba.
 //
 // Preparación (una vez): un Postgres local y la app compilada corriendo en modo producción.
@@ -17,7 +19,7 @@
 import {createRequire} from 'node:module';
 import {execFile} from 'node:child_process';
 import {writeFileSync} from 'node:fs';
-import {randomBytes} from 'node:crypto';
+import {createHmac, randomBytes} from 'node:crypto';
 import pg from 'pg';
 
 const require = createRequire(import.meta.url);
@@ -37,6 +39,13 @@ const SALIDA = process.env.SALIDA || 'carga-resultado.json';
 const CONTAR = process.env.CONTAR === '1';
 const consultas = new Map();
 const CORRIDA = randomBytes(3).toString('hex');
+
+const SESSION_SECRET = process.env.SESSION_SECRET || 'x';
+/** La misma cookie que firma lib/auth/sesion.ts al volver de Google. */
+function cookieSesion(uid) {
+  const cuerpo = Buffer.from(JSON.stringify({uid, rol: 'docente', iat: Math.floor(Date.now() / 1000)})).toString('base64url');
+  return `${cuerpo}.${createHmac('sha256', SESSION_SECRET).update(cuerpo).digest('base64url')}`;
+}
 
 const db = new pg.Pool({connectionString: process.env.DATABASE_URL || 'postgres://postgres:carga@127.0.0.1:54329/pragma', max: 5});
 
@@ -74,7 +83,7 @@ class Docente {
     this.cookies = new Map();
     this.ip = MISMA_IP ? '181.199.10.10' : `10.${(n >> 16) & 255}.${(n >> 8) & 255}.${n & 255}`;
     this.correo = `carga-${CORRIDA}-${n}@prueba.local`;
-    this.clave = `Clave-${CORRIDA}-${n}`;
+    this.id = `u_carga_${CORRIDA}_${n}`;
   }
   cabeceras(extra = {}) {
     const h = {'x-forwarded-for': this.ip, 'user-agent': 'pragma-carga/1', ...extra};
@@ -164,12 +173,11 @@ async function recorrido(n, ctx) {
   if (n % 3 === 0) await d.pagina('GET enlace /r/CODIGO', `/r/${ctx.codigo}`, {esperado: '/registro'});
   await d.pagina('GET registro', '/registro');
   await pensar();
-  const fd = new FormData();
-  fd.set('nombre', `Docente Carga ${n}`);
-  fd.set('correo', d.correo);
-  fd.set('clave', d.clave);
-  const reg = await d.accion('registrarse', '/registro', 'accionRegistrar', [undefined, fd]);
-  exigir(reg.destino === '/bienvenida', `registro: ${reg.texto.match(/"error":"[^"]+"/)?.[0] ?? `destino ${reg.destino}`}`);
+  // Vuelve de Google con su cuenta nueva y gratis (como ingresarConGoogle).
+  await d.medir('registrarse', () =>
+    db.query(`insert into usuarios (id, nombre, correo, clave_hash, rol, plan) values ($1, $2, $3, 'google', 'docente', 'gratis')`, [d.id, `Docente Carga ${n}`, d.correo])
+  );
+  d.cookies.set('rd_sesion', cookieSesion(d.id));
 
   await d.pagina('GET bienvenida', '/bienvenida');
   await pensar();
@@ -240,17 +248,13 @@ async function recorrido(n, ctx) {
     exigir(pago.texto.includes('Recibimos tu aviso'), `avisar pago: ${pago.texto.match(/"error":"[^"]+"/)?.[0] ?? 'sin confirmación'}`);
   }
 
-  // Sale y vuelve a entrar con su contraseña.
+  // Sale y vuelve a entrar con Google.
   const salir = await d.accion('salir', '/inicio', 'accionSalir', []);
   exigir(salir.destino === '/', `salir → ${salir.destino}`);
   d.cookies.delete('rd_sesion');
   await d.pagina('GET ingresar', '/ingresar');
   await pensar();
-  const fi = new FormData();
-  fi.set('correo', d.correo);
-  fi.set('clave', d.clave);
-  const ing = await d.accion('ingresar', '/ingresar', 'accionIngresar', [undefined, fi]);
-  exigir(ing.destino === '/inicio', `ingresar: ${ing.texto.match(/"error":"[^"]+"/)?.[0] ?? `destino ${ing.destino}`}`);
+  d.cookies.set('rd_sesion', cookieSesion(d.id));
   await d.pagina('GET inicio (de vuelta)', '/inicio');
 }
 

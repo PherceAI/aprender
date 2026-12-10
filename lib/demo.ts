@@ -8,7 +8,7 @@ import type {Referidor} from './referidos';
 // La demo del vendedor (decisión del 30 nov): con un botón de su panel pasa a una cuenta de docente de muestra,
 // con todo abierto, para mostrar Pragma en la escuela; una franja arriba la regresa a «Mis ventas».
 // La cuenta queda marcada con demoDe: no aparece en el panel del administrador ni en sus cifras, no puede quedar
-// anotada a un vendedor y nadie entra a ella con correo o con Google (el correo es interno y la clave, al azar).
+// anotada a un vendedor y nadie entra a ella con Google (el correo es interno y la clave, al azar).
 
 export const COOKIE_VUELTA = 'rd_demo_vuelta';
 const DOMINIO_DEMO = 'demo.pragma.invalid';

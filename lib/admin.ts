@@ -1,9 +1,9 @@
+import {randomBytes} from 'node:crypto';
 import {and, asc, count, desc, eq, isNull, max, sql} from 'drizzle-orm';
 import type {Db} from './db';
 import {especialidades, intentos, leccionesElegidas, pagos, preguntas, progresoLecciones, referidores, referidos, respuestas, temas, unidades, usuarios} from './db/schema';
 import {preparacion} from './dominio';
 import {crearUsuario, elegirEspecialidad} from './usuarios';
-import {hashClave} from './auth/clave';
 
 // Panel de administración (boceto aprobado por el dueño el 7 dic): lo de hoy, dónde se quedó cada docente,
 // quién lo trajo y su última actividad; qué temas cuestan más; cuentas y contenido.
@@ -164,15 +164,11 @@ export async function panelDocentes(db: Db, ahora: Date = new Date()) {
 }
 
 /** El administrador crea la cuenta del docente (en la demo no hay registro abierto). */
-export async function crearDocente(db: Db, d: {nombre: string; correo: string; clave: string; especialidadId?: string}) {
-  const u = await crearUsuario(db, {nombre: d.nombre, correo: d.correo, clave: d.clave, rol: 'docente'});
+/** El docente entra con Google usando ese correo; la contraseña es al azar (nadie la usa). */
+export async function crearDocente(db: Db, d: {nombre: string; correo: string; clave?: string; especialidadId?: string}) {
+  const u = await crearUsuario(db, {nombre: d.nombre, correo: d.correo, clave: d.clave ?? randomBytes(24).toString('base64url'), rol: 'docente'});
   if (d.especialidadId) await elegirEspecialidad(db, u.id, d.especialidadId);
   return u;
-}
-
-export async function cambiarClave(db: Db, usuarioId: string, clave: string) {
-  if (clave.length < 8) throw new Error('La contraseña debe tener al menos 8 caracteres');
-  await db.update(usuarios).set({claveHash: await hashClave(clave)}).where(eq(usuarios.id, usuarioId));
 }
 
 /** El banco de preguntas con cómo le va a cada una (veces respondida y % de acierto). */

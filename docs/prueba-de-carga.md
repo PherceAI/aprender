@@ -11,7 +11,7 @@ Cada docente simulado hace el recorrido completo:
 6. Elige una lección gratis, la marca como vista y hace su práctica.
 7. La mitad hace el simulacro.
 8. Uno de cada cinco avisa un pago.
-9. Sale y vuelve a ingresar con su contraseña.
+9. Sale y vuelve a entrar. Como la entrada es solo con Google (9 dic), la prueba crea la cuenta en la base y firma la cookie de sesión con el mismo `SESSION_SECRET` del servidor, como lo hace el regreso de Google.
 
 Los docentes simulados piensan entre 0,8 y 2,5 s por pregunta. Un docente real tarda de 20 a 60 s, así que estos 300 equivalen a unos 1.500 docentes reales en cuanto a peticiones por segundo.
 

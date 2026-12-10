@@ -285,7 +285,7 @@ export function laminasPresentacion(d: DatosPresentacion): React.ReactNode[] {
           <div className="my-auto">
             <h2 className="text-[3.1em] leading-[1.06] font-bold tracking-[-0.035em]">Escanea y empieza gratis hoy</h2>
             <ol className="mt-[1.6em] flex flex-col gap-[0.9em]">
-              {['Escanea el código con la cámara', 'Crea tu cuenta con tu correo o con Google', 'Haz tu diagnóstico y mira tu puntaje'].map((t, i) => (
+              {['Escanea el código con la cámara', 'Crea tu cuenta con Google', 'Haz tu diagnóstico y mira tu puntaje'].map((t, i) => (
                 <li key={t} className="flex items-center gap-[0.9em] text-[1.25em]">
                   <span className={`num grid h-[1.9em] w-[1.9em] shrink-0 place-items-center rounded-[0.55em] text-[0.85em] font-bold ${i % 2 ? 'bg-[#f0360a] text-white' : 'bg-white text-[#111a2e]'}`}>{i + 1}</span>
                   {t}
